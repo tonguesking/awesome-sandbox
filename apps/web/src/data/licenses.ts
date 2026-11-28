@@ -12,6 +12,7 @@ import type { Sandbox } from "../types/sandbox";
 export const REPO_LICENSES: Record<string, string> = {
   acrylmicrovm: "Apache-2.0",
   "agent-box": "MIT",
+  "agent-desktop-fleet": "Apache-2.0",
   "agent-governance-toolkit": "MIT",
   "agent-safehouse": "Apache-2.0",
   "agent-sandbox": "Apache-2.0",
@@ -167,6 +168,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "kata-containers": "Apache-2.0",
   kbox: "MIT",
   kern: "Apache-2.0",
+  kido: "Apache-2.0",
   kindling: "Apache-2.0",
   kitesurf: "Apache-2.0",
   koto: "GPL-2.0",
@@ -191,6 +193,7 @@ export const REPO_LICENSES: Record<string, string> = {
   loopforge: "NOASSERTION",
   matchlock: "MIT",
   "mcp-runner": "Apache-2.0",
+  "meld-sandbox": "NOASSERTION",
   microsandbox: "Apache-2.0",
   "microvm-nix": "MIT",
   minijail: "BSD-3-Clause",

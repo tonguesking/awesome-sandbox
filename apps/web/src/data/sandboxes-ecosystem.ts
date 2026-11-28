@@ -15404,6 +15404,386 @@ curl --fail-with-body https://statefold.sh/api/v1/tasks \\
     createdAt: "2026-11-26",
     updatedAt: "2026-11-26",
   },
+  {
+    id: "agent-desktop-fleet",
+    slug: "agent-desktop-fleet",
+    name: "Agent Desktop Fleet (adf)",
+    description:
+      "Self-hosted fleet of Linux agent desktops on your own computer: every desktop is a smolvm microVM running Xvfb, Openbox and Firefox, cloned from a running template in about a second, driven through MCP computer-use tools and watched from a local console.",
+    logo: "ADF",
+    logoBg: "#0B1220",
+    logoTextColor: "#93C5FD",
+    website: "https://github.com/CodeGeek04/agent-desktop-fleet",
+    documentation: "https://github.com/CodeGeek04/agent-desktop-fleet",
+    github: "https://github.com/CodeGeek04/agent-desktop-fleet",
+    githubStars: 131,
+    builtOn: ["smol-machines"],
+    productType: "open_source_tool",
+    categories: ["Desktop Sandbox", "AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One smolvm microVM per desktop, with Xvfb, Openbox and Firefox at 1280x800",
+        "Desktops are copies of a running template, so they start in about a second and share its memory until they write",
+        "Runs on Apple silicon Macs and on Linux x86_64 or arm64 hosts with KVM",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: null,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      resumeTime:
+        "Desktops are created in 0.5 to 1 s, pause in about 6 s and resume in 2 to 3 s with their windows intact on macOS. On Linux, smolvm 1.37 cannot resume a paused desktop yet, so pausing stops it and the files are kept while the windows close.",
+      sessionLimit:
+        "A desktop idle for 10 minutes is paused by default (ADF_IDLE_PAUSE), and ADF_MAX_DESKTOPS, ADF_RESERVE_MB and ADF_DESKTOP_MB bound the fleet by the host's memory rather than by a session clock.",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/CodeGeek04/agent-desktop-fleet",
+      verifiedAt: "2026-11-28",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: the CLI, MCP server and console install from the release script or a Homebrew tap, and the desktops run on the computer you already own, so a fleet costs the hardware it uses. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Mac or Linux host",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Not published as a vCPU cap: each desktop is a whole smolvm microVM, so density is bounded by host memory, and adf refuses a new or waking desktop that would leave the computer short of memory.",
+      maxRam:
+        "Not published as a ceiling. ADF_RESERVE_MB keeps 2 GB free for the host and ADF_DESKTOP_MB budgets 512 MB per desktop; on an Apple M5 with 24 GB an idle desktop held 200 to 450 MB of host memory, and on a Linux KVM host about 72 MB.",
+      storageLimit:
+        "About 10 MB of host disk per idle desktop and about 450 MB per paused one; the shared desktop template is downloaded once by `adf init`.",
+      bootTime:
+        "0.5 to 1 s to create a desktop, about 6 s to pause and 2 to 3 s to resume on macOS, measured by the vendor on an Apple M5 with 24 GB.",
+      networkIsolation:
+        "The smolvm microVM is the boundary between desktops. adf documents no per-desktop egress policy, and desktop traffic uses the host's smolvm networking. Its console listens on 127.0.0.1 only and prints a one-time token, and the MCP streamable HTTP endpoint refuses to start without a bearer token.",
+      operatingSystems: [
+        "Debian-based desktop template with Xvfb, Openbox and Firefox",
+        "Apple silicon macOS hosts",
+        "Linux x86_64 and arm64 hosts with KVM, including cloud VMs with nested virtualization",
+      ],
+    },
+    overview:
+      "adf is the local, unhosted answer to desktop sandboxes: instead of renting a cloud computer per agent, it runs a fleet of Linux desktops on the machine in front of you and lends them to any MCP client. Each desktop is a smolvm microVM with its own kernel, booting Xvfb, Openbox and Firefox at 1280x800, and desktops are clones of a running template, which is why the vendor reports 0.5 to 1 s creation and shared memory until a clone writes. The interface is deliberately infrastructure-only: `adf mcp` exposes create, list, start, pause and delete plus screenshot, click, drag, scroll, type and key tools, actions return a screenshot by default, and an action on a paused desktop wakes it. A local console at 127.0.0.1 shows every desktop live with CPU, memory and the latest agent action, and a person can take control of a desktop for logins or payments. The project also ships `adf cua-server`, which serves the API of Cua Cloud, shut down on 18 October 2026, so existing cua-computer and cua-sandbox code runs after changing environment variables. The limits are stated plainly: the project calls itself early development, the MCP endpoint is localhost-scoped unless given a token, adf documents no egress policy, and on Linux smolvm 1.37 cannot resume a paused desktop yet. It is a good fit for a developer who wants several agents working in parallel on their own desktop without sending the work to a vendor.",
+    keyFeatures: [
+      "Many Linux desktops per computer, each a smolvm microVM with Xvfb, Openbox and Firefox",
+      "Desktops cloned from a running template in 0.5 to 1 s, sharing memory until written",
+      "MCP server with desktop lifecycle and computer-use tools, actions returning screenshots",
+      "Local console at 127.0.0.1 showing every desktop live, with human takeover",
+      "Idle desktops pause after 10 minutes by default and wake on the next action",
+      "Memory-aware admission: a desktop is refused when the host would run short",
+      "Cua Cloud-compatible server for code written against the shut-down hosted service",
+      "Claude Code plugin and skill installer for Codex, Cursor, Gemini CLI and other agents",
+      "Apache-2.0, no account and no hosted tier",
+      "Known limits: early development, no documented egress policy, no pause resume on Linux yet",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "adf-fleet.sh",
+      code: `# Install adf and its smolvm dependency, then prepare the desktop template
+curl -fsSL https://raw.githubusercontent.com/CodeGeek04/agent-desktop-fleet/main/install.sh | sh
+adf doctor
+adf init
+
+# Run two desktops and drive one over MCP-backed CLI commands
+adf create alpha beta
+adf type alpha "example.com"
+adf key alpha Return
+adf screenshot alpha
+
+# Watch the fleet and take over a desktop when a login is needed
+adf console`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["cua", "kasm", "cryo"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-11-27",
+    updatedAt: "2026-11-28",
+  },
+  {
+    id: "meld-sandbox",
+    slug: "meld-sandbox",
+    name: "Meld Sandbox",
+    description:
+      "Source-available Firecracker microVM control and execution plane for personal agents: persistent Chromium/noVNC desktops, SWE workspaces, a network-locked code interpreter, copy-on-write forks and template memory snapshots, with Python and TypeScript SDKs, a CLI, an MCP server and a Firecracker jailer backend.",
+    logo: "ML",
+    logoBg: "#140F1E",
+    logoTextColor: "#C4B5FD",
+    website: "https://meldlabs.ai/meld-sandbox",
+    documentation: "https://github.com/MeldlabsAI/meld-sandbox/tree/main/docs",
+    github: "https://github.com/MeldlabsAI/meld-sandbox",
+    githubStars: 0,
+    builtOn: ["Firecracker"],
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "MicroVM", "Cloud Desktop", "Self-hosted"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Firecracker v1.17.0 microVM per sandbox with a dedicated guest kernel, run under the official jailer with cgroup v2 CPU, memory and PID limits",
+        "Rust runner, Rust PID 1 and a static vsock toolbox; root disks are copy-on-write overlays over shared chunked bases",
+        "A Python namespace backend that shares the host kernel exists for local development only and is not the production boundary",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "memory",
+      resumeTime:
+        "Template restores take a median 157 ms (235 to 238 ms at 8x concurrency), warm-pool acquire is 1.13 ms, and an idle CUA desktop wakes from sleep in 3.91 s with its disk and Chromium profile intact (vendor benchmarks on Firecracker v1.17.0).",
+      sessionLimit:
+        "Not published. Idle sleep stops a CUA desktop while preserving files, cookies and localStorage, and quotas default to 200 active sandboxes, 64 concurrent vCPUs, 128 GiB of memory and 500 GiB of disk per workspace.",
+    },
+    sdkLanguages: ["Python", "TypeScript"],
+    pricing: {
+      model: ["Pay as you go", "Enterprise"],
+      freeTier: false,
+      pricingUrl: "https://meldlabs.ai/pricing",
+      verifiedAt: "2026-11-28",
+      costSummary:
+        "Self-hosting the control plane, Rust Firecracker runner and CUA workbench is $0 forever under BSL 1.1 on your own Linux KVM hosts. Meld Sandbox Cloud meters observed lifecycle state to the second: running sandboxes bill vCPU-seconds, memory GiB-seconds and disk, paused sandboxes and warm pools bill paused memory and disk, and stopped sandboxes bill only persistent disk, settled through Stripe. No per-unit rate is published on the pricing page, so cloud pricing is Pending audit. The Python and TypeScript SDKs are Apache-2.0.",
+      billingUnit:
+        "per second of observed MicroVM lifecycle state (cloud); own KVM hosts when self-hosted",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Chosen per sandbox; the published presets use 1 to 4 vCPU, and the control plane defaults to 64 concurrent vCPUs per workspace.",
+      maxRam:
+        "Chosen per sandbox; the published presets use 1 to 4 GiB, and the control plane defaults to 128 GiB of concurrent memory per workspace.",
+      storageLimit:
+        "Chosen per sandbox (the presets use 2 to 8 GiB disks) under a 500 GiB workspace quota; each disk is a sparse copy-on-write overlay, and a fresh sandbox holds about 0.1 MiB instead of a 520 MiB copy.",
+      bootTime:
+        "775 ms mean cold boot ready for 1 vCPU / 256 MiB (vendor benchmark); 157 ms median template restore and 1.13 ms warm-pool acquire; the first guest command costs 2.99 ms mean through the Rust vsock toolbox.",
+      networkIsolation:
+        "Every networked VM runs in its own network namespace behind a TAP device and NAT, with per-VM iptables chains that reject other VMs' links and cloud metadata. Egress is default-allow, or default-deny with network_allow_cidrs, network_allow_domains and network_allow_ports, and network_block_all=true creates the VM without a network interface. Secrets are mounted as AES-256-GCM encrypted tmpfs files.",
+      operatingSystems: [
+        "Linux hosts with /dev/kvm, /dev/net/tun, cgroup v2 and Docker Compose for the Firecracker backend",
+        "Guest: Ubuntu 22.04 or any OCI image built through the image builder",
+      ],
+    },
+    overview:
+      "Meld Sandbox packages the pieces a personal-agent product needs behind one API: Firecracker microVMs with dedicated kernels, a prebuilt Ubuntu 22.04 desktop with Chromium, Xvfb, Openbox, x11vnc and noVNC for computer-use agents, a SWE workspace with repositories and an interactive PTY, and a network-locked interpreter for untrusted model output. The engineering that matters is in the runner. Sandboxes restore from template snapshots instead of cold booting, with copy-on-write root disks over shared chunked bases, which the vendor measures at 157 ms median restore, 1.13 ms warm-pool acquire and about 280 creations per second on the control plane. State semantics are explicit: stop keeps the disk and clears memory, pause keeps memory resident, cold and hot snapshots exist, forks copy the disk rather than cloning a process, and idle sleep stops a desktop while preserving files, cookies and localStorage for a 3.9-second wake. The security claims are checkable in the repository: Firecracker's jailer, cgroup v2 limits, per-VM network namespaces, default-deny egress with domain, CIDR and port allowlists, and a network_block_all switch for interpreters. Two caveats belong in the entry. The licence is BSL 1.1, not OSI open source: production use is free except offering it as a competing hosted sandbox service, and each release converts to Apache-2.0 after four years. And the product is version 0.0.1, so interfaces may still move.",
+    keyFeatures: [
+      "Firecracker v1.17.0 microVM per sandbox under the official jailer, with cgroup v2 limits",
+      "157 ms median template restore and 1.13 ms warm-pool acquire (vendor benchmarks)",
+      "2.99 ms mean first command through a static Rust vsock toolbox",
+      "Persistent Chromium/noVNC desktop with live human takeover and 3.91 s wake from sleep",
+      "SWE workspaces with repositories, WebSocket PTY terminals and MCP access",
+      "Network-locked code interpreter with network_block_all=true",
+      "Cold and hot snapshots, plus copy-on-write forks of stopped sandboxes",
+      "Per-VM network namespaces with domain, CIDR and port egress allowlists",
+      "Python and TypeScript SDKs, a CLI, an MCP server and Hermes plugins",
+      "Self-host under BSL 1.1 for $0, or use Meld Sandbox Cloud metered by lifecycle state",
+      "Known caveats: BSL 1.1 rather than OSI open source, version 0.0.1, no published cloud unit rates",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "meld_sandbox.py",
+      code: `from meldsandbox.sdk import Client
+
+client = Client("http://127.0.0.1:3000", api_key="dev-key")
+
+env = client.create(name="agent-workspace", cpu=1, memory=1, disk=2)
+print(env.run_code("print('Hello from Meld Sandbox!')")["stdout"])
+
+env.start_command("python3 -m http.server 8080")
+print(env.create_preview(8080, expires_in=3600)["url"])
+
+env.delete()`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "microsandbox"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "egress-and-credential-isolation",
+      "desktop-environments-guide",
+    ],
+    createdAt: "2026-11-28",
+    updatedAt: "2026-11-28",
+  },
+  {
+    id: "kido",
+    slug: "kido",
+    name: "kido",
+    description:
+      "Container-style CLI for macOS micro-VMs: each `kido run` boots a real Darwin kernel (XNU) in about a second as its own VM on Apple Silicon or ARM64 Linux, with OCI image push and pull, isolated user networks, live folder mounts and Metal 3 compute acceleration.",
+    logo: "KI",
+    logoBg: "#1C1917",
+    logoTextColor: "#F5B82E",
+    website: "https://kido.sh",
+    documentation: "https://github.com/kido-sh/kido/tree/main/docs",
+    github: "https://github.com/kido-sh/kido",
+    githubStars: 277,
+    builtOn: ["Apple Virtualization.framework", "KVM", "XNU"],
+    productType: "runtime_engine",
+    categories: ["MicroVM", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One VM per container, so the hypervisor is the isolation boundary; Darwin has no namespaces or cgroups",
+        "Apple's Virtualization.framework through kido-vmm on macOS, an optional QEMU backend, and an in-tree KVM VMM on ARM64 Linux",
+        "Guest is KidoDarwin: Apple's open-source XNU 25.5 arm64 kernel, launchd and a small Unix userland, with the agent channel encrypted and mutually authenticated",
+        "OCI images push and pull through any registry; a Kidofile builds images with FROM, COPY, RUN and CMD",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      resumeTime:
+        "No pause or resume: `pause` is listed as not implemented, and a stopped container keeps its disk across `kido start` while its memory is cleared.",
+      sessionLimit:
+        "Not published. A container keeps its disk until it is removed, and containers do not start again by themselves after the host restarts.",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/kido-sh/kido",
+      verifiedAt: "2026-11-28",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: the CLI installs from the release script or the Homebrew tap and boots VMs on hardware you own, so a container costs the machine it runs on. The Darwin image and QEMU are separate downloads with their own licences. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Apple silicon Mac or ARM64 Linux host",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Not published as a ceiling; `kido run` and `kido create` take --cpus, and each container is a whole VM sized by the host.",
+      maxRam:
+        "Not published as a ceiling; `kido run` and `kido create` take -m, and each container is a whole VM sized by the host.",
+      storageLimit:
+        "The Darwin image has an 8 GiB root filesystem but is stored sparse at about 130 MB; each container gets a copy-on-write copy of the image's disk.",
+      bootTime:
+        "About a second: each container boots a real Darwin kernel, and the vendor's demo shows `kido run --rm darwin sw_vers` returning in under 1 s.",
+      networkIsolation:
+        "Every container is its own VM, with its own kernel, memory and disk. On the default Virtualization.framework network all containers share one layer-2 vmnet network, so containers that must not see each other need separate user networks (macOS 26+), and --network none cuts the guest off from host and internet. Published ports bind to 127.0.0.1 unless another address is named, and the agent channel is encrypted and authenticated with per-boot keys.",
+      operatingSystems: [
+        "Darwin guest (KidoDarwin: XNU 25.5 arm64, launchd and a small Unix userland)",
+        "Apple silicon macOS 15 or later hosts",
+        "ARM64 Linux hosts with /dev/kvm (no root needed)",
+      ],
+    },
+    overview:
+      "kido takes the Docker command line and swaps the container for a Darwin VM. `kido run`, `build`, `push`, `exec`, `cp`, `logs` and `ps` behave like their container namesakes, but each container is its own VM with its own XNU kernel, memory and disk, so a runaway process inside it cannot see the host or its neighbours. The guest is KidoDarwin, a system built from Apple's open-source XNU and launchd plus a small userland, and unmodified macOS arm64 command-line tools such as sw_vers and uname run natively in under a second. On macOS the VM runs on Apple's Virtualization.framework through a small signed helper, with QEMU available as an alternative backend; on ARM64 Linux kido ships its own KVM VMM, so neither route needs a daemon or root. Images are ordinary OCI artifacts pushed and pulled through any registry, a Kidofile builds them with familiar instructions, and a signed package manager, kl, installs system libraries and runtimes into the 30 MB base image on demand. GPU work is real rather than emulated: Metal 3 compute is available on Apple Silicon through host Metal, and on supported ARM64 Linux hosts through Vulkan. The boundaries are documented honestly too. GUI apps do not run, Apple's own binaries are built for arm64e and do not run, x86_64 binaries have no Rosetta, there is no USB passthrough, pause is not implemented, and the project calls itself experimental before 1.0.",
+    keyFeatures: [
+      "One Darwin VM per container, so the hypervisor is the isolation boundary",
+      "Real XNU kernel guest with launchd and a small Unix userland",
+      "Unmodified macOS arm64 command-line binaries, at native speed",
+      "Sub-second boot and no root required",
+      "Familiar container workflow: run, build, push, pull, exec, cp, logs, ps, commit",
+      "OCI images through any registry, with a Kidofile build format",
+      "User networks, --network none and ports bound to 127.0.0.1 by default",
+      "Live virtio-fs folder mounts on macOS and ARM64 Linux",
+      "Metal 3 compute on Apple Silicon and Vulkan on supported ARM64 Linux GPUs",
+      "Signed release artifacts, Ed25519 + SHA-256 package verification",
+      "Darwin in a browser at play.kido.sh through kido-wasm",
+      "Known limits: no GUI apps, no Rosetta, no pause, experimental before 1.0",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "kido-quickstart.sh",
+      code: `# Install kido and pull the 30 MB Darwin base image
+curl -fsSL https://kido.sh/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+kido setup
+
+# Each run is its own Darwin microVM
+kido run --rm darwin sw_vers
+kido run -it --rm darwin /bin/sh
+
+# Keep a container, copy a file in and run a command
+kido run -d --name box darwin sleep 600
+kido cp hello.txt box:/tmp/
+kido exec box cat /tmp/hello.txt`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4.1,
+    status: "beta",
+    alternatives: ["tart", "apple-containerization", "krunvm"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-11-23",
+    updatedAt: "2026-11-28",
+  },
 ];
 
 /**
