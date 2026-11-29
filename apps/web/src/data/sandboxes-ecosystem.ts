@@ -15784,6 +15784,508 @@ kido exec box cat /tmp/hello.txt`,
     createdAt: "2026-11-23",
     updatedAt: "2026-11-28",
   },
+  {
+    id: "bunshin",
+    slug: "bunshin",
+    name: "bunshin",
+    description:
+      "Self-hosted fleet of Linux agent desktops on one KVM host, powered by a purpose-built virtual machine engine in C: each desktop is a live fork of a running Firefox template created in about 0.1 s, driven through 15 MCP computer-use tools and watched from a local console.",
+    logo: "BU",
+    logoBg: "#0B1220",
+    logoTextColor: "#FBBF24",
+    website: "https://github.com/JustVugg/bunshin",
+    documentation: "https://github.com/JustVugg/bunshin/blob/main/docs/design.md",
+    github: "https://github.com/JustVugg/bunshin",
+    githubStars: 10,
+    builtOn: ["KVM"],
+    productType: "open_source_tool",
+    categories: ["Desktop Sandbox", "AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "bunshin-vmm, a KVM monitor of about 2,000 lines of C, one process per desktop, x86-64 only",
+        "A new desktop is a live fork() of a running template, sharing memory copy-on-write; the origin is stopped for 2 to 3 ms during the copy",
+        "The disk image is mapped into the guest as virtio-pmem and mounted with DAX, shared read-only across the fleet and written per desktop",
+        "No virtual NIC: guest programs reach the outside through an HTTP proxy on the desktop's loopback, so policy is enforced by host name",
+        "The engine confines itself with seccomp and Landlock before the guest starts",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Pausing, waking and running a command measured at 137 ms including three command-line starts; a desktop stopped to disk comes back in 0.4 s with its windows where they were.",
+      sessionLimit:
+        "Desktops idle for 10 minutes are paused by default (BUNSHIN_IDLE_PAUSE) and the next action wakes them; BUNSHIN_IDLE_STOP can save them to disk, BUNSHIN_MAX_DESKTOPS caps running desktops, and admission refuses a new desktop that would leave the host short of memory.",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/JustVugg/bunshin",
+      verifiedAt: "2026-11-29",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: the engine, CLI and console are built from source or unpacked from the v0.1.0 release and run on a KVM host you own, so a fleet costs the hardware it uses. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own x86-64 Linux host with KVM",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Not published as a ceiling: each desktop is a whole hardware virtual machine, and the default Firefox template is configured with 2 CPUs.",
+      maxRam:
+        "Not published as a ceiling. BUNSHIN_RESERVE_MB keeps 2 GB free for the host, BUNSHIN_DESKTOP_MB budgets 512 MB per desktop, and the default Firefox template is sized at 2 GB.",
+      storageLimit:
+        "The desktop image is an ext4 file mapped as virtio-pmem; a desktop stopped to disk is saved as a 530 to 620 MB file, and a running copy pays only for the pages it changes.",
+      bootTime:
+        "60 to 110 ms to create a desktop as seen by the caller, and up to 330 ms each when several are created in a row; the template itself boots once in 17 s (vendor benchmarks on an Intel i7-1355U, 25 GB, WSL2 host).",
+      networkIsolation:
+        "Desktops have no virtual NIC. Programs use an HTTP proxy on the desktop's loopback, and the host daemon serves each connection after checking the destination name and the address it resolves to against per-site allow and deny lists. The host and private networks are closed unless BUNSHIN_PRIVATE is set, only the permitted web ports are tunneled, and BUNSHIN_NET=ask holds an unapproved site for approval in the console. The console binds to 127.0.0.1 and its links carry a one-time token.",
+      operatingSystems: [
+        "Debian trixie desktop with Xvfb, Openbox, tint2 and Firefox ESR at 1280x800",
+        "Linux x86-64 hosts with KVM, including WSL2 on Windows 11",
+      ],
+    },
+    overview:
+      "bunshin takes the local-desktop-fleet idea and writes its own isolation layer for it: instead of borrowing smolvm or a container runtime, it ships bunshin-vmm, a KVM monitor in about 2,000 lines of C, and forks a running template with fork() so a new desktop inherits memory and a live Firefox session in 60 to 110 ms. The disk is mapped as virtio-pmem with DAX so program files are read from the host page cache once for the whole fleet, and copies pay only for the pages they write. There is no virtual NIC at all: guests use an HTTP proxy on loopback, which makes policy name-based and keeps the host and private networks closed by default. Around the engine the project ships fifteen MCP tools (create, list, delete, start and pause desktops, fleet status, screenshot, click, mouse move, drag, scroll, type, press key, cursor position and run command), a local console that shows every desktop live with human takeover, agent connection helpers for Claude Code, Codex, pi, OpenCode and others, and a Cua computer-server-compatible API. The honesty is unusual and should be read literally: version 0.1 has run end to end on exactly one computer (Intel x86-64, WSL2, kernel 6.18), AMD CPUs and bare-metal Linux are untested, macOS and arm64 are unsupported, only HTTP-proxied traffic can leave a desktop, the first image build downloads Debian and takes about ten minutes, and the engine has been fuzzed but not reviewed by anyone outside the project. Treat it as a promising local boundary for agents rather than a hardened multi-tenant service.",
+    keyFeatures: [
+      "A desktop is a live fork of a running template, created in 60 to 110 ms",
+      "Purpose-built KVM VMM in plain C with no runtime dependencies",
+      "Fifteen MCP tools for lifecycle and computer use, actions returning screenshots",
+      "Local console showing every desktop live, with human takeover for logins and payments",
+      "Idle desktops pause after 10 minutes and wake on the next action",
+      "Stop to disk keeps every window across a host reboot, optionally encrypted",
+      "Network policy by site name, with optional approval in the console",
+      "Freed guest memory is returned to the host, and admission refuses overcommit",
+      "Images build without root, Docker or loop devices",
+      "One-click agent connection for Claude Code, Codex, pi, OpenCode and others",
+      "Cua computer-server-compatible API for existing Cua clients",
+      "Apache-2.0 with no account or hosted tier",
+      "Known limits: v0.1, tested on one host, x86-64 only, HTTP-proxied traffic only",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "bunshin-quickstart.sh",
+      code: `# Build the engine and CLI, then create the template desktop once
+git clone https://github.com/JustVugg/bunshin && cd bunshin
+make && make install
+bunshin doctor
+bunshin init
+
+# Two desktops, driven from the CLI or by an agent over MCP
+bunshin create a b
+bunshin key a ctrl+l && bunshin type a "example.com" && bunshin key a Return
+bunshin screenshot a
+bunshin console`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    alternatives: ["agent-desktop-fleet", "cua", "kasm"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+  },
+  {
+    id: "spore",
+    slug: "spore",
+    name: "spore",
+    description:
+      "MIT sandbox that boots real Linux 7.x aarch64 inside a Cloudflare Durable Object through unkernel: a durable /workspace in Durable Object SQLite, exec and QuickJS APIs, history, rewind and fork, and a streamable HTTP MCP endpoint keyed by box name.",
+    logo: "SP",
+    logoBg: "#090B0F",
+    logoTextColor: "#F87171",
+    website: "https://spore.customer0.dev",
+    documentation: "https://github.com/acoyfellow/spore#readme",
+    github: "https://github.com/acoyfellow/spore",
+    githubStars: 7,
+    builtOn: ["unkernel", "Cloudflare Durable Objects"],
+    productType: "open_source_tool",
+    categories: ["Code Execution", "AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Linux 7.x compiled to WebAssembly with unkernel and run inside a Cloudflare Durable Object (workerd), 64 MiB of guest RAM and JIT disabled",
+        "One isolated box per ?box= name, with a Durable Object as the unit of isolation",
+        "Durable /workspace stored in Durable Object SQLite and mounted over 9p/vsock; other paths reset on reboot or eviction",
+        "Airgapped guest by default: no outbound guest network inside the Wasm Linux guest",
+        "Static aarch64 jq 1.8.2, QuickJS-NG 0.18.0 and sqlite3 3.54.1 mounted read-only at /opt/bin",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "About 3 to 4 s for a fresh Durable Object cold boot, and about 135 to 160 ms for a warm exec including the HTTPS round trip, measured on the vendor's live deployment; the MCP server reports version 0.3.0.",
+      sessionLimit:
+        "Commands are capped at 30 s (15 s by default, configurable per request), guest RAM is 64 MiB, and only /workspace persists across reboots and Durable Object eviction.",
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://developers.cloudflare.com/workers/platform/pricing/",
+      verifiedAt: "2026-11-29",
+      costSummary:
+        "MIT wrapper with no licence fee, but the README requires Cloudflare's Workers Paid plan because the bundle is about 6.6 MB gzipped and needs SQLite-backed Durable Objects. Cloudflare prices Workers Paid at a $5/month minimum, and each box adds Durable Object requests ($0.15 per million after 1 million), duration ($12.50 per million GB-s after 400,000 GB-s) and SQLite rows and storage. There is no separate spore meter, so the actual bill depends on how long boxes stay active.",
+      billingUnit: "Cloudflare Workers Paid plan plus Durable Object usage",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "One emulated aarch64 CPU inside the WebAssembly Linux kernel",
+      maxRam: "64 MiB of guest RAM (MEMORY_MIB = 64 in the Worker source)",
+      storageLimit:
+        "Durable /workspace in Durable Object SQLite; /tmp and rootfs changes reset on reboot or eviction, and the vendor recommends only /workspace for durable data",
+      bootTime:
+        "About 3 to 4 s for a fresh Durable Object cold boot and about 135 to 160 ms warm exec wall clock, per the vendor's live benchmark; the project describes the kernel boot itself as roughly 21 ms",
+      networkIsolation:
+        "The Linux guest is airgapped: no outbound guest network exists inside the WebAssembly VM. Reaching the internet is a decision made on the Worker side, and spore ships no built-in authentication, so Cloudflare Access, a bearer token or Worker middleware has to sit in front. A 16.6 KB in-process Sundog Warden filters commands and can return 403 EPERM for blocked ones, but it is a policy filter inside the Worker rather than a second isolation boundary.",
+      operatingSystems: ["Linux 7.3 aarch64 (unkernel WebAssembly kernel)"],
+    },
+    overview:
+      "spore is the smallest credible way to put a real Linux kernel behind an HTTP endpoint: it deploys unkernel, a Linux kernel compiled to WebAssembly, into a Cloudflare Durable Object, so each ?box= name is a separate 64 MiB aarch64 Linux VM with no container and no container-seconds. The wrapper is the product. /workspace is backed by Durable Object SQLite and mounted into the guest over 9p/vsock, so files survive reboots and evictions while the rest of the filesystem resets. Every command and file write records a step in SQLite, which makes history, rewind and shadow runs possible, and /api/fork clones a workspace into one to ten sibling Durable Objects in parallel. Static aarch64 jq, QuickJS-NG and sqlite3 ship at /opt/bin, so JSON transforms, sandboxed JavaScript and small databases work on first boot. Interfaces are a REST API, a browser terminal and a streamable HTTP MCP server with eight tools that Pi, Claude Code, Codex and other clients can attach to directly. The limits are real: 64 MiB of RAM, commands capped at 30 s, a guest with no outbound network, no built-in auth, only /workspace durable, and a required Workers Paid plan. It is a clever, verified-running edge sandbox for small transforms, not a general-purpose build machine; the README says so and points heavier work at Cloudflare Sandboxes.",
+    keyFeatures: [
+      "Real Linux 7.x aarch64 booted inside a Durable Object through unkernel",
+      "One isolated box per ?box= URL parameter, with no container-seconds",
+      "Durable /workspace in Durable Object SQLite, surviving reboots and eviction",
+      "Transactional steps with history, rewind and shadow runs",
+      "Fork a workspace into up to ten sibling Durable Objects in parallel",
+      "Bundled jq, QuickJS-NG and sqlite3 at /opt/bin",
+      "REST API, browser terminal and streamable HTTP MCP endpoint",
+      "Airgapped guest with no outbound network",
+      "One-command deploy to your own Cloudflare account",
+      "Known limits: 64 MiB RAM, 30 s commands, no built-in auth, Workers Paid required",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "spore-quickstart.sh",
+      code: `# Deploy spore to your own Cloudflare account
+git clone https://github.com/acoyfellow/spore.git && cd spore
+npm install
+npm run deploy
+
+# Write into /workspace, run a command and prove the file survives a reboot
+curl -s -X PUT "$URL/api/files/data.json?box=demo" -d '{"nums":[10,20,12]}'
+curl -s -X POST "$URL/api/exec?box=demo" \\
+  -H 'content-type: application/json' \\
+  -d '{"cmd":"uname -m && jq \\".nums | add\\" /workspace/data.json"}'
+
+# Any MCP client can attach to the streamable HTTP endpoint
+# POST https://spore.customer0.dev/mcp?box=<name>`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    alternatives: ["unkernel", "cloudflare-sandboxes", "cloudflare-computer"],
+    relatedGuideIds: [
+      "sandbox-escapes-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+  },
+  {
+    id: "gr8",
+    slug: "gr8",
+    name: "gr8",
+    description:
+      "Apache-2.0 Linux sandbox for coding agents that runs the agent as native processes on your machine, with eBPF default-deny egress, synthetic DNS, a credential-brokering proxy and Landlock filesystem limits, each run a Pod on the bundled gr8s cluster.",
+    logo: "GR",
+    logoBg: "#0F172A",
+    logoTextColor: "#38BDF8",
+    website: "https://github.com/atgreen/gr8",
+    documentation: "https://github.com/atgreen/gr8/blob/main/docs/gr8.md",
+    github: "https://github.com/atgreen/gr8",
+    githubStars: 1,
+    builtOn: ["gr8s", "Landlock", "eBPF"],
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Kernel sandbox: the agent runs as ordinary host processes inside a Pod with its own network namespace, cgroup and Landlock rules, on your existing filesystem",
+        "eBPF dataplane enforces hostname-based default-deny egress and synthetic DNS, and blocks direct IP connections, IPv6 and unauthorized UDP",
+        "gr8s, a Kubernetes-compatible cluster in one binary, supplies the Pod, policy objects, credential Secrets and flow telemetry",
+        "No guest to boot and no image to build: uses the host's compilers, language runtimes and package managers, with a private home and read-only tool paths",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime:
+        "No pause or resume: a run is a Pod that lives for its command. Interactive sessions survive a terminal disconnect and can be reattached with --sessions and --attach.",
+      sessionLimit:
+        "A sandbox lives for one command or interactive session; each run gets its own namespace, deleted when the run ends.",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/atgreen/gr8",
+      verifiedAt: "2026-11-29",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: gr8 and the gr8s cluster it installs ship as RPM and DEB packages that run on a Linux machine you own, so a run costs the hardware it uses. gr8s idles at about 470 MB resident once per machine, not once per sandbox. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Linux 6.6+ host",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Per-run CPU limit via --cpu, enforced by cgroups; no published default ceiling",
+      maxRam:
+        "Per-run memory limit via --memory, for example 4Gi, enforced by cgroups; no published default ceiling",
+      storageLimit:
+        "No image or separate disk: the run sees the project directory, a private home and read-only tool paths on the host, with existing Git hooks and IDE configuration protected",
+      bootTime:
+        "A run of `gr8 true`, which starts a sandbox, runs nothing and removes it, takes about 2 seconds once the gr8s node is running.",
+      networkIsolation:
+        "Every run gets its own network identity on a gr8s eBPF dataplane, and enforcement does not depend on the sandboxed program cooperating. Hostname-based egress policies deny by default, synthetic DNS answers only allowed names, direct IP connections, IPv6 and unauthorized UDP are blocked, and the host's local network and services are out of reach. Policy can be scoped to individual binaries. Real credentials stay outside the sandbox and a trusted egress proxy substitutes them only for authorized destinations; DNS answers, connection verdicts and HTTP requests are audited as flow events and can be shipped over OTLP. The boundary is the shared host kernel, so a kernel compromise remains in scope.",
+      operatingSystems: ["Linux 6.6 or later with Landlock and TCX eBPF"],
+    },
+    overview:
+      "gr8 answers a different question from the microVM products in this catalog: how to let a coding agent use your real development environment without trusting it with your credentials or network. The agent runs as ordinary processes on your filesystem, with your compilers and tools, inside a Pod created by gr8s, a Kubernetes-compatible cluster in a single binary. The boundary is composed rather than virtualized: Landlock limits which files it can see, namespaces isolate networking and processes, cgroups cap CPU and memory, and an eBPF dataplane enforces default-deny egress with synthetic DNS so tools need no proxy settings and cannot bypass the policy. The credential story is the strongest part. Real tokens live in gr8s Secrets; the sandbox sees placeholders, and the egress proxy swaps in the real value only when the destination, program, method and path are all allowed. Each run gets a namespace and a hash-chained history, and policies are normal Kubernetes-compatible objects, so a platform team can review them like any other manifest. The trade-offs are explicit. This is a shared-kernel boundary, not a VM, and the project says so. It needs Linux 6.6+ with Landlock and TCX eBPF, refuses older kernels, and installs a whole Kubernetes implementation even though you never have to touch kubectl. gr8s itself is labelled an experiment that does not promise compatibility or stability. With one GitHub star and v0.1.x packages, gr8 is a well-argued local boundary to evaluate, not production isolation for hostile code.",
+    keyFeatures: [
+      "Agent runs natively with your terminal, tools, desktop and GPU",
+      "Hostname-based default-deny egress enforced by eBPF",
+      "Synthetic DNS stops unauthorized lookups and DNS exfiltration",
+      "Per-program network permissions, so git can reach GitHub and curl cannot",
+      "Real credentials replaced by placeholders inside the sandbox",
+      "Landlock filesystem limits with a private home and read-only tool paths",
+      "Each run is a Pod with its own namespace, cgroup and network identity",
+      "Policies are Kubernetes-compatible objects reviewed in a pull request",
+      "Hash-chained run history and live flow telemetry over OTLP",
+      "Wayland, audio and GPU access that can be disabled per run",
+      "RPM and DEB packages with a checksum-verified installer",
+      "Known limits: kernel boundary, Linux 6.6+ only, gr8s is experimental",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "gr8-quickstart.sh",
+      code: `# Install gr8 and the gr8s cluster it runs on
+curl -fsSL https://raw.githubusercontent.com/atgreen/gr8/main/install.sh | sh
+
+# Run an agent with default-deny egress and brokered credentials
+cd ~/my-project
+gr8 claude
+
+# Approve one more destination for a single run
+gr8 --allow '*.github.com' claude
+
+# Inspect what the agents did
+gr8 --history`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.4,
+    status: "beta",
+    alternatives: ["agentjail", "agentshield", "landrun"],
+    relatedGuideIds: [
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+  },
+  {
+    id: "fleet",
+    slug: "fleet",
+    name: "Fleet (anvia)",
+    description:
+      "Apache-2.0 Rust microVM runtime for coding agents on one Mac or Linux host: each task gets its own libkrun or Firecracker VM with copy-on-write workspace forks, snapshots, host-side credential proxying and deny-by-default egress, driven by a CLI, MCP server and HTTP API.",
+    logo: "FL",
+    logoBg: "#0B1220",
+    logoTextColor: "#22D3EE",
+    website: "https://github.com/anvia-hq/fleet",
+    documentation: "https://github.com/anvia-hq/fleet/blob/main/docs/products/vision-and-scope.md",
+    github: "https://github.com/anvia-hq/fleet",
+    githubStars: 0,
+    builtOn: ["libkrun", "Firecracker"],
+    productType: "runtime_engine",
+    categories: ["MicroVM", "AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "libkrun on Apple Hypervisor.framework on Apple Silicon macOS, with APFS clonefile copy-on-write",
+        "Firecracker or libkrun on Linux KVM, with reflink or overlayfs copy-on-write",
+        "Each sandbox runs in its own fleet-shim process with no root and no system daemon",
+        "The default backend is a mock that does not boot VMs until FLEET_DRIVER selects libkrun or firecracker",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    sdkLanguages: ["Rust"],
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime:
+        "There is no pause or resume command: a snapshot or fork is how work is resumed. Warm pools are documented to target under 20 ms checkout on hot snapshots, with cold boot claimed under 100 ms, and Firecracker snapshots include live memory so a fork resumes mid-process; the figures are the vendor's own and are not independently benchmarked.",
+      sessionLimit:
+        "Every ephemeral sandbox gets a default TTL and idle timeout in SQLite, which the operator can extend up to a year, after which the reaper stops and removes it; snapshots and workspace forks persist until deleted.",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/anvia-hq/fleet",
+      verifiedAt: "2026-11-29",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: release archives and the installer put the CLI, shim, server and MCP binaries on a Mac or Linux machine you own, so a sandbox costs the hardware it runs on. The Firecracker binary, kernel and rootfs are separate prerequisites. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Apple silicon Mac or Linux KVM host",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Not published as a ceiling; fleet create takes --cpu and each sandbox is a whole microVM sized by the host.",
+      maxRam:
+        "Not published as a ceiling; fleet create takes --mem (2,048 in the starter-image example) and each sandbox is a whole microVM.",
+      storageLimit:
+        "Workspace branches are copy-on-write on APFS clonefile or Linux reflink/overlayfs; OCI images are cached in FLEET_HOME and snapshots are stored content-addressed in the same root.",
+      bootTime:
+        "Under 100 ms cold boot claimed by the project, with warm pools targeting under 20 ms checkout; not independently benchmarked.",
+      networkIsolation:
+        "Egress is deny-by-default with an explicit domain allowlist. DNS is resolved on the host inside fleet-net, and connections are rejected when the resolved address falls in loopback, RFC 1918 private ranges, link-local or cloud metadata, or CGNAT unless an operator override is configured; the check runs at connection time to defeat DNS rebinding. The guest only ever sees opaque placeholders, and real credentials are substituted host-side by the proxy for allowlisted destinations. Each microVM runs in its own fleet-shim process with seccomp and Landlock applied on Linux.",
+      operatingSystems: [
+        "Linux guests from OCI images",
+        "Apple silicon macOS hosts",
+        "Linux x86_64 and aarch64 KVM hosts with glibc",
+      ],
+    },
+    overview:
+      "Fleet is a compact Rust runtime that tries to give a local coding agent the isolation of a VM with the ergonomics of a container. Every sandbox is a real microVM: libkrun on Apple Hypervisor.framework on Apple Silicon, and Firecracker or libkrun on Linux KVM, with no root and no always-on daemon. The workspace is the part agents feel: each sandbox gets a copy-on-write branch of the project, so several agents can edit at once and nothing lands on the host until it is reviewed with fleet diff. On top of that sit content-addressed snapshots, forks, warm pools, streaming exec, an interactive PTY, file sync, per-sandbox CPU, memory, disk and TTL limits, and a reaper that enforces them. The security model is documented as invariants rather than marketing: secrets never enter the guest, egress is deny-by-default after host-side DNS resolution with SSRF checks, and the host workspace is never mounted read-write by default. Interfaces cover a CLI with --json and NDJSON on every command, an MCP server, an HTTP/SSE/WebSocket API with an OpenAPI 3.1 spec, and the embeddable fleet-engine crate. The caveats start with maturity and a sharp edge: the project is v0.1, four releases were published on the day this entry was added, the default backend is a mock that boots no VMs until FLEET_DRIVER is set, and the README warns that interfaces may change. It is explicitly a single-host runtime, not a multi-tenant scheduler, and Windows hosts are unsupported. Treat it as a promising local boundary with an unusually clear security contract.",
+    keyFeatures: [
+      "One hardware-isolated microVM per agent task",
+      "libkrun on macOS and Firecracker or libkrun on Linux KVM",
+      "Copy-on-write workspace forks, so parallel agents never touch the host repo",
+      "Instant snapshots and fan-out forks; Firecracker snapshots keep live memory",
+      "Secrets never enter the VM: placeholders are swapped host-side",
+      "Deny-by-default egress with post-DNS SSRF and metadata blocking",
+      "Streaming exec, interactive PTY and file read/write/sync",
+      "CLI with --json and NDJSON, plus an MCP server and HTTP API",
+      "Per-sandbox CPU, memory, disk, TTL and idle-time limits with a reaper",
+      "Embeddable Rust fleet-engine crate",
+      "Known limits: v0.1, mock backend by default, single host, no Windows",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "fleet-quickstart.sh",
+      code: `# Install the CLI, then select a real backend (macOS example)
+curl -fsSL https://raw.githubusercontent.com/anvia-hq/fleet/main/scripts/install.sh | sh
+export FLEET_DRIVER=libkrun
+fleet image pull alpine:3.20
+
+# Give an agent its own copy of the project and run a command
+fleet create --id agent-1 --workspace-dir . --image alpine:3.20
+fleet exec agent-1 -- make test
+
+# Snapshot, branch and compare before anything lands
+fleet snapshot create agent-1 --id before-refactor
+fleet fork before-refactor --id agent-2
+fleet diff agent-2`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.5,
+    status: "beta",
+    alternatives: ["microsandbox", "boxlite", "fastvm"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "egress-and-credential-isolation",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-11-29",
+    updatedAt: "2026-11-29",
+  },
 ];
 
 /**
