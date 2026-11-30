@@ -16286,6 +16286,510 @@ fleet diff agent-2`,
     createdAt: "2026-11-29",
     updatedAt: "2026-11-29",
   },
+  {
+    id: "tabc",
+    slug: "tabc",
+    name: "tabc",
+    description:
+      "MIT-licensed OCI runtime that boots each container inside a headless Chromium tab on a Linux kernel compiled to WebAssembly, so Docker and Podman can run linux/arm64 images on macOS or Windows with no Linux host and no VM.",
+    logo: "TB",
+    logoBg: "#0F172A",
+    logoTextColor: "#93C5FD",
+    website: "https://github.com/fzakaria/tabc",
+    documentation: "https://github.com/fzakaria/tabc#readme",
+    github: "https://github.com/fzakaria/tabc",
+    githubStars: 321,
+    builtOn: ["unkernel"],
+    productType: "runtime_engine",
+    categories: ["Browser Sandbox", "Code Execution", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "An OCI runtime, like runc: a container engine calls tabc create, start and delete and treats the supervisor as the container",
+        "Each container boots inside headless Chromium on unkernel, a Linux kernel compiled to WebAssembly that runs aarch64 programs",
+        "The tab is the isolation boundary: containment is the host's WebAssembly engine plus the browser's origin model, not a guest or host kernel",
+        "Images are never unpacked; every file the guest opens is a request to the supervisor, which reads it from the bundle or the image's layers",
+        "Every network connection travels over a WebSocket to the supervisor, which opens it from inside the container's network namespace",
+        "`tocker` is the same binary under another name and provides the Compose stand-in plus a minimal Docker-compatible daemon",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: null,
+      autoSleep: null,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime:
+        "There is no pause or resume: a container runs until its process exits, and the guest boots as the container starts.",
+      sessionLimit:
+        "A container lives for its process or until it is stopped; Docker's own restart and stop behavior applies.",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/fzakaria/tabc",
+      verifiedAt: "2026-11-30",
+      costSummary:
+        "MIT with no account, plan or hosted tier: releases ship archives for Linux, macOS and Windows on x86-64 and arm64, and tabc uses the Chrome or Chromium already installed, so a container costs the machine it runs on. The unkernel kernel underneath is GPL-2.0 and the project is on Nix. No rate card exists because nothing is sold, which the repository's LICENSE and README state directly.",
+      billingUnit: "your own Linux, macOS or Windows machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "No published container boot benchmark; the README demonstrates a release binary running an Alpine container in a Chromium tab. The underlying unkernel kernel reaches /init about 70 ms after it starts in its own benchmarks.",
+      maxVcpu: "`--cpus` sets the guest's CPUs, 2 by default; no ceiling is published.",
+      maxRam: "`-m` sets the guest's memory; no ceiling is published.",
+      storageLimit:
+        "The image is mounted file by file and never unpacked. `-v dir:/path` mounts a host directory live and writable; on Windows every file in the mount reads as root's with a single mode and `chmod` has no effect.",
+      networkIsolation:
+        "Containment is the browser tab: the container runs unkernel's Linux kernel compiled to WebAssembly inside headless Chromium, so the boundary is the host's WebAssembly engine and the browser's origin model even though the guest kernel is real. All program I/O and every network connection travel over a WebSocket to the supervisor, which opens each connection from inside the container's network namespace and carries inbound connections for the ports the program opens. No egress policy, DNS filtering or allowlist is documented; policy would have to sit in front of the supervisor.",
+      operatingSystems: [
+        "Linux (ELF aarch64 user space; containers need --platform linux/arm64)",
+        "Hosts: Linux, macOS on Apple silicon, and Windows 10 or later, on x86-64 and arm64",
+      ],
+    },
+    overview:
+      "tabc reframes the browser-tab Linux idea as plumbing: instead of a website that boots a kernel, it is an OCI runtime an existing container engine can call. Register it as a Docker runtime, or run it directly, and the engine's create, start and delete verbs drive a supervisor that starts headless Chromium with a fresh profile, boots unkernel's WebAssembly Linux kernel in a page served from loopback, and mounts the image's layers lazily. The engine takes the supervisor's pid, exit status and stdio and never knows a browser is involved, so `docker run`, `docker exec` and Podman work unchanged, and `--open` runs the container in the browser you already have. Because there is no Linux host underneath, a Mac or Windows machine runs linux/arm64 containers with no VM and no Docker Desktop daemon; `tocker` adds a minimal daemon so Compose files can start each service in its own tab without one. The trade-offs follow from the design. The guest is aarch64 only, so amd64 images do not run; the README asks for `--platform linux/arm64`. The containment boundary is a userspace one: Linux and its syscalls are real inside the tab, but the tab runs in Chromium's WebAssembly engine on your host, so a WebAssembly or browser escape leaves the host kernel in scope, unlike a microVM. Networking is proxied by the supervisor with no documented policy layer, Windows volume semantics are flattened, and the project is days old at v1.1.0 with a single maintainer. It is a genuinely novel bridge between OCI tooling and the browser, aimed at local development rather than multi-tenant isolation.",
+    keyFeatures: [
+      "OCI runtime that Docker and Podman call in place of runc",
+      "Each container boots in a headless Chromium tab on a WebAssembly Linux kernel",
+      "Runs linux/arm64 containers on macOS and Windows with no VM and no Linux host",
+      "Images are read lazily from their layers and never unpacked",
+      "`--open` shows the container in your own browser with a live terminal",
+      "`tocker` provides a Docker-compatible daemon and Compose, one tab per service",
+      "Port publishing, volumes, environment, user, memory and CPU flags as in docker run",
+      "Single binary for Linux, macOS and Windows on x86-64 and arm64, plus a Nix flake",
+      "Built on unkernel's WebAssembly Linux kernel and SDK",
+      "Known limits: aarch64 only, browser-boundary containment, no documented egress policy",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "tabc-quickstart.sh",
+      code: `# Run a container in a browser tab of your own browser
+curl -L https://github.com/fzakaria/tabc/releases/latest/download/tabc-linux-amd64.tar.gz | tar -xz
+./tabc-linux-amd64/tabc run -it --open -p 8123:80 nginx:alpine sh
+
+# Or register it as Docker's OCI runtime for arm64 images
+docker run --rm --runtime tabc --platform linux/arm64 alpine uname -sm
+
+# Compose with no Docker daemon, each service in its own tab
+tocker compose up`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["unkernel", "webcontainers", "runno"],
+    relatedGuideIds: [
+      "sandbox-escapes-guide",
+      "self-hosted-vs-cloud",
+      "firecracker-vs-docker-vs-gvisor",
+    ],
+    createdAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+  },
+  {
+    id: "lumicloud",
+    slug: "lumicloud",
+    name: "LumiCloud",
+    description:
+      "Hosted sandboxes for AI agents in Singapore that serve E2B's API on Firecracker microVMs: E2B's Python and JavaScript SDKs work after two environment variables, with pause that keeps memory, browser and desktop templates, custom templates, egress rules, Standard Webhooks and an MCP server.",
+    logo: "LC",
+    logoBg: "#0B1220",
+    logoTextColor: "#7DD3FC",
+    website: "https://lumicloud.ai",
+    documentation: "https://lumicloud.ai/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Every sandbox is a Firecracker microVM with its own Linux kernel and KVM virtualization",
+        "On the host the virtual-machine monitor runs jailed with seccomp filters and a dedicated user, and customer workload machines are separate from the control plane",
+        "Templates start from E2B base images; public templates are base, code-interpreter-v1, browser, browser-2g, desktop and desktop-2g",
+        "The service runs E2B's open-source sandbox infrastructure (Apache-2.0) on LumiCloud's own machines in Singapore",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: false,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "A paused sandbox is resumed by its ID with its memory, files and processes. The home page claims boots under 200 ms; LumiCloud publishes no separate resume latency.",
+      sessionLimit:
+        "Longest run is 1 hour on Base and 24 hours on Pro. A sandbox created through MCP lives 15 minutes unless asked otherwise, and each call keeps it alive for at least 10 more minutes.",
+    },
+    sdkLanguages: ["Python", "TypeScript"],
+    pricing: {
+      model: ["Free Tier", "Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://lumicloud.ai/docs/limits-and-billing",
+      verifiedAt: "2026-11-30",
+      costSummary:
+        "Usage is billed per millisecond of running time at $0.015 per vCPU-hour and $0.005 per GiB-hour of memory; paused sandboxes are not charged for running and cost only storage. Snapshots of paused sandboxes and your own templates cost $0.080 per GiB-month beyond the plan's free storage, and public templates are never charged. Base is $0 with 10 concurrent sandboxes, up to 4 vCPU and 8 GiB, 1-hour runs, 5 GiB of disk and 5 GiB of free storage; Pro is $29 per month including $29 of usage, 50 concurrent, up to 8 vCPU and 16 GiB, 24-hour runs, 20 GiB of disk and 20 GiB of free storage. New customers get $10 of credit without a card and $40 more after verifying a card, each within 30 days; usage is charged to the prepaid balance daily at midnight Singapore time.",
+      billingUnit: "per millisecond of vCPU and memory while running, plus GiB-month storage",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "The home page claims boots under 200 ms. The published benchmark measures create-to-first-command for LumiCloud and other providers daily rather than a standalone boot figure.",
+      maxVcpu: "Up to 4 vCPU on Base, 8 vCPU on Pro",
+      maxRam: "8 GiB on Base, 16 GiB on Pro",
+      storageLimit:
+        "5 GiB of disk and free storage on Base, 20 GiB on Pro; extra snapshot and template storage is $0.080 per GiB-month.",
+      networkIsolation:
+        "Each sandbox is a Firecracker microVM with its own Linux kernel, and nothing is shared below the VM boundary. Outbound internet is open by default with outbound mail ports closed and UDP limited to DNS; private and internal networks are closed, and the platform's own hosts are reachable only on ports 80 and 443. Accounts and sandboxes can add allow and deny lists of up to 100 entries, where names can only be allowed and deny wins over allow; a sandbox created without internet has no outbound network at all. The only region is Singapore, and the service is not affiliated with E2B.",
+      operatingSystems: ["Linux guests from E2B base images (base is e2bdev/base)"],
+    },
+    overview:
+      "LumiCloud is a hosted operator of E2B's open-source sandbox stack rather than a new API: set E2B_DOMAIN to lumicloud.dev and an E2B-compatible key, and E2B's Python and JavaScript SDKs, the code-interpreter and desktop SDKs, and multi-provider tools such as ComputeSDK run unchanged. That is a deliberate bet on switching costs, because a team already using E2B can evaluate LumiCloud by changing two environment variables, and its E2B-compatibility page lists exactly which features are exercised daily against production, including create, commands, files, ports, pause and resume, templates and egress rules. The platform itself is conventional in the good sense: one Firecracker microVM per sandbox, a jailed VMM with seccomp and a dedicated user, paused sandboxes kept as snapshots in object storage, and browser and desktop templates with Chromium on CDP at port 9222 and E2B's desktop SDK. Egress is layered, with fixed platform rules, account defaults and per-sandbox rules that can only narrow. The limits are stated plainly: one region in Singapore, no sandbox outside it, no custom DNS servers, no BYO egress proxy and no domain names in deny lists, and no documented fork or multi-sandbox snapshot branching. The company is new, the service is priced aggressively at $0.015 per vCPU-hour with prepaid balance billing, and the daily benchmark is its own, so treat the performance comparison as vendor evidence. For teams already on E2B's API that want a Singapore region or lower rates, it is the lowest-friction alternative in the catalog.",
+    keyFeatures: [
+      "E2B-compatible API: the same SDKs with E2B_DOMAIN and an API key",
+      "Firecracker microVM per sandbox with its own Linux kernel",
+      "Pause keeps memory, files and processes; resumed by sandbox ID",
+      "Public browser template with headless Chromium and CDP on port 9222",
+      "Public desktop template for E2B's desktop SDK",
+      "Custom templates built from a Dockerfile or base image with the SDK builder",
+      "Egress allow and deny lists at the account and sandbox level",
+      "Lifecycle webhooks signed with Standard Webhooks",
+      "MCP server with sandbox, command, code and file tools",
+      "Per-millisecond vCPU and memory billing, paused sandboxes pay storage only",
+      "Singapore region; Base free, Pro $29 per month",
+      "Known limits: one region, no custom DNS, no BYOP egress proxy, no documented fork",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "lumicloud-quickstart.py",
+      code: `import os
+
+os.environ["E2B_DOMAIN"] = "lumicloud.dev"
+os.environ["E2B_API_KEY"] = "<your LumiCloud key>"
+
+from e2b import Sandbox
+
+sandbox = Sandbox.create("base", timeout=300)
+print(sandbox.commands.run("python3 -c 'print(6 * 7)'").stdout)  # 42
+
+# Pause keeps memory, files and processes; resume by ID
+sandbox_id = sandbox.sandbox_id
+sandbox.pause()
+sandbox = Sandbox.connect(sandbox_id)
+print(sandbox.commands.run("uptime").stdout)
+
+sandbox.kill()`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "e2b-vs-daytona",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+  },
+  {
+    id: "hermitbox",
+    slug: "hermitbox",
+    name: "Hermitbox",
+    description:
+      "AGPL-3.0 sandbox server for agents on Linux hosts you own: one rootless installer, five isolation tiers from Landlock and seccomp processes through containers and gVisor to Firecracker VMs, sleep and wake, snapshots, forks, templates, fleets, and a CLI, HTTP API, TypeScript and Python SDKs and MCP.",
+    logo: "HB",
+    logoBg: "#1C1917",
+    logoTextColor: "#FDBA74",
+    website: "https://hermitbox.dev",
+    documentation: "https://docs.hermitbox.dev/",
+    github: "https://github.com/hermitbox/hermitbox",
+    githubStars: 0,
+    builtOn: ["Firecracker", "gVisor", "Landlock"],
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: true,
+      gvisor: true,
+      other: [
+        "Five isolation tiers: process, wasm, container, gvisor and vm, chosen per sandbox and never silently downgraded",
+        "process: native commands under Landlock, seccomp and rlimits, with namespaces and a cgroup where the host allows",
+        "wasm: agentOS packages inside a shared unprivileged sidecar with a virtual kernel per sandbox",
+        "container and gvisor: images through Docker or Podman, the second under gVisor's runsc",
+        "vm: Firecracker microVMs with their own Linux kernel under KVM, on x86_64 hosts, run by a separate VM worker",
+        "A node serves every tier its measured host capabilities allow; a named unavailable tier is refused with the reason",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Sleep suspends the sandbox where its tier can keep memory and stops it otherwise. Vendor benchmarks put sleep then wake at about 0.9 s p50 on the process tier and 1.5 s on the Firecracker VM tier; cold create to running is about 0.8 s on process and 1.35 s on VM.",
+      sessionLimit:
+        "No system-wide cap: a ttl sets an expiry, an idle timer sleeps a quiet sandbox, and autoDelete deletes it instead. Resting sandboxes keep only an object-store snapshot.",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/hermitbox/hermitbox",
+      verifiedAt: "2026-11-30",
+      costSummary:
+        "AGPL-3.0-only for the server, with the SDKs, integrations and templates under Apache-2.0. There is no account, plan or hosted tier: `curl -fsSL https://hbx.sh | sh` installs the release on a Linux host you own, so sandboxes cost the hardware and electricity of that host. The project's own hosting guides deploy the same release image to Render, Railway, Fly.io, Koyeb, Coolify, DigitalOcean or a server with root, and each platform bills its own infrastructure. Hermitbox sells nothing, which the LICENSE and install documentation state directly.",
+      billingUnit: "your own Linux host, or the platform you deploy it to",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Cold create to running p50 is 0.63 s on the container tier, 0.80 s on the process tier and 1.35 s for a Firecracker VM in the vendor's one-box benchmarks; create to first output through the real edge is 2.95 s p50 for the default image and CLI.",
+      maxVcpu:
+        "Per-sandbox CPU via resources.cpuMillis on the process and container tiers, enforced by a delegated cgroup where available; the VM tier gives whole host vCPUs. No published ceiling.",
+      maxRam:
+        "resources.memoryMb becomes a hard cgroup limit with no swap where the controllers are delegated; the VM tier sizes memory per VM. No published ceiling.",
+      storageLimit:
+        "Each sandbox has a data directory that stop, sleep and snapshots keep, and rest archives it to an object store; snapshots and templates are stored by the node or the object store. No published quota.",
+      networkIsolation:
+        "The strength depends on the tier. The process tier confines each sandbox with Landlock, seccomp and rlimits, adds its own namespaces where user namespaces work, and enforces per-cgroup eBPF network policy on hosts where the server preset or CAP_BPF is available, with hostname egress and published-ports-only ingress; elsewhere process sandboxes share the host network. Container and gVisor tiers use a bridge firewall and refuse hostname egress in gVisor. The VM tier gives each sandbox its own kernel and network stack behind host-owned gateways and relays. Every tier can ask for network none; a tier or guarantee a host cannot provide is refused by name, never swapped.",
+      operatingSystems: [
+        "Linux hosts on x86_64 and aarch64; process and wasm need no root, containers need Docker or Podman, gVisor needs runsc, the VM tier needs x86_64 with KVM",
+        "Process tier ships a bundled userland; container, gVisor and VM tiers run OCI images (linux/amd64 on the VM tier)",
+      ],
+    },
+    overview:
+      "Hermitbox, published earlier as pryx and blocklyd, is a sandbox server you install on machines you already own. The install is one curl as an ordinary user, with no root and no Docker, and the result is a local API that agents reach through the CLI, the HTTP API, TypeScript and Python SDKs, or `hermitbox mcp` over stdio. The unusual part is the tier ladder: the same request shape can run as a confined process, a WebAssembly VM, a container, a gVisor container or a Firecracker VM, and the tier is fixed at creation and never silently downgraded. Root, Docker and KVM unlock the stronger tiers, and a tier or guarantee the host cannot provide is refused with the reason. Around that sit the lifecycle verbs agents need: sleep and wake with memory where the tier supports it, stop and start, rest to object-store snapshots, snapshots of files, forks, templates and multi-node fleets. The documentation is unusually candid about measurement, publishing p50 and p90 for every tier, including the cases that fail, such as rootless Docker's data-owner mapping being refused entirely and the Wasm tier's capacity refusal under load. The honest caveats are maturity and default strength: the project is at v0.2.x, days old, with no GitHub stars, and on a default rootless install the practical tiers are process and wasm, where security rests on Landlock, seccomp and optionally eBPF, not on a hypervisor. Treat it as a promising self-hosted control plane to evaluate, and read the tier guarantees before trusting hostile code to it.",
+    keyFeatures: [
+      "One-command rootless install on Linux x86_64 or aarch64",
+      "Five isolation tiers from Landlock processes to Firecracker VMs",
+      "A named tier is honored or refused, never downgraded",
+      "Sleep and wake keep files, and memory where the tier supports it",
+      "Snapshots of files, forks from a snapshot, and templates",
+      "Stop, start, rest and delete with clear state retention",
+      "CLI, HTTP API, TypeScript and Python SDKs, and MCP",
+      "Signed webhooks for lifecycle events",
+      "Browser with CDP and X11 desktops over noVNC",
+      "Multi-node fleets and host capability reporting",
+      "Published p50 and p90 measurements for every tier, failures included",
+      "Known limits: v0.2.x, default tiers are process and wasm, KVM tier x86_64 only",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "hermitbox-quickstart.ts",
+      code: `import { Hermitbox } from "hermitbox";
+
+// The installer saved HERMITBOX_API_URL and HERMITBOX_API_KEY for this host.
+const hb = new Hermitbox();
+
+// Ask for a Firecracker VM; a host without KVM refuses instead of downgrading.
+const box = await hb.sandbox({ isolation: "vm", image: "alpine:3.22" });
+const result = await box.run(["uname", "-r"]);
+console.log(result.stdout);
+
+const snapshot = await box.snapshot();
+const copy = await snapshot.fork();
+await box.delete();
+await copy.delete();`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.5,
+    status: "beta",
+    alternatives: ["gr8", "microsandbox", "agentjail"],
+    relatedGuideIds: [
+      "self-hosted-vs-cloud",
+      "firecracker-vs-docker-vs-gvisor",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+  },
+  {
+    id: "pethost",
+    slug: "pethost",
+    name: "Pethost Agent Sandboxes",
+    description:
+      "Firecracker microVMs for AI agents in the EU that start from a template in about 0.15 s, pause with memory and processes at 30% of the running price, wake in about 0.1 s, and ship Claude Code, Codex, OpenCode and Chrome on a 1280x800 desktop behind a Python, TypeScript, Go or Rust SDK, a CLI and an MCP server.",
+    logo: "PH",
+    logoBg: "#0E0E0E",
+    logoTextColor: "#E5E7EB",
+    website: "https://pethost.dev/sandboxes/",
+    documentation: "https://pethost.dev/docs/sandboxes/",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Execution", "Desktop Sandbox"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Every sandbox is a Firecracker microVM with its own Linux kernel, root inside and Ubuntu 24.04",
+        "Firecracker runs each VM inside its jailer: own chroot, unprivileged user, cgroup, seccomp filter and network namespace",
+        "Four fixed sizes from 2 vCPU / 4 GiB / 10 GiB to 16 vCPU / 32 GiB / 80 GiB",
+        "Templates capture a sandbox's disk, packages and Docker images; memory and processes are never saved",
+        "Docker and its daemon can run inside a sandbox, started on first use",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "memory",
+      resumeTime:
+        "A paused sandbox resumes on its server in about 0.1 s, 41 ms server-side, with memory and processes as they were; any call, SSH login or port request wakes it. A stopped sandbox resumes in about 0.2 s with its disk on the server, or up to about 10 s per GiB from object storage.",
+      sessionLimit:
+        "No cap on a sandbox's lifetime. Defaults pause it after 5 idle minutes and stop it after 30, and both timers are configurable per sandbox or turned off.",
+    },
+    sdkLanguages: ["Python", "TypeScript", "Go", "Rust"],
+    pricing: {
+      model: ["Pay as you go", "Subscription"],
+      freeTier: false,
+      pricingUrl: "https://pethost.dev/sandboxes/#pricing",
+      verifiedAt: "2026-11-30",
+      costSummary:
+        "Billed by the second for each state. Running prices include memory and disk: SMALL (2 vCPU, 4 GiB, 10 GiB) is $0.018 per hour, DEFAULT $0.036, LARGE $0.072 and XLARGE $0.20. Paused sandboxes pay 30% of that, so SMALL is $0.0054 per hour; stopped sandboxes pay $0.03 per GiB-month of their own data. Each run rounds up to a whole second with a 10-second minimum, starts are free and unlimited apart from an abuse limit of 300 starts per minute, and there is no fee to wake a paused sandbox. Plans are $20 per month (100 vCPU at once, LARGE maximum, 5 GiB of templates) and $100 per month (600 vCPU, XLARGE, 30 GiB), and the plan price is usage included. The first plan starts with a 7-day trial of $1 of usage and 4 vCPU that requires a card. Prices exclude VAT.",
+      billingUnit: "per second by state: running at size, paused at 30%, stopped per GiB-month",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "About 0.15 s to create a sandbox from a template. Measured on 2026-11-18 through an API 16 ms away, a create's median was 123 ms for SMALL to 158 ms for XLARGE, a resume 124 ms and a command to a paused sandbox 80 ms.",
+      maxVcpu: "16 vCPU on XLARGE; plans cap the largest size at LARGE or XLARGE",
+      maxRam: "32 GiB on XLARGE",
+      storageLimit:
+        "10, 20, 40 or 80 GiB of disk by size, with the template's files not counted; a stopped sandbox's own data is stored in the EU at $0.03 per GiB-month. Templates are bounded by the plan at 5 or 30 GiB.",
+      networkIsolation:
+        "Each sandbox is a Firecracker microVM with its own kernel, run under Firecracker's jailer with a chroot, unprivileged user, cgroup, seccomp filter and network namespace. Only TCP and DNS leave a sandbox: there is no UDP, so no QUIC, HTTP/3 or ping, and private, link-local and shared address ranges plus port 25 are always refused. DNS goes through the sandbox's own resolver, which answers only names its egress allows, and ports answer at https://<port>-<id>.<server>. Egress allow and deny lists take domains, subdomains, IPs and CIDRs up to 100 entries, deny wins, and the default is anywhere. Workspace secrets never enter a VM: the sandbox sees a placeholder and an egress proxy substitutes the real key in headers only for the named hosts. A stopped sandbox's disk is encrypted with a key for that sandbox and copied to object storage in the EU.",
+      operatingSystems: ["Ubuntu 24.04 guests with root inside"],
+    },
+    overview:
+      "Pethost sells Agent Sandboxes as a second product beside its flat-price Docker Compose hosting, and the sandbox is built around the economics of an agent that spends most of its time waiting. Each sandbox is a Firecracker microVM with its own kernel and root, created from a template in about 0.15 s with Claude Code, Codex, OpenCode, Docker and Chrome already present. The three states carry the design: RUNNING bills by the second, PAUSED keeps memory, processes and disk for 30% of the price because the server holds the sandbox's place, and STOPPED keeps only an encrypted disk in EU object storage. A paused sandbox is resumed by the next call, SSH login or port request in about 0.1 s, so a sleeping dev server or REPL is exactly where the agent left it, and a paused sandbox is never refused for room. The interfaces are broad for a new product: Python, TypeScript, Go and Rust SDKs, a CLI, an OAuth-based MCP server with 13 tools, SSH and port previews, templates built from a sandbox's disk, secret placeholders swapped by an egress proxy, and a Chrome desktop on a 1280x800 screen with screenshot-in-one-call computer use and Playwright or Puppeteer over CDP. The constraints are equally clear. There are no GPUs, only one region, and only TCP and DNS leave a sandbox. Templates save files but never memory or processes, and no fork of a running sandbox is documented. The product is new, the trial requires a card, and the published latency figures are the vendor's own.",
+    keyFeatures: [
+      "Firecracker microVM with its own kernel and root per sandbox",
+      "About 0.15 s from a template, about 0.1 s to wake a paused sandbox",
+      "Pause keeps memory, processes and disk at 30% of the running price",
+      "Stop moves the disk to encrypted EU object storage",
+      "Claude Code, Codex and OpenCode preinstalled in the base template",
+      "Chrome on a 1280x800 desktop with one-call computer use",
+      "Playwright and Puppeteer over CDP, plus a live desktop view",
+      "Python, TypeScript, Go and Rust SDKs, a CLI and an MCP server",
+      "Secrets the sandbox never holds, swapped by the egress proxy",
+      "Egress allow and deny lists and private-network blocking",
+      "Templates from a sandbox's disk, with versioned names",
+      "Known limits: no GPUs, one region, TCP and DNS only, no documented fork",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "pethost-quickstart.py",
+      code: `from pethost.sandboxes import Sandboxes
+
+sandboxes = Sandboxes()  # reads PETHOST_TOKEN
+sandbox = sandboxes.create_sandbox("base")
+print(sandbox.sandbox_id, sandbox.state.name)  # RUNNING
+
+command = sandboxes.run_command(
+    sandbox.sandbox_id, command="python3 -c 'print(6 * 7)'"
+)
+print(command.exit_code, command.stdout)  # 0 42
+
+# Chrome on a 1280x800 desktop: one call returns a PNG screenshot
+shot = sandboxes.control_desktop(sandbox.sandbox_id)
+with open("screen.png", "wb") as png:
+    png.write(shot.screenshot.image)`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "idle-bill-guide",
+      "desktop-environments-guide",
+    ],
+    createdAt: "2026-11-30",
+    updatedAt: "2026-11-30",
+  },
 ];
 
 /**
