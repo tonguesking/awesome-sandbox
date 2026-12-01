@@ -280,6 +280,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "sandboxed-api": "Apache-2.0",
   "sandboxed-step": "BSD-3-Clause",
   sandboxfusion: "Apache-2.0",
+  sandboxplease: "MIT",
   "sandboxie-plus": "GPL-3.0",
   sandcastle: "MIT",
   sandlock: "Apache-2.0",

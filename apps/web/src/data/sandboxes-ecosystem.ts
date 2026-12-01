@@ -20811,6 +20811,125 @@ asyncio.run(main())
     updatedAt: "2026-12-01",
   },
   {
+    id: "sandboxplease",
+    slug: "sandboxplease",
+    name: "SandboxPlease",
+    description:
+      "One API, CLI, MCP server and TypeScript/Python SDKs over 25 agent sandbox providers: each create picks a provider by price or measured latency, honours an explicit order or region, filters on capabilities such as pause, GPUs or a microVM isolation tier, and falls back when one refuses; billing is the provider's list price with a 0% router fee, on credits or your own provider keys.",
+    logo: "SP",
+    logoBg: "#0B1220",
+    logoTextColor: "#93C5FD",
+    website: "https://sandboxplease.com",
+    documentation: "https://sandboxplease.com/docs",
+    github: "https://github.com/minitap-ai/sandboxplease-sdks",
+    githubStars: 0,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "The router runs no isolation of its own: every sandbox is a sandbox on the provider the create picked, and the catalog records each provider's tier as microVM, gVisor or container",
+        "A create can require a minimum isolation tier (microvm > gvisor > container), a provider, region (eu, us or asia) or capability, and then routes only among the providers that have it",
+        "Providers could not be enumerated from a single first-party page: the vendor states 25 providers and the catalog is served by GET /v1/catalog",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: null,
+      mobile: true,
+      browser: null,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      sessionLimit:
+        "timeout is the most a sandbox lives: 3600 seconds by default, up to 86400 or the provider's own maximum, whichever is lower. An account runs up to 20 sandboxes at once, paused ones included, and during its first 7 days 3 at once at a 3600-second cap. Snapshot copies expire after 7 days.",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://sandboxplease.com/pricing",
+      verifiedAt: "2026-12-01",
+      costSummary:
+        "The router charges a 0% fee and no markup: $10 of credits buys $10 of sandbox time billed by the provider in its own increments, per second on most, and with your own provider keys the provider bills your account directly and SandboxPlease adds no fee. Top-ups start at $10, with a $5 bonus on the first. Mobile devices bill per started minute, rounded up: $0.05 for an Android phone or tablet, $0.10 for an iPhone, iPad or Apple Watch simulator, $0.20 for the iPhone Duo foldable, on top of the sandbox's compute. A new account gets a 5-minute free try without a card, and adding a card gives $1 of credit without a charge. Enterprise adds volume contracts and invoicing. Each provider's own compute rate is its list price and is not reproduced here.",
+      billingUnit:
+        "per second of sandbox runtime at the picked provider's list price, plus per started minute for attached mobile devices",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "The router publishes no boot figure of its own; each sandbox reports cold_start_ms, and a create can sort providers by measured median cold start plus command round trip (sort: latency) instead of by price",
+      maxVcpu:
+        "Sizes are small (1 vCPU, 2 GB), standard (2 vCPU, 4 GB, the default), large (8 vCPU, 16 GB) or a custom {cpu, memory_gb}; what a sandbox actually gets is the provider's machine, and a create can require a minimum such as vcpu 8",
+      maxRam:
+        "2 GB on small, 4 GB on standard, 16 GB on large or a custom memory_gb; the provider's own ceiling applies",
+      networkIsolation:
+        "The network policy is passed to the provider: a host allowlist, deny-all, or an internet tier (open > developer > registries > none), plus ports, static IP or private networking where supported; a create can require egress_allowlist so only providers that enforce one are considered. SandboxPlease adds no isolation layer of its own, so the boundary is whatever the picked provider runs, and a create can require a microVM or gVisor tier.",
+      operatingSystems: [
+        "Linux guests on the providers that offer them; macOS on Apple silicon providers and Windows guests are routed only when a create asks for os: macos or os: windows",
+      ],
+    },
+    overview:
+      "SandboxPlease is a router rather than a sandbox runtime, which makes it useful for exactly the problem that setting up one provider does not solve: a workload that needs a GPU today, a Mac image tomorrow and the cheapest possible box the day after, without three integrations. One POST /v1/sandboxes with sandbox: auto starts a sandbox on whichever provider fits, ordered by price or by the vendor's measured cold-start latency, pinned with provider: { order: [] } or restricted with provider: { require: [...] } on capabilities such as pause, ports, a starting vCPU count, a GPU model, an isolation tier or a region. If the chosen provider refuses, allow_fallbacks moves down the order and the response records which provider answered and why, and a POST /v1/quote returns the price and the provider before anything starts. The same API covers exec with streaming, file transfer, ports, pause and resume, snapshots and parallel copies, templates, provider-native options, idempotent creates and key policies with spend caps; a CLI, TypeScript and Python SDKs and an MCP server expose all of it, and mobile devices (Android phones and tablets, iOS, iPad and watch simulators) run on miniSandbox at a published per-minute price. Two kinds of account exist, credits at the provider's list price and BYOK on your own provider keys, both with a 0% router fee. The limits follow from the model. The router cannot give a provider a feature it lacks, so pause, snapshots, forks, egress allowlists and GPUs work only where the create routes to a provider that has them, a snapshot never leaves its provider, copies count toward the running limit, and snapshots expire after 7 days. There is no self-hosted router, the catalog is the only complete provider list, and the SDKs are at 0.x. It is a sensible front door for teams that already know which providers they trust; it is not a substitute for one when the isolation tier itself is the product.",
+    keyFeatures: [
+      "One API over 25 agent sandbox providers",
+      "Routing by price or measured cold-start latency",
+      "Capability requirements: pause, ports, vCPU, GPU, isolation tier, region",
+      "Automatic fallback when a provider refuses a sandbox",
+      "Quote endpoint returns price and provider before a create",
+      "Pause and resume, snapshots and parallel copies where the provider supports them",
+      "Credits at the provider's list price with a 0% router fee",
+      "BYOK: run on your own provider keys with no fee",
+      "Network allowlists, deny-all and internet tiers passed to the provider",
+      "Mobile devices: Android, iOS, iPad and watch simulators, billed per minute",
+      "TypeScript and Python SDKs, CLI, and an MCP server",
+      "Key policies with spend caps and per-key credit limits",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "sandboxplease_quickstart.py",
+      code: `from sandboxplease import SandboxPlease
+
+
+with SandboxPlease() as sp, sp.sandboxes.create() as sbx:
+    out = sbx.exec("echo hello from $(hostname)", check=True)
+    print(f"{sbx.provider}: {out.stdout}")
+
+# Pin a provider or a size with "e2b/standard", order fallbacks with
+# provider={"order": ["e2b", "daytona"]}, or ask for capabilities with
+# provider={"require": ["pause", "ports"]}.`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.3,
+    status: "beta",
+    alternatives: ["sandboxrouter", "boxrouter", "sandbox-router", "e2b", "daytona"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-01",
+    updatedAt: "2026-12-01",
+  },
+  {
     id: "unkernel",
     slug: "unkernel",
     name: "unkernel",
