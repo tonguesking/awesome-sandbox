@@ -20302,6 +20302,128 @@ asyncio.run(main())`,
     updatedAt: "2026-11-27",
   },
   {
+    id: "guplet",
+    slug: "guplet",
+    name: "Guplet",
+    description:
+      "Kubernetes-native Linux microVMs, called gups, created from a REST API, Python and TypeScript SDKs, a CLI or a hosted MCP server: each gup has its own kernel, disk and network, managed team secrets stay outside the guest as placeholders and an egress gateway injects them only on HTTPS requests to approved hosts, and the lifecycle covers pause with memory, snapshots, restore, resize and a Pro warm pool.",
+    logo: "G",
+    logoBg: "#0A1128",
+    logoTextColor: "#38BDF8",
+    website: "https://guplet.com",
+    documentation: "https://console.guplet.com/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Execution"],
+    runtime: {
+      firecracker: null,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Every gup is one Linux microVM with its own kernel, disk and network; the API catalogue reports containers: false, and a container create answers 501",
+        "MicroVMs run on Kubernetes nodes: the docs list locations with kinds container and microvm, and an Enterprise option runs the same platform on compatible infrastructure",
+        "Managed secrets never enter the guest: the environment holds a placeholder such as guplet.secret.gh.ph, and a proxy outside the VM swaps in the real value only on approved hosts and placement, signing AWS SigV4 where declared",
+        "The egress allowlist limits a gup to named hosts on ports 80 and 443 plus DNS; an unlisted host, a direct IP or a placeholder sent elsewhere is refused and counted in the egress audit",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Pause freezes the gup, keeps memory and disk and stops compute billing at pause.frozenAt; resume continues where it paused. Snapshot with includeMemory restores a running program state, and a template's recorded golden image starts later gups of that template and size in about 2 s instead of 7 to 9 s",
+      sessionLimit:
+        "Every gup has a ttl lease (ttlSeconds, extendable with keepalive); when it ends the gup is paused and later deleted. A running gup is also paused after idleTimeoutSeconds (15 minutes by default) without use, and wake-on-use resumes it when autoResume is on",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Pay as you go", "Subscription", "Enterprise"],
+      freeTier: false,
+      pricingUrl: "https://guplet.com/#competitive-pricing",
+      verifiedAt: "2026-12-01",
+      costSummary:
+        "The website and API reference list Developer at no monthly fee with prepaid credits (packs of $1, $10, $25, $50 and $100) and Pro at $20 per team per month including $20 of compute, which expires each billing period; extra use draws on prepaid credits. Compute is billed per second while a gup runs: memory at $0.002 per GiB-hour and CPU at $0.0045 per vCPU-hour against a floor of one vCPU per listed vCPU, so the listed sizes run at $0.013 an hour (2 vCPU / 2 GiB) to $0.068 (8 vCPU / 16 GiB), with burst vCPUs billed at $0.022 to $0.034. Paused gups, retained disks, snapshots and Fast Spawn warm slots are currently free or billed at the waiting-gup base rate, and Enterprise comes by agreement. The account is in beta, so a new team waits for activation, and Guplet publishes no contract page for the free-tier terms.",
+      billingUnit:
+        "per second while a gup runs (vCPU-hour plus GiB-hour), with optional Pro subscription",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "A workstation gup boots in 7 to 9 s from disk, a template's golden image in about 2 s, and Fast Spawn (Pro) from a pre-started warm slot in well under a second, with cold fallback when no slot is free",
+      maxVcpu:
+        "Catalogue sizes run 2, 2, 4, 4 and 8 vCPU (small, medium, medium-4, large, extra large); custom vcpu, memoryMiB and diskGiB are accepted within server limits, and a running gup can resize vCPUs up or down without a restart",
+      maxRam:
+        "Catalogue sizes give 2, 4, 4, 8 and 16 GiB; custom memory within server limits, and memory and disk can only grow on resize",
+      storageLimit:
+        "The catalogue's small size ships a 20 GiB disk, custom diskGiB is accepted within server limits, a stopped gup keeps its disk, and retained disks are currently free",
+      networkIsolation:
+        "Each gup is a microVM with its own kernel and network stack. Outbound traffic can be limited to named hosts on ports 80 and 443 with DNS only for lookups; direct IP addresses are blocked and an unlisted host is refused. Managed secrets are placeholders inside the guest, and the proxy outside the VM injects the real credential only on approved hosts and placements. Admission is a team API key sent as a bearer token; the API has no CORS policy, so browsers cannot call it. Guplet publishes no independent escape-testing report, and the docs do not describe the microVM monitor by name.",
+      operatingSystems: [
+        "Linux guest images, including ubuntu-24.04, a toolbox image with Python, numpy, pandas, matplotlib, Node.js, git and GCC, and desktop- prefixed images",
+      ],
+    },
+    overview:
+      "guplet sells agent sandboxes as whole Linux computers rather than warmed functions: a gup is one microVM with its own kernel, disk and network, created through a REST API at api.guplet.com, the Python SDK (guplet-sdk), the TypeScript SDK or the CLI installed with one curl, and also reachable from an agent through a hosted Streamable HTTP MCP server. The API is unusually complete for a product this young. Create takes an image, a named or custom size and a ttl; exec streams NDJSON with an exec id and optional cost frames; background processes keep output by byte offset, files support resumable uploads and range downloads, ports become HTTPS endpoints, and the lifecycle verbs cover pause with memory, snapshot with or without memory, restore, resize without a restart and keepalive. Fast Spawn on the Pro plan takes a pre-started warm slot for tool calls, while an Agent Workstation image keeps a persistent workspace, shell and optional noVNC desktop. The security design is the part worth reading closely. A managed secret is never placed in the guest: its environment holds a placeholder, and a proxy outside the VM injects the real credential only on the hosts and header, query or path placement declared for it, with AWS SigV4 signing for AWS secrets. An allowlist can cut egress to named hosts, and the audit endpoint counts secret_used, secret_refused and egress_denied by minute. The limits are stated plainly: the platform is in beta, a new account waits for activation, the docs do not name the microVM monitor or publish independent escape testing, the free-tier Developer plan lacks Fast Spawn, templates and warm pools, and pricing currently keeps paused compute, disks and snapshots free without saying how long that lasts. Treat it as a Kubernetes-based hosted sandbox with an unusually explicit secrets boundary, and verify current pricing and plan terms before committing.",
+    keyFeatures: [
+      "One Linux microVM per gup, with its own kernel, disk and network",
+      "REST API, Python and TypeScript SDKs, CLI and hosted MCP server",
+      "Managed secrets stay outside the guest as placeholders",
+      "Egress gateway injects credentials only on approved hosts",
+      "Network allowlist per gup; direct IPs and unlisted hosts blocked",
+      "Pause keeps memory and disk and stops compute billing",
+      "Snapshots with or without memory; restore into a new gup",
+      "Resize vCPUs up or down on a running gup",
+      "Fast Spawn warm slots on the Pro plan",
+      "Agent Workstation with persistent workspace and optional desktop",
+      "Template builds from a Dockerfile; golden images start in about 2 s",
+      "Known limits: beta activation wait, no published escape testing, free-tier plan lacks Fast Spawn",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "guplet_quickstart.py",
+      code: `import guplet
+
+# Reads the team API key from GUPLET_TOKEN.
+client = guplet.Client()
+
+with client.create(os="toolbox", size="s", ttl=600) as gup:  # deleted at the end of the block
+    gup.wait()                                              # until the gup is Running
+    result = gup.run("python3 -c 'print(6*7)'")
+    print(result.stdout, result.exit_code)                  # "42\n" 0`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.4,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "modal", "microsandbox"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-01",
+    updatedAt: "2026-12-01",
+  },
+  {
     id: "unkernel",
     slug: "unkernel",
     name: "unkernel",
