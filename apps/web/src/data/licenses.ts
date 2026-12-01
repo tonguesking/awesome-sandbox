@@ -312,6 +312,7 @@ export const REPO_LICENSES: Record<string, string> = {
   vetu: "NOASSERTION",
   vibekit: "MIT",
   vibemon: "MIT",
+  virtx: "Apache-2.0",
   vmette: "Apache-2.0",
   wasmedge: "Apache-2.0",
   wasmer: "MIT",
