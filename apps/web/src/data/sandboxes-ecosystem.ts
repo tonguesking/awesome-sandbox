@@ -16790,6 +16790,370 @@ with open("screen.png", "wb") as png:
     createdAt: "2026-11-30",
     updatedAt: "2026-11-30",
   },
+  {
+    id: "finshield",
+    slug: "finshield",
+    name: "FinShield",
+    description:
+      "Operating-system sandbox and endpoint-security product for AI agents on Windows, macOS and Linux: it launches Codex, Claude Code, OpenCode, DSH, Hermes, WorkBuddy and Kilo inside native per-platform boundaries (Windows AppContainer plus Job objects, Seatbelt on macOS, bubblewrap and Landlock on Linux), restricting files, clipboard, desktop, system and network access and optionally inspecting outbound model text for PII.",
+    logo: "FS",
+    logoBg: "#0B1626",
+    logoTextColor: "#38BDF8",
+    website: "https://finshield.finogeeks.club/",
+    documentation: "https://finshield.finogeeks.club/en/overview/",
+    github: "https://github.com/finogeeks/finsafe",
+    githubStars: 13,
+    builtOn: ["AppContainer", "Seatbelt", "bubblewrap", "Landlock"],
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Desktop Sandbox", "Self-hosted"],
+    runtime: {
+      docker: false,
+      firecracker: false,
+      gvisor: false,
+      other: [
+        "Windows: AppContainer token with Capability SIDs, object ACLs and Job object UI/resource limits; processes are launched by finsafe run or finsafe self-confine",
+        "macOS: the Seatbelt sandbox, driven by FinShield wrapper policies",
+        "Linux: host capabilities such as bubblewrap and cgroups, documented through wrapper policy examples",
+        "CLI agent routes: finsafe self-confine wraps an existing Codex or Claude Code executable; desktop integrations use released plugins for DSH and OpenCode and launchers for Hermes, WorkBuddy and OpenCode",
+        "Optional egress proxy with destination allow/deny rules and a PII inspection path for supported outbound model requests",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime:
+        "No sandbox to resume: the boundary is a protected process tree that begins when finsafe launches the agent and ends with it",
+      sessionLimit:
+        "One protected execution process tree per launch; desktop plugins keep the Agent execution Host protected while the agent runs",
+    },
+    sdkLanguages: [],
+    pricing: {
+      model: ["Free Tier", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://finshield.finogeeks.club/en/enterprise/",
+      verifiedAt: "2026-12-01",
+      costSummary:
+        "FinShield Personal Edition is free to use under its product terms, as the README states; enterprise deployments, management interfaces and commercial plugin use are arranged through a sales discussion with pricing quoted per engagement, and no public rate card exists. Pricing is Pending audit.",
+      billingUnit: "per engagement (enterprise); personal edition free",
+      transparency: "quote_only",
+    },
+    techSpecs: {
+      networkIsolation:
+        "Network control depends on the chosen mode and platform. Released DSH and OpenCode Windows plugins default to host networking, which enables neither the FinShield proxy nor PII inspection; supported proxy configurations can restrict destinations, and the Windows PII path inspects selected text in outbound model requests, with findings that warn, block or wait for approval. The boundary itself is a kernel sandbox: AppContainer and Job objects on Windows, Seatbelt on macOS, bubblewrap and Landlock on Linux, all sharing the host kernel rather than a VM.",
+      operatingSystems: [
+        "Windows x64 (AppContainer integration; Windows 10/11)",
+        "macOS on Apple silicon (Seatbelt)",
+        "Linux x64 (bubblewrap, Landlock, cgroups)",
+      ],
+    },
+    overview:
+      "FinShield, published in the repository as finsafe and also named 智安盾, is a different shape of sandbox from the microVM runtimes in this catalog: it is an endpoint-security product that wraps the agents a developer already runs on their own desktop. The mechanism is the operating system's own boundary. On Windows an AppContainer token, object ACLs and Job object limits constrain the agent process tree; on macOS FinShield drives Seatbelt; on Linux its public policy examples use bubblewrap and cgroups. Around that sits an unusually specific control set for agent work: file and directory rules, clipboard and desktop-interaction limits, camera, microphone and screen privacy controls, cross-process restrictions, and an optional egress proxy that can restrict destinations and inspect outbound model text for PII. Integration follows two paths, plugins or launchers for the desktop agents and a CLI wrapper for Codex and Claude Code, so no agent source changes are needed. The documentation is candid about the edges. Most delivered and evaluated integrations are Windows-first; Linux and macOS support exists but is documented through examples rather than released plugins. The released DSH and OpenCode plugins default to host networking, so the network and PII controls are opt-in. The vendor's own Safety Arena scores are self-published and the team that builds FinShield maintains the evaluation. The repository has no LICENSE file and much of the engine is shipped as binaries, with the public tree containing integrations, docs, examples and a separately licensed PII kit; treat the licence as proprietary and confirm terms before commercial use. It is the listing to consider when the goal is containing an agent that runs on an employee's real Windows or macOS machine, not when the goal is a multi-tenant cloud runtime.",
+    keyFeatures: [
+      "AppContainer, ACL and Job object boundaries on Windows",
+      "Seatbelt on macOS and bubblewrap/Landlock policies on Linux",
+      "Wraps Codex and Claude Code CLI without plugins",
+      "Released plugins for DSH and OpenCode Desktop; launchers for Hermes, WorkBuddy and OpenCode",
+      "File, registry-adjacent and directory access rules",
+      "Clipboard, window, desktop and input restrictions",
+      "Camera, microphone and screen privacy controls",
+      "Optional egress proxy with destination rules",
+      "Optional PII inspection with warn, block and approval actions",
+      "Conversation, tool-call and result retention for enterprises",
+      "Known limits: Windows-first, plugins default to host networking, no OSI licence file",
+    ],
+    sampleCode: {
+      language: "powershell",
+      filename: "finshield-claude.ps1",
+      code: `# Wrap an installed Claude Code CLI in a prepared FinShield configuration
+$finshieldExe = 'C:\\Program Files\\FinSAFE\\finsafe.exe'
+$effectiveYaml = 'C:\\YourFinShieldConfig\\effective.yaml'
+$workspace = 'C:\\YourAuthorizedWorkspace'
+$claudeExe = (Get-Command claude.exe -CommandType Application).Source
+
+& $finshieldExe prepare check --yaml-path $effectiveYaml --json
+Set-Location -LiteralPath $workspace
+& $finshieldExe self-confine --yaml-path $effectiveYaml --stdio inherit --integration-id claude -- $claudeExe`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.3,
+    status: "active",
+    alternatives: ["agentshield", "sandboxie-plus", "agent-safehouse"],
+    relatedGuideIds: [
+      "how-to-build-agent-environment",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-01",
+    updatedAt: "2026-12-01",
+  },
+  {
+    id: "hisn",
+    slug: "hisn",
+    name: "hisn",
+    description:
+      "Apache-2.0 single-binary, daemonless, rootless Linux sandbox for coding agents: each workload runs as a named session in unprivileged user, mount, pid, ipc and uts namespaces with pivot_root into an empty tmpfs, seccomp and Landlock, a private view of the filesystem, session-scoped grants, a workspace journal and an audit log.",
+    logo: "HN",
+    logoBg: "#111827",
+    logoTextColor: "#A5B4FC",
+    website: "https://github.com/treeol/hisn",
+    documentation: "https://github.com/treeol/hisn#readme",
+    github: "https://github.com/treeol/hisn",
+    githubStars: 2,
+    builtOn: ["Landlock", "seccomp", "Linux namespaces"],
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Execution"],
+    runtime: {
+      docker: false,
+      firecracker: false,
+      gvisor: false,
+      other: [
+        "Unprivileged user, mount, pid, ipc and uts namespaces per session",
+        "pivot_root into an empty tmpfs, with an allowlist of bind mounts only",
+        "seccomp denies mount, unshare, setns, ptrace, bpf, io_uring and related calls",
+        "Landlock restricts writes as a second layer; capabilities are dropped and no_new_privs is set",
+        "Network is none (loopback only) by default; host needs Landlock abstract-socket scoping, open routes every connect() through a seccomp user-notification supervisor",
+        "Optional imported read-only rootfs (deb 12 example) or the host toolchain mounted read-only",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "No pause or resume: sessions stay running until stopped or until an idle_timeout expires, and a detached exec counts as use",
+      sessionLimit:
+        "Sessions run until `hisn stop` or an idle timeout; stopped sessions keep their directory until pruned with `hisn ls --prune`",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/treeol/hisn",
+      verifiedAt: "2026-12-01",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: release binaries download from GitHub and the binary runs on a Linux machine you own, so a session costs the hardware it uses. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Linux host",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      bootTime:
+        "No VM boot: a session starts by entering namespaces and pivoting into an empty tmpfs, so start cost is process setup rather than a kernel boot",
+      maxVcpu:
+        "Not limited beyond setrlimit; cgroup v2 limits are planned but not yet scheduled, per the README",
+      maxRam:
+        "Not limited beyond setrlimit; cgroup v2 limits are planned but not yet scheduled, per the README",
+      storageLimit:
+        "The session sees its working directory at the same host path, a read-only toolchain, and private $HOME, /tmp and /run; grants attach host paths read-only or read-write and never outlive the session",
+      networkIsolation:
+        "The sandbox root is an empty tmpfs entered with pivot_root, only allowlisted bind mounts exist, capabilities are dropped and no_new_privs is set. seccomp denies mount, unshare, setns, ptrace, bpf, io_uring and related calls, and Landlock restricts writes as a second layer. The network is loopback-only by default; host mode needs Landlock abstract-socket scoping or an explicit flag; open mode intercepts every connect() with seccomp user notification and the supervisor makes outbound TCP connections to public addresses, refusing private and link-local targets, non-DNS UDP and other address families, with a DNS responder in the supervisor. There is no egress allowlist yet. This is a shared-kernel boundary, not a VM, and the README says a kernel vulnerability is outside the model.",
+      operatingSystems: ["Linux 5.12+ with unprivileged user namespaces, Landlock and seccomp"],
+    },
+    overview:
+      "hisn is the leanest possible answer to containing a coding agent on Linux: one Rust binary, no daemon, no root. A session is a set of unprivileged namespaces entered through pivot_root into an empty tmpfs, with only an allowlist of bind mounts visible, seccomp denying the calls that would let a workload escape the boundary, and Landlock limiting writes on top. The command sees its working directory at the same path as the host, a read-only toolchain, and private $HOME, /tmp and /run, so an agent's usual tooling works without being handed the rest of the machine. What makes it more than a wrapper are the collaboration features around the boundary. Grants attach a host path into a running session read-only or read-write and vanish with it; seats give named clients owner, member and observer roles with one-time credentials; a workspace journal records every exec with its command line, exit code and duration, plus grants, revokes and notes; and a git change report flags hooks or config changes when a session stops. Two documented contracts, the control-socket protocol and `hisn ls --json`, make it drivable by other tools. The limits are stated as plainly. It shares the host kernel, memory and CPU are bounded only by setrlimit, the open network mode has no allowlist and records at most 50 decisions per second individually, and the project is days old with two stars and release 0.6.x. It targets hosts with kernel 5.12+ and unprivileged user namespaces, which rules out many hardened CI runners. Treat it as a well-documented local boundary and audit trail for coding agents, not as isolation for genuinely hostile multi-tenant code.",
+    keyFeatures: [
+      "Single binary, no daemon and no root",
+      "Named sessions in user, mount, pid, ipc and uts namespaces",
+      "pivot_root into an empty tmpfs with allowlisted mounts",
+      "seccomp deny-list plus Landlock write limits",
+      "Private $HOME, /tmp and /run; working directory at the same host path",
+      "Session-scoped grants, revoked or expired with the session",
+      "Seats with owner, member and observer roles",
+      "Workspace journal with exec command lines, exits and durations",
+      "Git change report on session stop",
+      "Documented control-socket protocol and hisn ls --json",
+      "Known limits: shared kernel, no cgroup limits yet, no egress allowlist",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "hisn-quickstart.sh",
+      code: `# Install a release binary, then check that the host can run hisn
+curl -fsSLO https://github.com/treeol/hisn/releases/latest/download/hisn-x86_64-linux-gnu
+install -m 0755 hisn-x86_64-linux-gnu ~/.local/bin/hisn
+hisn check
+
+# One session per agent, with the host toolchain read-only and a private home
+hisn run --name demo --detach
+hisn exec --session demo -- claude
+hisn journal --session demo --last 10
+hisn stop --session demo`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.2,
+    status: "beta",
+    alternatives: ["landrun", "gr8", "agentshield"],
+    relatedGuideIds: [
+      "sandbox-escapes-guide",
+      "self-hosted-vs-cloud",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-01",
+    updatedAt: "2026-12-01",
+  },
+  {
+    id: "cubebot",
+    slug: "cubebot",
+    name: "Cubebot",
+    description:
+      "Apache-2.0 self-hosted runtime for persistent AI agents: each agent runs in its own sandbox — an in-house KVM virtual machine with its own kernel and virtio devices, or a declared container where KVM is unavailable — with a persistent workspace volume, a recovery journal, one permanent conversation, a live desktop and a web console, installed with Docker Compose or a Helm chart.",
+    logo: "CB",
+    logoBg: "#0F172A",
+    logoTextColor: "#F472B6",
+    website: "https://cubebot.io/",
+    documentation: "https://cubebot.io/docs/architecture/",
+    github: "https://github.com/vicotrbb/cubebot",
+    githubStars: 130,
+    builtOn: ["KVM", "Docker", "Kubernetes"],
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Cloud Desktop", "Self-hosted", "Desktop Sandbox"],
+    runtime: {
+      docker: true,
+      firecracker: false,
+      gvisor: false,
+      other: [
+        "kvm runtime: cubebot-sandbox, an in-house Rust VMM on KVM ioctls with no third-party VMM crates; one guest kernel, a read-only root image, a workspace disk and virtio-blk, virtio-net and virtio-vsock devices",
+        "container runtime: the same agent image as a container with minimal capabilities; an administrator can add a stronger runtime class such as gVisor",
+        "Guest traffic leaves through a tap device in the pod's own network namespace, so Kubernetes NetworkPolicy applies to exactly one agent",
+        "Desktop and screen arbiter live inside the sandbox, relaying a live view and human takeover over a vsock host channel",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Agents sleep while they have no work; the workspace disk is kept and the sandbox is started again when a turn arrives",
+      sessionLimit:
+        "No published per-agent timeout; a workspace PVC or volume persists across restarts and upgrades, and backups stream each agent's workspace to S3-compatible storage",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/vicotrbb/cubebot",
+      verifiedAt: "2026-12-01",
+      costSummary:
+        "Apache-2.0 and self-hosted, with no paid tier and no account: the website states it is free, open and yours to keep, and the installer runs on a Linux or macOS host or a Kubernetes cluster you own. Sandboxes cost the hardware they use plus model API spend. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Docker host or Kubernetes cluster",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "CUBEBOT_GUEST_VCPUS is 1 to 32, default 2; the orchestrator sets guest memory to the pod's memory request less 256 MiB",
+      maxRam: "CUBEBOT_GUEST_MEMORY_MIB is 256 to 3072 MiB, default 2048, below the device windows",
+      storageLimit:
+        "A workspace disk attached as virtio-blk, created as an 8 GiB sparse ext4 file when missing and never reformatted; on Kubernetes a workspace PVC, with backups to S3-compatible storage",
+      bootTime:
+        "No published figure: the in-house VMM boots a bzImage with one thread per vCPU and sizes CPU, memory and devices through environment variables",
+      networkIsolation:
+        "Each agent is one pod with one sandbox. Traffic leaves the guest through a tap device in the pod's own network namespace, so Kubernetes NetworkPolicy applies to one agent; the chart gives every sandbox default-deny with DNS, the orchestrator's private port and public internet allowed, minus private and metadata ranges. The VMM drops any frame that is not IPv4 or ARP or that does not come from the guest's addresses. With Docker Compose there is no firewall around agents: they cannot reach Cubebot's other containers directly but can reach the host's private networks and cloud metadata, which the installer states before installing. Only the kvm runtime keeps a kernel exploit inside the guest; the container runtime shares the host kernel, and gVisor is optional. Sandbox escape testing of the VMM's guest devices is listed by the project as not yet qualified.",
+      operatingSystems: [
+        "kvm runtime: x86_64 Linux with /dev/kvm and /dev/net/tun",
+        "container runtime: any Docker host or Kubernetes cluster, macOS included",
+      ],
+    },
+    overview:
+      "Cubebot is a self-hosted runtime that gives each persistent agent a whole computer rather than a chat process. The trust boundary is the sandbox: in the kvm runtime an in-house Rust VMM boots a Linux guest with its own kernel, a read-only root image, a workspace disk and virtio network and vsock devices; in the container runtime the same agent image runs as a container, and an administrator can name a stronger runtime class such as gVisor. Around that sits what makes an agent durable: a persistent workspace volume, a recovery journal that records each tool call before it runs, one permanent conversation, a memory pool that consolidates while the agent idles, skills with revisions, and a desktop the console can watch live with human takeover through a vsock host channel. Deployment is deliberately ordinary. One installer with Docker on Linux or macOS, a Helm chart on Kubernetes, PostgreSQL for durable state, an orchestrator that is the only process to touch the database or cluster, and short-lived credentials handed to agents so a sandbox holds only its own authority. The security page is the most useful document to read before adopting it: it lists what is not yet qualified, including sandbox escape testing of the VMM's guest devices, network enforcement for IPv6 and DNS rebinding, and real-cluster fencing, storage and failover. It is also explicit that a Docker installation gives the orchestrator root through the Docker socket and puts no firewall around agents. Treat it as a serious self-hosted platform for a team's own agents, early in its qualification, rather than as hardened multi-tenant isolation.",
+    keyFeatures: [
+      "One sandbox per agent, kvm guest or container",
+      "In-house Rust VMM on KVM, no third-party VMM crates",
+      "Persistent workspace volume and recovery journal",
+      "One permanent conversation and a memory pool per agent",
+      "Live desktop with human takeover inside the sandbox",
+      "Docker Compose installer and Kubernetes Helm chart",
+      "PostgreSQL as the durable ledger, never reached by agents",
+      "Short-lived credentials scoped to one agent",
+      "Default-deny NetworkPolicy per sandbox on Kubernetes",
+      "45 native connectors, plus any MCP server an agent adds",
+      "Known limits: no escape testing of guest devices yet, no firewall with Compose",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "cubebot-quickstart.sh",
+      code: `# Install Cubebot on a Linux or macOS host with Docker
+curl -fsSL https://cubebot.io/install.sh | bash
+
+# Manage the installation
+~/.cubebot/cubebot up
+~/.cubebot/cubebot logs -f
+
+# Or install it into a Kubernetes namespace with the published Helm chart
+helm install cubebot oci://ghcr.io/vicotrbb/charts/cubebot \\
+  --namespace cubebot --values my-values.yaml`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    alternatives: ["agent-desktop-fleet", "clawdhome", "cua"],
+    relatedGuideIds: [
+      "self-hosted-vs-cloud",
+      "desktop-environments-guide",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-01",
+    updatedAt: "2026-12-01",
+  },
 ];
 
 /**
