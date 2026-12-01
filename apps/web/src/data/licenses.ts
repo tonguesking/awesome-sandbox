@@ -32,6 +32,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "ai-jail": "GPL-3.0",
   ailoy: "Apache-2.0",
   "aio-sandbox": "Apache-2.0",
+  airgap: "Apache-2.0",
   akernel: "Apache-2.0",
   amika: "Apache-2.0",
   "amla-sandbox": "NOASSERTION",
