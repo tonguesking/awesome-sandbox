@@ -21789,4 +21789,248 @@ with Sandbox.create("python:3.12") as sbx:
     createdAt: "2026-12-05",
     updatedAt: "2026-12-05",
   },
+  {
+    id: "emberbox",
+    slug: "emberbox",
+    name: "Emberbox",
+    description:
+      "Dual MIT or Apache-2.0 single-binary Rust orchestrator that gives each browser-agent session its own Firecracker microVM running real Chrome, with about 5 ms snapshot restore, live noVNC co-piloting, an nftables per-session domain allowlist with Freeze-on-Ask approvals, and Playwright MCP plus a Control-Plane MCP.",
+    logo: "EB",
+    logoBg: "#0B1220",
+    logoTextColor: "#FB923C",
+    website: "https://github.com/NJannasch/emberbox",
+    documentation: "https://njannasch.dev/blog/emberbox-5ms-firecracker-chrome-microvms/",
+    github: "https://github.com/NJannasch/emberbox",
+    githubStars: 1,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Browser Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Every session is a Firecracker microVM on a Linux x86_64 host with /dev/kvm, booting Linux 6.1 with real Google Chrome, noVNC and Playwright MCP",
+        "The orchestrator is one roughly 5 MiB Rust binary with no Docker, Kubernetes or Postgres, installed with a setup script on Debian, Ubuntu or Proxmox",
+        "Each microVM is attached to its own point-to-point /30 TAP device off the host LAN broadcast domain",
+        "Guests come from pluggable templates, a rootfs.ext4 plus a template.json, and the chrome template is the one that ships",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: null,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "About 5.1 ms to restore a 2.5 GiB Chrome RAM and disk snapshot with demand paging, and about 5 ms to thaw an auto-frozen idle session, measured by the author on a Proxmox KVM host with 2 vCPU",
+      sessionLimit:
+        "No session limit is documented; emberbox serve --idle-freeze-min snapshots and stops idle microVMs automatically so that they use 0% CPU and no RAM until thawed",
+    },
+    sdkLanguages: ["Python", "Go"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/NJannasch/emberbox",
+      verifiedAt: "2026-12-05",
+      costSummary:
+        "Emberbox is dual-licensed under MIT or Apache-2.0, runs on a Linux x86_64 host you provide with /dev/kvm, and has no hosted service, account or price. The only cost is the bare-metal, Proxmox or nested-virtualization host.",
+      billingUnit: "your own hardware; no vendor meter",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "About 3.5 s for a cold boot of Linux 6.1 with Chrome, noVNC and Playwright MCP, and about 5.1 ms for a snapshot restore, measured by the author on a Proxmox KVM host with 2 vCPU and 2.5 GiB of RAM",
+      maxVcpu: "Not published; the benchmark host used 2 vCPU",
+      maxRam: "Not published; the benchmark session used 2.5 GiB",
+      storageLimit: "Not published; guests use a rootfs.ext4 image per template",
+      networkIsolation:
+        "Each microVM is a Firecracker guest on its own point-to-point /30 TAP device, and host nftables drops all WAN, LAN, DNS and host traffic except the session's built-in domain-allowlist proxy, with anti-SSRF rules blocking private, RFC 1918 and CGNAT addresses. With Freeze-on-Ask on, a request to an unknown domain is held until a person or a separate triage agent approves or denies it over REST, server-sent events or MCP. API routes need a bearer token, and a session's downloads can be audited out of band with a debugfs diff.",
+      operatingSystems: [
+        "Host: Linux x86_64 with /dev/kvm, nftables, iproute2 and e2fsprogs",
+        "Guest: Linux 6.1 with Google Chrome from the chrome template",
+      ],
+    },
+    overview:
+      "Emberbox is a self-hosted answer to the choice browser-agent builders face between running Chrome on their own desktop, one prompt injection away from every cookie they own, and renting a cloud browser that shares a kernel and forgets logins on every restart. It runs each agent session in its own Firecracker microVM with real Chrome and streams it over noVNC, so a person can watch the agent and take over the mouse for a login, two-factor prompt or CAPTCHA, then snapshot the logged-in RAM and disk state and restore it in about 5 ms on the next run. Network policy lives on the host: nftables drops everything except a per-session allowlist proxy, and Freeze-on-Ask pauses unknown domains until a human or a triage agent approves. Each session exposes Playwright MCP with 25 browser tools, and Emberbox itself exposes an 11-tool Control-Plane MCP over stdio or HTTP, plus Python and Go clients and a REST and SSE API. The edges are those of a one-person homelab project published on 5 December 2026: one star, a v0.4.0 release, a Linux x86_64 host with /dev/kvm as the only supported platform, a single shipped template, no hosted option, no documented resource caps, and benchmarks measured only on the author's Proxmox VM. It is a browser sandbox rather than a general code-execution service, with no fork, GPU or shell-first API.",
+    keyFeatures: [
+      "Firecracker microVM with real Google Chrome per agent session",
+      "About 5.1 ms snapshot restore of full RAM and disk, vendor measured",
+      "Live noVNC view with human takeover for logins, 2FA and CAPTCHAs",
+      "Host nftables per-session domain allowlist with anti-SSRF blocking",
+      "Freeze-on-Ask: unknown domains held for human or AI-triage approval",
+      "Auto-freeze of idle sessions to 0% CPU and no RAM",
+      "Playwright MCP with 25 browser tools inside each microVM",
+      "Eleven-tool Control-Plane MCP over stdio or HTTP",
+      "REST and SSE API with bearer-token auth, plus Python and Go clients",
+      "Single roughly 5 MiB Rust binary with no Docker or Kubernetes",
+      "Pluggable templates built from a rootfs.ext4 and template.json",
+      "Known limits: Linux x86_64 with /dev/kvm only, one shipped template, no fork or GPU",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "emberbox_session.py",
+      code: `from emberbox import EmberboxClient
+
+client = EmberboxClient("http://127.0.0.1:18085", token="...")
+
+with client.session("linkedin", allow=["*.linkedin.com", "*.licdn.com"], ask_mode=True) as box:
+    box.on_domain_request(lambda req: "allow_once" if req.host.endswith(".licdn.com") else "deny")
+    print("Watch / log in:", box.vnc_url)
+    print("Playwright MCP:", box.mcp_url)
+    box.snapshot("logged-in")  # about 5 ms restore next run`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.4,
+    status: "beta",
+    alternatives: ["browserbase", "firecracker", "kido", "e2b"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "firecracker-vs-docker-vs-gvisor",
+    ],
+    createdAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+  },
+  {
+    id: "gvx",
+    slug: "gvx",
+    name: "GVX",
+    description:
+      "Apache-2.0 Go runtime that runs unmodified Linux containers and ELF64 binaries inside one unprivileged process on macOS, Windows, Linux and Android, serving system calls from a memory-safe gVisor-derived kernel, with a standalone rungvx CLI, an embeddable Go SDK, host lockdown and live checkpoint and restore.",
+    logo: "GV",
+    logoBg: "#0B1220",
+    logoTextColor: "#93C5FD",
+    website: "https://github.com/gfire-sigs/gvx",
+    documentation: "https://github.com/gfire-sigs/gvx/blob/main/docs/cli.md",
+    github: "https://github.com/gfire-sigs/gvx",
+    githubStars: 73,
+    productType: "runtime_engine",
+    categories: ["Code Execution", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: true,
+      other: [
+        "A Go kernel derived from gVisor serves Linux system calls to guest code that runs directly on the host CPU; the project tracks weekly gVisor releases with an audited diff under 5%",
+        "Three backends: hvf on Apple silicon macOS through Hypervisor.framework, whpx on Windows through the Windows Hypervisor Platform, and systrap with isolated stub processes on Linux, Android and opt-in Windows",
+        "Each sandbox is one process with no persistent Linux VM, kernel driver or background daemon, and it is locked down before guest entry with macOS Seatbelt, Windows restricted tokens and job objects, or Linux Landlock and seccomp",
+        "OCI images are compiled in memory to cached EROFS layers, and volumes are single journaled ext4lite files",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: null,
+      desktop: false,
+      mobile: true,
+      browser: null,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "No resume latency is published; rungvx checkpoint and restore stop and restore a live sandbox in a new process over the gvx-ctrl/2 control protocol",
+      sessionLimit:
+        "No session limit is documented; a sandbox lives as long as its host process, and the SDK requires an explicit Close to release hypervisor partitions",
+    },
+    sdkLanguages: ["Go"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/gfire-sigs/gvx",
+      verifiedAt: "2026-12-05",
+      costSummary:
+        "GVX is Apache-2.0 software distributed as signed release archives and a Go module, with no hosted service, account or price; it runs on the machine you already have.",
+      billingUnit: "your own hardware; no vendor meter",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "No boot latency is published; continuously measured micro-benchmarks are kept on the bench-results branch",
+      maxVcpu:
+        "Not published; resources are set per sandbox through the CLI and SDK and can be updated live",
+      maxRam:
+        "Not published; resources are set per sandbox through the CLI and SDK and can be updated live",
+      storageLimit:
+        "Not published; persistent state lives in single-file journaled ext4lite volumes and host bind mounts anchored to a pinned directory handle that blocks symlink escape",
+      networkIsolation:
+        "Guest code runs on the host CPU under a userspace Go kernel, with hardware page tables as the boundary on macOS and Windows hypervisor backends, and seccomp plus host lockdown on Linux and Android. The docs state that the Windows systrap backend serves trusted workloads only. Networking is driverless, with outbound NAT, NAT firewall policies, loopback port forwarding and an in-memory WireGuard tunnel, and bind mounts cannot escape through symlinks. Guest binaries must match the host CPU architecture, and loadable kernel modules, eBPF, io_uring and nftables are unsupported.",
+      operatingSystems: [
+        "Host: macOS on Apple silicon, Windows 10 2004+ or Windows 11 24H2 on amd64 and arm64, Linux amd64 and arm64, Android arm64",
+        "Guest: unmodified Linux containers and ELF64 binaries of the host's CPU architecture, including docker:dind and k3s",
+      ],
+    },
+    overview:
+      "GVX is a runtime rather than a hosted sandbox: it brings a gVisor-style userspace Linux kernel to hosts that cannot run gVisor natively. Guest machine code executes directly on the host CPU while a memory-safe Go kernel derived from gVisor answers its system calls, so unmodified OCI images, docker:dind and single- or multi-node k3s run on Apple silicon macOS, Windows, Linux and Android without a Linux VM, a kernel driver, a daemon or root. Before guest entry each sandbox process is confined by the host's own mechanism, Seatbelt, restricted tokens with job objects, or Landlock and seccomp. It ships as a rungvx CLI with checkpoint and restore, volumes, port forwarding and WireGuard, and as an embeddable pure-Go SDK whose README example runs untrusted Linux code in process, which is the part that matters for agent builders who want a local execution layer on a developer laptop or phone. Releases carry SHA-256 sums and Sigstore attestations. It is a general container runtime that happens to be a sandbox, and the README never mentions AI agents, so there is no MCP server, no REST service and no tenancy model. The limits are explicit: guests must match the host architecture, eBPF, io_uring and kernel modules are missing, PostgreSQL and SQLite lack CI coverage, and on Windows the systrap backend is for trusted workloads only. It is distinct from the existing gVisor entry because it is a separate project that tracks gVisor upstream and targets desktop and mobile hosts, and with 73 stars and 30 tagged releases since its October 2026 start it is still early.",
+    keyFeatures: [
+      "Runs unmodified Linux containers and ELF64 binaries in one unprivileged process",
+      "gVisor-derived memory-safe Go kernel serves the system calls",
+      "hvf, whpx and systrap backends for macOS, Windows, Linux and Android",
+      "No persistent VM, kernel driver, daemon or root required",
+      "Host lockdown by Seatbelt, restricted tokens or Landlock and seccomp",
+      "Embeddable pure-Go SDK for executing untrusted Linux code in process",
+      "rungvx CLI with live checkpoint and restore over gvx-ctrl/2",
+      "Driverless NAT, port forwarding and in-memory WireGuard networking",
+      "Runs docker:dind and single- or multi-node k3s in CI-verified recipes",
+      "Android AAR for arm64 apps",
+      "Signed release archives with SHA-256 sums and Sigstore attestation",
+      "Known limits: same-architecture guests, no eBPF or io_uring, Windows systrap trusted-only",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "gvx-quickstart.sh",
+      code: `rungvx run alpine:3.20 uname -a
+
+# Checkpoint a running sandbox and restore it in a new process
+mkdir -p ./snap
+rungvx run -S ./ctrl.sock -checkpoint-dir ./snap alpine:3.20 sh -c "sleep 300"
+# In a second terminal:
+rungvx checkpoint -S ./ctrl.sock -checkpoint-dir ./snap
+rungvx restore -checkpoint-dir ./snap`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.5,
+    status: "active",
+    alternatives: ["gvisor", "bubblewrap", "microsandbox", "apple-containerization"],
+    relatedGuideIds: [
+      "sandbox-escapes-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-10-20",
+    updatedAt: "2026-12-05",
+  },
 ];
