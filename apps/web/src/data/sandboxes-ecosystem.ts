@@ -21286,4 +21286,136 @@ console.log(sandbox.name, sandbox.id);`,
     createdAt: "2026-12-02",
     updatedAt: "2026-12-05",
   },
+  {
+    id: "quiet-robot-sandboxes",
+    slug: "quiet-robot-sandboxes",
+    name: "Quiet Robot Sandboxes",
+    description:
+      "Governed Firecracker microVMs for AI agents in early access: commands held for human approval, outbound allowlists enforced in the guest firewall, secrets kept outside the VM, pause and resume with memory, and millisecond billing.",
+    logo: "QR",
+    logoBg: "#0B1220",
+    logoTextColor: "#A5B4FC",
+    website: "https://quietrobot.ai",
+    documentation: "https://quietrobot.ai/docs",
+    github: "https://github.com/Quiet-Robot/sandboxes-sdk",
+    githubStars: 0,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: null,
+      gvisor: false,
+      other: [
+        "One Firecracker microVM per sandbox, each with its own kernel, booted from pinned templates that keep every package at a fixed version",
+        "Commands run as the unprivileged sandbox user; sudo apt install is supported under the same outbound rules",
+        "The egress policy is enforced by a firewall inside the VM, so tools that ignore proxy settings fail closed",
+        "Templates cover coding agents, agent frameworks, browser automation, MCP tools, data notebooks, documents, a full Linux desktop, Postgres, Go and Rust",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "0.66 s in the vendor's latest test, and under a second typically; a wake from any command or file call waits up to 30 seconds before returning 503",
+      sessionLimit:
+        "Lifetime is settable from 10 seconds to 24 hours with a 10-minute default, capped at 1 hour on Free and 24 hours on Pay as you go; a saved sandbox is deleted after 72 hours without use, and a reserved machine allows sessions up to 30 days",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://quietrobot.ai/pricing",
+      verifiedAt: "2026-12-05",
+      costSummary:
+        "Billing is live and metered to the millisecond while a sandbox runs; paused time is free. Standard shared-CPU sandbox time is $0.025 per vCPU-hour plus $0.010 per GB-hour of memory, so 1 vCPU and 2 GB is $0.045 an hour and 2 vCPU and 4 GB is $0.09; Performance dedicated-CPU time is $0.044 plus $0.013, or $0.070 an hour for 1 vCPU and 2 GB. The Free plan costs $0 with $5 of sandbox time every month and no card, capped at 2 vCPU and 4 GB with 3 running sandboxes and one-hour sessions; Pay as you go has no monthly fee, keeps the $5 allowance, adds $10 of credit with the first card, allows 8 vCPU and 32 GB, 25 running sandboxes and 24-hour sessions, and defaults to a $250 monthly limit. Outbound data is free up to 5 GB a month and $0.05 per GB after. Storage is $0.05 per GB-month after the first 5 GB, with snapshots, volumes, templates and Playground data free until January 7, 2027. Reserved dedicated machines are $99 a month for 2 vCPU and 4 GB, $189 for 4 vCPU and 8 GB and $369 for 8 vCPU and 16 GB, set up by arrangement. Ultra is listed as coming soon with no price.",
+      billingUnit: "per vCPU-hour and GB-hour of memory, billed to the millisecond",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "16 vCPU per sandbox, with 8 vCPU and 32 GB the Pay as you go ceiling and 2 vCPU and 4 GB on Free",
+      maxRam:
+        "Memory is a multiple of 256 MB; Standard allows 256 MB to 2 GB per vCPU and Performance 2 GB to 8 GB per vCPU",
+      storageLimit:
+        "The root disk size is not published; the first 5 GB of saved sandboxes, snapshots, volumes and templates is free each month, then $0.05 per GB-month, and paused sandboxes are capped at 10 GB total on Free and 50 GB on Pay as you go",
+      bootTime:
+        "0.9 s typical and 1.25 s at the 95th percentile from asking for a sandbox to the first command, measured on the hosted service",
+      networkIsolation:
+        "Egress is deny, allowlist or open per sandbox, set at creation or changed while it runs, with up to 200 allow rules and 200 block rules each by domain, wildcard, IPv4 or IPv6 address, CIDR range and optional port; blocked always wins, private ranges cannot be allowed, and private networks, the host and other sandboxes are unreachable in every mode. New organizations start open and can switch the default to allowlist or deny under Policies, with an optional lock that stops anything inside a sandbox from widening its rules. Real API keys never enter the VM: the sandbox gets a stand-in and the gateway adds the real key only for the hosts allowed for that key, and a stand-in is refused outside the sandbox that owns it. Commands matching approval rules wait for a person in the dashboard or by email, and an API key cannot approve its own command.",
+      operatingSystems: [
+        "Linux guests from pinned templates, with Debian-based minimal and base images",
+        "The hosted service runs in 6 US and 5 EU regions",
+      ],
+    },
+    overview:
+      "Quiet Robot Sandboxes is the developer product of a small consultancy whose other products, an open-source assistant called Kip and a decision model called Sithu, exist to show the sandbox working. The sandbox itself is conventional where it should be and unusual where it helps an agent operator: one Firecracker microVM per sandbox with its own kernel, templates kept warm so a typical start is quoted at 0.9 seconds, pause and resume that keep memory and running processes and stop the meter, snapshots, fork, preview URLs, volumes and signed webhooks. The governance layer is the reason to look at it. Every risky command can be held until a person approves it by email or in the dashboard, and the API key that started the sandbox cannot approve its own command. Outbound rules are enforced by a firewall inside the guest rather than a proxy the workload can ignore, can be changed while the sandbox runs, and can be locked so they only ever get stricter. API keys are brokered: the sandbox sees a stand-in and the gateway adds the real secret outside the VM, only for the hosts listed for that key, and a copied stand-in stops working anywhere else. An audit log records commands, file access, approvals and blocked connections, with an exportable report. The limits are those of an early-access product. It is not generally available, GPUs and running in your own cloud are listed as not built yet, the service is hosted only, and the free plan's one-hour sessions and 3 concurrent sandboxes suit evaluation rather than production. Pricing is unusually legible for this stage, with published per-vCPU and per-GB rates and a free allowance, so the main unknown is operational maturity rather than the rate card.",
+    keyFeatures: [
+      "One Firecracker microVM with its own kernel per sandbox",
+      "0.9 s typical start and 0.66 s resume in the vendor's latest test",
+      "Risky commands held for a person's approval by email or dashboard",
+      "Outbound deny, allowlist or open rules enforced in the guest firewall",
+      "Lockable egress rules that can only get stricter",
+      "API keys brokered outside the VM, with per-host and per-call limits",
+      "Pause and resume with memory, files and processes, billed at $0 while paused",
+      "Snapshots, fork, rewind, volumes and signed webhooks",
+      "Preview URLs, a browser terminal and a Linux desktop template",
+      "TypeScript and Python SDKs, a qr CLI, REST and a hosted MCP server",
+      "Audit log of commands, files, approvals and blocked connections",
+      "Free plan with $5 of sandbox time a month and no card",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "quiet_robot_agent.ts",
+      code: `import { Sandboxes } from "@quietrobot/sandboxes";
+
+const qr = new Sandboxes(); // reads QR_API_KEY
+const sbx = await qr.create({
+  template: "coding-agent",
+  cpuClass: "standard",
+  egress: { mode: "allowlist", allow: ["github.com", "registry.npmjs.org"] },
+  autoPauseSec: 300, // pause after 5 idle minutes, which is not billed
+});
+
+const run = await sbx.exec("python3 -c 'print(6 * 7)'");
+console.log(run.stdout); // 42
+
+const snap = await sbx.snapshot("before-change");
+await sbx.rewind({ snapshotId: snap.id });
+await sbx.destroy();`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "modal"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+      "firecracker-vs-docker-vs-gvisor",
+    ],
+    createdAt: "2026-12-03",
+    updatedAt: "2026-12-05",
+  },
 ];
