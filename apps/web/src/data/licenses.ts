@@ -123,6 +123,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "easi-run": "AGPL-3.0",
   "eclipse-che": "EPL-2.0",
   edgebox: "GPL-3.0",
+  enclo: "MIT",
   "ephemeral-sandbox": "MIT",
   "eqvps-sandboxes": "MIT",
   "epochal-time-portal": "Apache-2.0",

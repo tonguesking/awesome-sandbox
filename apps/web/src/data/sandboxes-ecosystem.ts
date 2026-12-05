@@ -21418,4 +21418,254 @@ await sbx.destroy();`,
     createdAt: "2026-12-03",
     updatedAt: "2026-12-05",
   },
+  {
+    id: "ring0-run",
+    slug: "ring0-run",
+    name: "ring0.run",
+    description:
+      "Proprietary hosted US bare-metal cloud of dedicated KVM microVMs for autonomous agents, with live RAM and disk hibernation at $0.00 per second asleep, live forking, an encrypted secrets vault, and host-enforced egress that injects credentials, caps spend and holds risky calls for human approval.",
+    logo: "R0",
+    logoBg: "#0B1220",
+    logoTextColor: "#FCD34D",
+    website: "https://ring0.run",
+    documentation: "https://ring0.run/docs",
+    github: "https://github.com/ring0run/sdk-ts",
+    githubStars: 0,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Execution"],
+    runtime: {
+      firecracker: null,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Every sandbox is a hardware-virtualized KVM microVM with its own dedicated Ubuntu 24.04 LTS kernel on US bare metal, never a shared container kernel or a userspace syscall emulator",
+        "The vendor does not name its virtual-machine monitor",
+        "Full systemd, root and sudo inside the guest, with native Docker CE, BuildKit and Compose; hardware /dev/kvm for nested virtualization is an opt-in flag",
+        "Each microVM sits on its own point-to-point Layer-3 link with no shared Layer-2 broadcast domain",
+        "Capacity is backed 1:1 by physical hardware with zero oversubscription",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "344-492 ms wake from a fully hibernated microVM on HTTP, WebSocket, SSH or a host-managed schedule, measured by the vendor; a disk-only wake with nested KVM enabled is about 2.6 s",
+      sessionLimit:
+        "A microVM runs until it is hibernated, stopped or deleted; an idle-hibernate timeout and a hard time-to-live are settable per sandbox, for example 600 s and 86,400 s in the vendor's CLI example",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Free Tier", "Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://ring0.run",
+      verifiedAt: "2026-12-05",
+      costSummary:
+        "Compute is metered per second while a microVM is running and is $0.00 per second while it is hibernated: micro (1 vCPU, 2 GiB, 25 GiB disk) $0.0090 per hour, small (2 vCPU, 4 GiB, 51 GiB) $0.0225, default (4 vCPU, 8 GiB, 51 GiB) $0.0450, large (8 vCPU, 16 GiB, 111 GiB) $0.0900 and xlarge (16 vCPU, 32 GiB, 251 GiB) $0.1800. Free is $0 with 10 hours a week on micro and small, up to 2 concurrent, and every feature included; Indie is $20 a month with $20 of compute credit for up to 100 concurrent micro to large; Pro is $100 with $100 of credit, adds xlarge and up to 300 concurrent; Scale is $500 with $500 of credit, up to 1,000 concurrent and an optional dedicated egress IPv4. Each paid plan converts its fee into credit before pay-as-you-go overage applies, and egress is subject to fair-use protections rather than a metered bandwidth price.",
+      billingUnit: "per second of running vCPU and memory, $0.00 while hibernated",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "142 ms to claim a microVM from the warm pool and 2.64 s for a fresh cold boot to ready, both measured by the vendor on its own bare-metal hardware",
+      maxVcpu:
+        "16 vCPU on xlarge, available on the Pro and Scale plans; Free is limited to micro and small",
+      maxRam: "32 GiB on xlarge",
+      storageLimit: "25 GiB on micro up to 251 GiB NVMe on xlarge",
+      networkIsolation:
+        "The hardware KVM boundary and a dedicated point-to-point Layer-3 link isolate each microVM, and host-side controls drop cloud metadata, private internal ranges, rogue resolvers and unsolicited inbound traffic outside the guest. A host egress gateway verifies TLS server names against HTTP Host headers, enforces domain allowlists, swaps placeholder tokens for real secrets so no real key enters guest memory, environment or snapshots, returns HTTP 429 from sliding-window spend caps before the upstream is billed, and holds listed calls for human approval from the console, CLI or webhook. The policy can be updated on a running microVM.",
+      operatingSystems: [
+        "Ubuntu 24.04 LTS guest with a dedicated kernel",
+        "Hosted on US bare metal only; the CLI runs on macOS, Linux and Windows",
+      ],
+    },
+    overview:
+      "ring0.run is a hosted bare-metal cloud that sells one thing, an agent-sized Linux machine with its own kernel that costs nothing while it sleeps. The pitch rests on three mechanisms the vendor documents. First, each sandbox is a hardware-virtualized KVM microVM on US bare metal with a strict one-to-one capacity floor, so there is no memory overcommit and no noisy neighbor. Second, a microVM can hibernate its RAM and disk, keeping processes, tmux panes and dev servers, bill $0.00 per second while asleep, wake in under half a second on an HTTP request, SSH or a host-managed cron timer, and fork a live clone in about 1.6 seconds from the same authenticated state. Third, security is enforced outside the guest: real API keys live in an encrypted organization vault, the guest sees only placeholders, and a host gateway swaps in the secret, caps spend per endpoint with HTTP 429, and can hold a destructive call for a person to approve. Around that sit a CLI, REST and server-sent events, TypeScript and Python SDKs, a stdio MCP server, a GitHub Action for ephemeral runners, an on-demand 1080p virtual desktop and seven agent deployment guides. The platform itself is proprietary and the SDK, MCP server and adapters are MIT. The limits are those of a new service: the GitHub organization and SDK repositories are two days old with no stars, the vendor does not name its hypervisor, regions are US only, GPUs are not offered, and every latency, benchmark and security claim is the vendor's own measurement on its own hardware with no third-party audit or compliance attestation listed.",
+    keyFeatures: [
+      "Dedicated KVM microVM with its own Ubuntu 24.04 kernel on US bare metal",
+      "Zero oversubscription with a 1:1 physical capacity floor",
+      "142 ms warm-pool claim and 2.64 s cold boot, vendor measured",
+      "Live RAM and disk hibernation at $0.00 per second asleep",
+      "344-492 ms transparent wake on HTTP, SSH or host cron schedules",
+      "Live RAM and disk fork in 1.59 s, or disk-only fork",
+      "Encrypted organization secrets vault with per-secret domain limits",
+      "Host-enforced egress: domain allowlists, secret injection, 429 spend caps and human approval holds",
+      "Native Docker and Compose, opt-in /dev/kvm for nested virtualization",
+      "CLI, REST with server-sent events, TypeScript and Python SDKs, and a stdio MCP server",
+      "On-demand 1080p virtual desktop with screenshot and input API",
+      "Free plan with 10 hours a week and every feature; paid plans from $20 a month",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "ring0_agent.ts",
+      code: `import { Ring0Client } from "@ring0/sdk";
+
+const client = new Ring0Client({
+  apiKey: process.env.RING0_API_KEY,
+});
+
+const sbx = await client.createSandbox({ name: "agent-worker", size: "default" });
+const out = await client.exec(sbx.id, { cmd: "uname -a" });
+console.log(out.stdout);
+
+await client.hibernateSandbox(sbx.id);
+console.log("Wake-on-HTTP preview:", client.previewUrl(sbx.id, 3000));`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal", "quiet-robot-sandboxes"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+      "firecracker-vs-docker-vs-gvisor",
+    ],
+    createdAt: "2026-12-04",
+    updatedAt: "2026-12-05",
+  },
+  {
+    id: "enclo",
+    slug: "enclo",
+    name: "enclo",
+    description:
+      "MIT-licensed local microVM sandboxes for coding agents: a Rust daemon boots libkrun microVMs on your own Mac, Linux or Windows machine, exposes nine MCP tools to Claude Code and Codex, and can deploy itself to remote hosts over SSH.",
+    logo: "EN",
+    logoBg: "#0B1220",
+    logoTextColor: "#86EFAC",
+    website: "https://enclo.nstlopez.com",
+    documentation: "https://enclo.nstlopez.com/llms.txt",
+    github: "https://github.com/Nsttt/enclo",
+    githubStars: 1,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each sandbox is a microVM booted through libkrun, with a private sparse disk image per sandbox and a per-sandbox supervisor process (enclo-shim)",
+        "The default guest is a Wolfi Linux (glibc) image matching the host CPU architecture; any public OCI image can be booted instead and then runs as root",
+        "macOS uses Apple silicon only, Linux needs x86-64 with /dev/kvm (arm64 by building from source), and Windows x86-64 needs the Windows Hypervisor Platform",
+        "Docker, Docker Compose and Buildx are pre-installed inside the guest rather than used as the isolation layer",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: null,
+      egressControl: false,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "A stopped sandbox boots again on the next command, in about 0.2 to 0.25 s on Apple silicon according to the docs; background processes do not survive a shutdown",
+      sessionLimit:
+        "A sandbox shuts down after 15 minutes with no active command, and enclo new --idle-timeout 0 keeps it up until stopped; an optional --ttl is settable",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/Nsttt/enclo",
+      verifiedAt: "2026-12-05",
+      costSummary:
+        "enclo is MIT-licensed software that runs on hardware you own, and neither the documentation nor the repository lists a paid plan or a hosted service, so the only cost is the machine it runs on and the roughly 2.8 GB compressed base image downloaded once. Remote hosts are your own machines reached over SSH.",
+      billingUnit: "your own hardware; no vendor meter",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "About 0.25 s for a cold command including VM boot on Apple silicon, 0.2 s in the quickstart, and about 5 ms for a warm command, as stated in the vendor docs; nested virtualization on Linux boots more slowly",
+      maxVcpu:
+        "Defaults to 2 vCPUs; a single sandbox is capped at the host's core count, and all running sandboxes together at 4 times the host cores",
+      maxRam:
+        "Defaults to 2048 MiB, from 128 MiB up to half of host memory per sandbox, with total running memory capped at host memory",
+      storageLimit:
+        "A 64 GiB sparse disk per sandbox that takes about 5.5 MB when empty, plus a base image of about 4 GB on disk shared by all sandboxes",
+      networkIsolation:
+        "Each sandbox is a microVM with no host directories mounted; files move in and out only through explicit push and pull. Outbound internet is on by default with loopback, private IP ranges and cloud metadata addresses blocked, and a sandbox can be created with no network at all; an open policy is a CLI-only option that is disabled by default and never enabled for MCP sandboxes. The docs state that on macOS the process running the microVM is not yet sandboxed, so a guest escape would run with the user's permissions, and that any process running as the same user can talk to the local daemon.",
+      operatingSystems: [
+        "Guest: Wolfi Linux, or any public OCI image",
+        "Host: macOS on Apple silicon, Linux x86-64 with KVM, Windows x86-64",
+      ],
+    },
+    overview:
+      "enclo is a small personal-scale answer to letting a coding agent run commands without touching your files. A per-user daemon boots one libkrun microVM per sandbox on the machine you already have, and enclo mcp exposes nine tools to Claude Code, Codex or any stdio MCP client so the agent can run code, push and pull files, run background servers and manage named base sandboxes. The default Wolfi guest comes with Node.js, Python, Go, Rust, Java, Ruby, PHP, .NET, Docker, git and the Claude Code, Codex, OpenCode and Cursor CLIs preinstalled, and a sandbox is cloned from a stopped named one to start every session from a prepared environment. enclo deploy extends the same model to a Linux server, Apple silicon Mac or Windows workstation you own over SSH with a restricted key. The documentation is candid about the boundaries: the macOS VM host process is not sandboxed, the macOS build is ad-hoc signed and not notarized, outbound internet is open by default with no egress allowlist, any process of your own user can reach the daemon, and cloning copies a stopped sandbox's disk rather than forking live memory. There is no hosted service, no snapshots of memory, no GPU and no SDK beyond the CLI and MCP tools. The repository was created on 26 November 2026, has one star and published three releases between 3 and 5 December, so treat it as an early but actively developed local tool.",
+    keyFeatures: [
+      "libkrun microVM per sandbox on your own Mac, Linux or Windows machine",
+      "Nine MCP tools for Claude Code, Codex and other stdio MCP clients",
+      "enclo setup registers the MCP server with Claude Code and Codex",
+      "Wolfi base image with languages, Docker and four coding-agent CLIs preinstalled",
+      "About 0.25 s cold command and 5 ms warm command on Apple silicon",
+      "Outbound network blocked to loopback, private ranges and cloud metadata, or disabled per sandbox",
+      "No host directories mounted; explicit push and pull for files",
+      "Named base sandboxes cloned from a stopped disk",
+      "Custom public OCI images as the guest",
+      "enclo deploy installs onto remote Linux, macOS or Windows hosts over SSH",
+      "MIT license, installed by script or Homebrew",
+      "Known limits: Apple silicon only on macOS, no egress allowlist, 15-minute idle shutdown",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "enclo-setup.sh",
+      code: `brew install nsttt/enclo/enclo
+
+# Register the MCP server with Claude Code and Codex
+enclo setup
+
+# Or run a command from a terminal
+enclo doctor
+enclo new --name scratch
+enclo exec scratch "uname -a"`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "active",
+    alternatives: ["boxquell", "microsandbox", "docker-sandboxes", "apple-containerization"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-11-26",
+    updatedAt: "2026-12-05",
+  },
 ];
