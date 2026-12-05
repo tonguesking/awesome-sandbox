@@ -16416,14 +16416,14 @@ tocker compose up`,
   {
     id: "lumicloud",
     slug: "lumicloud",
-    name: "LumiCloud",
+    name: "LumiCage",
     description:
-      "Hosted sandboxes for AI agents in Singapore that serve E2B's API on Firecracker microVMs: E2B's Python and JavaScript SDKs work after two environment variables, with pause that keeps memory, browser and desktop templates, custom templates, egress rules, Standard Webhooks and an MCP server.",
+      "LumiCage, the sandbox service of LumiCloud (renamed from LumiCloud sandboxes on 2 December 2026): hosted sandboxes for AI agents in Singapore that serve E2B's API on Firecracker microVMs: E2B's Python and JavaScript SDKs work after two environment variables, with pause that keeps memory, browser and desktop templates, custom templates, egress rules, Standard Webhooks and an MCP server.",
     logo: "LC",
     logoBg: "#0B1220",
     logoTextColor: "#7DD3FC",
-    website: "https://lumicloud.ai",
-    documentation: "https://lumicloud.ai/docs",
+    website: "https://lumicage.com",
+    documentation: "https://lumicage.com/docs",
     productType: "commercial_saas",
     categories: ["AI Agent Sandbox", "MicroVM", "Code Execution"],
     runtime: {
@@ -16434,7 +16434,7 @@ tocker compose up`,
         "Every sandbox is a Firecracker microVM with its own Linux kernel and KVM virtualization",
         "On the host the virtual-machine monitor runs jailed with seccomp filters and a dedicated user, and customer workload machines are separate from the control plane",
         "Templates start from E2B base images; public templates are base, code-interpreter-v1, browser, browser-2g, desktop and desktop-2g",
-        "The service runs E2B's open-source sandbox infrastructure (Apache-2.0) on LumiCloud's own machines in Singapore",
+        "The service runs E2B's open-source sandbox infrastructure (Apache-2.0) on LumiCloud's own machines in Singapore, sold under the LumiCage name",
       ],
     },
     deployment: {
@@ -16462,7 +16462,7 @@ tocker compose up`,
       idleBilling: "idle_free",
       pauseRetains: "memory",
       resumeTime:
-        "A paused sandbox is resumed by its ID with its memory, files and processes. The home page claims boots under 200 ms; LumiCloud publishes no separate resume latency.",
+        "A paused sandbox is resumed by its ID with its memory, files and processes. The home page claims about 145 ms to resume after a pause from Singapore, a vendor figure backed by a daily resume benchmark against E2B.",
       sessionLimit:
         "Longest run is 1 hour on Base and 24 hours on Pro. A sandbox created through MCP lives 15 minutes unless asked otherwise, and each call keeps it alive for at least 10 more minutes.",
     },
@@ -16470,16 +16470,16 @@ tocker compose up`,
     pricing: {
       model: ["Free Tier", "Subscription", "Pay as you go"],
       freeTier: true,
-      pricingUrl: "https://lumicloud.ai/docs/limits-and-billing",
-      verifiedAt: "2026-11-30",
+      pricingUrl: "https://lumicage.com/docs/limits-and-billing",
+      verifiedAt: "2026-12-05",
       costSummary:
-        "Usage is billed per millisecond of running time at $0.015 per vCPU-hour and $0.005 per GiB-hour of memory; paused sandboxes are not charged for running and cost only storage. Snapshots of paused sandboxes and your own templates cost $0.080 per GiB-month beyond the plan's free storage, and public templates are never charged. Base is $0 with 10 concurrent sandboxes, up to 4 vCPU and 8 GiB, 1-hour runs, 5 GiB of disk and 5 GiB of free storage; Pro is $29 per month including $29 of usage, 50 concurrent, up to 8 vCPU and 16 GiB, 24-hour runs, 20 GiB of disk and 20 GiB of free storage. New customers get $10 of credit without a card and $40 more after verifying a card, each within 30 days; usage is charged to the prepaid balance daily at midnight Singapore time.",
+        "Usage is billed per millisecond of running time at $0.025 per vCPU-hour and $0.008 per GiB-hour of memory, the prices that took effect on 3 December 2026 (usage before the change keeps the old prices); paused sandboxes are not charged for running and cost only storage. Snapshots of paused sandboxes and your own templates cost $0.080 per GiB-month beyond the plan's free storage, and public templates are never charged. Base is $0 with 10 concurrent sandboxes, up to 4 vCPU and 8 GiB, 1-hour runs, 5 GiB of disk and 5 GiB of free storage; Pro is $29 per month including $29 of usage, 50 concurrent, up to 8 vCPU and 16 GiB, 24-hour runs, 20 GiB of disk and 20 GiB of free storage. New customers get $10 of credit without a card and $40 more after verifying a card, each within 30 days; usage is charged to the prepaid balance daily at midnight Singapore time.",
       billingUnit: "per millisecond of vCPU and memory while running, plus GiB-month storage",
       transparency: "official_verified",
     },
     techSpecs: {
       bootTime:
-        "The home page claims boots under 200 ms. The published benchmark measures create-to-first-command for LumiCloud and other providers daily rather than a standalone boot figure.",
+        "The home page claims boots under 200 ms and about 140 ms to create a sandbox from Singapore. The published benchmark measures create-to-first-command for LumiCage and other providers daily rather than a standalone boot figure.",
       maxVcpu: "Up to 4 vCPU on Base, 8 vCPU on Pro",
       maxRam: "8 GiB on Base, 16 GiB on Pro",
       storageLimit:
@@ -16489,7 +16489,7 @@ tocker compose up`,
       operatingSystems: ["Linux guests from E2B base images (base is e2bdev/base)"],
     },
     overview:
-      "LumiCloud is a hosted operator of E2B's open-source sandbox stack rather than a new API: set E2B_DOMAIN to lumicloud.dev and an E2B-compatible key, and E2B's Python and JavaScript SDKs, the code-interpreter and desktop SDKs, and multi-provider tools such as ComputeSDK run unchanged. That is a deliberate bet on switching costs, because a team already using E2B can evaluate LumiCloud by changing two environment variables, and its E2B-compatibility page lists exactly which features are exercised daily against production, including create, commands, files, ports, pause and resume, templates and egress rules. The platform itself is conventional in the good sense: one Firecracker microVM per sandbox, a jailed VMM with seccomp and a dedicated user, paused sandboxes kept as snapshots in object storage, and browser and desktop templates with Chromium on CDP at port 9222 and E2B's desktop SDK. Egress is layered, with fixed platform rules, account defaults and per-sandbox rules that can only narrow. The limits are stated plainly: one region in Singapore, no sandbox outside it, no custom DNS servers, no BYO egress proxy and no domain names in deny lists, and no documented fork or multi-sandbox snapshot branching. The company is new, the service is priced aggressively at $0.015 per vCPU-hour with prepaid balance billing, and the daily benchmark is its own, so treat the performance comparison as vendor evidence. For teams already on E2B's API that want a Singapore region or lower rates, it is the lowest-friction alternative in the catalog.",
+      "LumiCage, the sandbox service that LumiCloud (LUMI CLOUD PTE. LTD., Singapore) renamed from \"LumiCloud sandboxes\" on 2 December 2026, is a hosted operator of E2B's open-source sandbox stack rather than a new API: set E2B_DOMAIN to lumicage.dev and an E2B-compatible key, and E2B's Python and JavaScript SDKs, the code-interpreter and desktop SDKs, and multi-provider tools such as ComputeSDK run unchanged. That is a deliberate bet on switching costs, because a team already using E2B can evaluate LumiCage by changing two environment variables, and its E2B-compatibility page lists exactly which features are exercised daily against production, including create, commands, files, ports, pause and resume, templates and egress rules. The platform itself is conventional in the good sense: one Firecracker microVM per sandbox, a jailed VMM with seccomp and a dedicated user, paused sandboxes kept as snapshots in object storage, and browser and desktop templates with Chromium on CDP at port 9222 and E2B's desktop SDK. Egress is layered, with fixed platform rules, account defaults and per-sandbox rules that can only narrow. The limits are stated plainly: one region in Singapore, no sandbox outside it, no custom DNS servers, no BYO egress proxy and no domain names in deny lists, and no documented fork or multi-sandbox snapshot branching. The company is new, the price rose on 3 December 2026 to $0.025 per vCPU-hour and $0.008 per GiB-hour with prepaid balance billing, which the home page still describes as about half of E2B's usage price, and the daily benchmark is its own, so treat the performance comparison as vendor evidence. For teams already on E2B's API that want a Singapore region or lower rates, it is the lowest-friction alternative in the catalog.",
     keyFeatures: [
       "E2B-compatible API: the same SDKs with E2B_DOMAIN and an API key",
       "Firecracker microVM per sandbox with its own Linux kernel",
@@ -16506,11 +16506,11 @@ tocker compose up`,
     ],
     sampleCode: {
       language: "python",
-      filename: "lumicloud-quickstart.py",
+      filename: "lumicage-quickstart.py",
       code: `import os
 
-os.environ["E2B_DOMAIN"] = "lumicloud.dev"
-os.environ["E2B_API_KEY"] = "<your LumiCloud key>"
+os.environ["E2B_DOMAIN"] = "lumicage.dev"
+os.environ["E2B_API_KEY"] = "<your LumiCage key>"
 
 from e2b import Sandbox
 
@@ -16536,7 +16536,7 @@ sandbox.kill()`,
       "egress-and-credential-isolation",
     ],
     createdAt: "2026-11-30",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-05",
   },
   {
     id: "hermitbox",
