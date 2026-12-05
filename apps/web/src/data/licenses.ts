@@ -321,6 +321,7 @@ export const REPO_LICENSES: Record<string, string> = {
   wassette: "MIT",
   waydroid: "GPL-3.0",
   wirken: "MIT",
+  "ws-sandbox-proxy": "MIT",
   x11docker: "MIT",
   "yolo-cage": "NOASSERTION",
   yoloai: "MIT",
