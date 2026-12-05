@@ -1835,7 +1835,10 @@ export default {
       bootTime: "Milliseconds (Firecracker)",
       networkIsolation:
         "Each sandbox is a Firecracker microVM with its own kernel, plus firewall rules and port exposure controls. The docs compare the microVM boundary directly against container isolation.",
-      operatingSystems: ["Linux (Ubuntu-based images)"],
+      operatingSystems: [
+        "Linux (Ubuntu-based images), amd64 by default",
+        'linux/arm64 in public beta in the iad1 region since 4 December 2026, selected with architecture: "arm64"',
+      ],
     },
     overview:
       "Vercel Sandbox exposes the Firecracker infrastructure behind Vercel's build fleet as a product: one microVM per sandbox, a dedicated kernel, and millisecond starts. Persistence is the default rather than an add-on, since stopping a sandbox snapshots its filesystem and the next session resumes from it, which suits agents that install packages once and return across turns. Resource ceilings are published per plan, from 4 vCPUs on Hobby to 32 on Enterprise, with 2 GB of memory per vCPU. The constraints are the platform-product ones: no self-hosting, no bring-your-own-cloud, no GPU, and a hard 45-minute session cap on Hobby. The isolation itself is real microVM isolation, not a namespace trick.",
@@ -1846,6 +1849,7 @@ export default {
       "Start from a Git repository, image or snapshot",
       "Firewall rules and port exposure for running servers",
       "TypeScript and Python SDKs plus a CLI",
+      "arm64 sandboxes in public beta in iad1, with arm64 builds of the managed images",
     ],
     sampleCode: {
       language: "typescript",
@@ -1880,7 +1884,7 @@ await sandbox.stop();`,
       "egress-and-credential-isolation",
     ],
     createdAt: "2021-08-01",
-    updatedAt: "2026-12-01",
+    updatedAt: "2026-12-05",
   },
   {
     id: "northflank",

@@ -21383,6 +21383,7 @@ console.log(sandbox.name, sandbox.id);`,
       "TypeScript and Python SDKs, a qr CLI, REST and a hosted MCP server",
       "Audit log of commands, files, approvals and blocked connections",
       "Free plan with $5 of sandbox time a month and no card",
+      "Agent Playground, a visual flow builder announced on 4 December 2026 that runs flows on Sandboxes with approval steps",
     ],
     sampleCode: {
       language: "typescript",
