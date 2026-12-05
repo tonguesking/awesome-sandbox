@@ -48,6 +48,7 @@ export const REPO_LICENSES: Record<string, string> = {
   bottlefire: "MIT",
   bouvet: "MIT",
   boxd: "Apache-2.0",
+  boxfork: "Apache-2.0",
   boxlite: "Apache-2.0",
   boxquell: "MIT OR Apache-2.0",
   boxsh: "NOASSERTION",

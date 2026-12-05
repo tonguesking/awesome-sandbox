@@ -21668,4 +21668,125 @@ enclo exec scratch "uname -a"`,
     createdAt: "2026-11-26",
     updatedAt: "2026-12-05",
   },
+  {
+    id: "boxfork",
+    slug: "boxfork",
+    name: "boxfork",
+    description:
+      "Apache-2.0 self-hosted sandbox service for agents: one Go binary turns a Linux machine into a gVisor-isolated sandbox API with snapshot and fork, warm pools, a whole NVIDIA GPU per sandbox, Python and TypeScript SDKs, a CLI and an MCP server.",
+    logo: "BF",
+    logoBg: "#0B1220",
+    logoTextColor: "#FDBA74",
+    website: "https://github.com/mvplab-ai/boxfork",
+    documentation: "https://github.com/mvplab-ai/boxfork/blob/main/docs/README.md",
+    github: "https://github.com/mvplab-ai/boxfork",
+    githubStars: 1,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: true,
+      other: [
+        "The daemon drives the Docker Engine API (Podman also works on macOS), and each sandbox is a container that runs under gVisor (runsc) when it is installed",
+        "Without gVisor the sandboxes are plain containers, the daemon says so, and the README warns to run only trusted code in them",
+        "A small helper program inside each sandbox runs commands and moves files, started through the engine so that no network connection is opened into the sandbox",
+        "A GPU sandbox gets one whole NVIDIA GPU through the NVIDIA Container Toolkit, and the daemon checks that it sees only its own GPU",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: null,
+      egressControl: false,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime:
+        "Pause and resume are documented as core functions with no latency figure; snapshots and forks keep files only, not running processes or memory",
+      sessionLimit:
+        "Timeouts are a core daemon function with no published maximum; an agent's sandboxes are removed when its MCP connection ends unless boxfork mcp is started with --keep",
+    },
+    sdkLanguages: ["Python", "TypeScript"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/mvplab-ai/boxfork",
+      verifiedAt: "2026-12-05",
+      costSummary:
+        "boxfork is Apache-2.0 software with no account, licence key or telemetry, and the README states the price is your own machine with no markup. There is no hosted service, so the cost is the Linux host or GPU instance you run it on.",
+      billingUnit: "your own hardware; no vendor meter",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "The README reports a 1.5 ms create from a warm pool and a 4 ms command after the first, and the guide says an unpooled start takes about a tenth of a second; these are medians from the author's slow, nested test machine",
+      maxVcpu:
+        "Set per sandbox with the cpus option; no maximum is published beyond the host's capacity",
+      maxRam:
+        "Set per sandbox with the memory_mb option; no maximum is published beyond the host's capacity",
+      storageLimit:
+        "Volumes have no size limit, and one model cache is shared by all sandboxes; a snapshot excludes /dev/shm and directories the image keeps in its own volume",
+      networkIsolation:
+        "Each sandbox runs under gVisor, which gives it a kernel of its own implemented as a program, so system calls go to that kernel and not to the host kernel; without runsc it is a plain container. Sandboxes sit on a bridge with inter-container communication disabled and without raw sockets, a sandbox created with network off gets no network mode at all and every function still works because the daemon reaches the helper through the engine, and no port is published into a sandbox. Host firewall rules block cloud metadata addresses such as 169.254.0.0/16 from the sandbox network. The security page lists the internet as a gap: a sandbox can reach it unless created with the network off, and no per-domain egress allowlist is documented. The daemon has one API key and every client sees all sandboxes.",
+      operatingSystems: [
+        "Daemon host: Linux with Docker and gVisor, tested by the author on Ubuntu 24.04 arm64, and Podman on macOS",
+        "Guest: any OCI image, for example python:3.12",
+      ],
+    },
+    overview:
+      "boxfork is a self-hosted alternative to E2B, Modal and Daytona aimed at teams that must keep code and data in their own network and builders who need a GPU inside the sandbox. One Go daemon with a single JSON state file drives Docker with gVisor on one Linux machine: you create a sandbox from an OCI image, run commands, move files, pause and resume, snapshot it and fork the snapshot into several copies that start with the same files, which is how an agent can try ten solutions in parallel or a training run can start many episodes from one state. Pools keep sandboxes pre-started so a create returns almost immediately. A sandbox that asks for gpu=1 receives a whole NVIDIA GPU and the daemon checks it sees no other, and an idle GPU can be released for others. The same HTTP API sits behind a Python SDK, a TypeScript SDK, a CLI, a stdio MCP server with nine tools and a toolkit that renders tool definitions for OpenAI-compatible, Anthropic and Gemini APIs. The project is unusually plain about its state. It is days old, with one star and no tagged release, and its own README says it has not run on an NVIDIA GPU, on x86_64 or on a cloud account, so no GPU claim is proven and the AWS and Google Cloud guides were not followed on a real account. It runs on one machine with no cluster support, cannot run Docker inside a sandbox, snapshots hold files but not processes or memory, and the isolation is only as strong as gVisor, falling back to plain containers if runsc is missing.",
+    keyFeatures: [
+      "One Go binary that turns a Linux machine into a sandbox service",
+      "gVisor isolation when runsc is installed, plain containers otherwise",
+      "Snapshot and fork of a sandbox's files into several copies",
+      "Warm pools that hand out pre-started sandboxes",
+      "gpu=1 allocates a whole NVIDIA GPU per sandbox with an ownership check",
+      "Idle GPU release and a shared model cache across sandboxes",
+      "Python and TypeScript SDKs, a CLI and an HTTP API",
+      "Stdio MCP server with nine tools and a toolkit for OpenAI, Anthropic and Gemini tool formats",
+      "Works with no network inside the sandbox",
+      "Apache-2.0 with no account, licence key or telemetry",
+      "Installer for a Linux host and guides for AWS and Google Cloud",
+      "Known limits: one machine, no Docker in the sandbox, files-only snapshots, GPU path unproven",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "boxfork_agent.py",
+      code: `from boxfork import Sandbox
+
+with Sandbox.create("python:3.12") as sbx:
+    sbx.files.write("/work/hello.py", "print('hello')")
+    print(sbx.run("python3 /work/hello.py").stdout)
+    copies = sbx.fork(3)  # three sandboxes that start with the same files`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.2,
+    status: "beta",
+    alternatives: ["gvisor", "microsandbox", "e2b", "daytona"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "firecracker-vs-docker-vs-gvisor",
+    ],
+    createdAt: "2026-12-05",
+    updatedAt: "2026-12-05",
+  },
 ];
