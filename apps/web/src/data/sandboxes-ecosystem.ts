@@ -22034,4 +22034,372 @@ rungvx restore -checkpoint-dir ./snap`,
     createdAt: "2026-10-20",
     updatedAt: "2026-12-05",
   },
+  {
+    id: "nanosandbox",
+    slug: "nanosandbox",
+    name: "Nanosandbox",
+    description:
+      "Apache-2.0 CLI and TUI that runs each AI coding agent in its own libkrun microVM on a macOS or Linux host, with eleven bundled agent images, a declarative sandbox.yml, a pause, resume, restart, stop and kill lifecycle, and eight official SDKs.",
+    logo: "NSB",
+    logoBg: "#0B1220",
+    logoTextColor: "#86EFAC",
+    website: "https://nanosandbox.ai",
+    documentation: "https://github.com/nanosandboxai/nanosandbox/tree/main/docs",
+    github: "https://github.com/nanosandboxai/nanosandbox",
+    githubStars: 6,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each sandbox is a libkrun microVM managed by a host-side supervisor, so the agent runs behind a hypervisor boundary in its own guest kernel",
+        "Hypervisor.framework on Apple Silicon and KVM on Linux x86_64; Windows support is archived, not shipped",
+        "Agents run from OCI images, with eleven preconfigured images for Claude, Codex, Goose, Cursor, OpenCode, Aider, Gemini CLI, Crush and three oh-my-* harnesses",
+        "The project mounts the project directory over virtio-fs and exposes the sandbox over gvproxy networking; the security checklist says TSI is disabled and only declared virtiofs shares are registered",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: false,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "No resume latency is published; nanosb pause freezes the guest and nanosb resume thaws it, while snapshots capture disk state only",
+      sessionLimit:
+        "No fixed limit; each sandbox has a configurable timeout, and saved sessions can be resumed with nanosb --resume",
+    },
+    sdkLanguages: ["Rust", "Python", "TypeScript", "Go", "Ruby", "Java", "C#", "Kotlin"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/nanosandboxai/nanosandbox",
+      verifiedAt: "2026-12-06",
+      costSummary:
+        "Nanosandbox is Apache-2.0 software installed from its own release script, with no hosted service, account or price. It runs on the Mac or Linux machine you provide with a hypervisor, so the only cost is that hardware.",
+      billingUnit: "your own hardware; no vendor meter",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "About 180 ms median cold boot per the vendor's site; no independent benchmark is published",
+      maxVcpu:
+        "Host-bounded; per-sandbox cpus are set in sandbox.yml or with --cpus, and admission control checks them against a host budget",
+      maxRam:
+        "Host-bounded; per-sandbox memory is set in sandbox.yml or with --memory, and admission control checks it against a host budget",
+      storageLimit:
+        "Per-sandbox disk quota in sandbox.yml or --disk, enforced by the supervisor; snapshots store the writable state, not memory",
+      networkIsolation:
+        "The libkrun hypervisor is the primary boundary: every sandbox has its own guest kernel, and networking runs through gvproxy with TSI disabled and port forwards off by default. The vendor site additionally advertises a seccomp profile that blocks 34 dangerous syscalls, while the repository's own security checklist marks OCI capabilities and seccomp application as partial, with the VM boundary and an ephemeral rootfs described as the primary controls. Only planner-declared virtiofs shares are mounted, and secrets are stripped from config files and the supervisor argv.",
+      operatingSystems: [
+        "Host: macOS Apple Silicon arm64 is stable; Linux x86_64 with /dev/kvm is live-verified; Windows support is archived",
+        "Guest: Linux images, including Debian-based official agent images and any OCI image",
+      ],
+    },
+    overview:
+      "Nanosandbox is a local answer to the problem of giving a coding agent a real machine without giving it the laptop. Each agent runs inside a libkrun microVM with its own guest kernel, a project directory mounted over virtio-fs, and gvproxy networking, while a host-side supervisor owns the VM and the CLI or TUI stays on the host. The agent-specific layer is the distinctive part: sandbox.yml declares CPU, memory, timeout, disk, environment, MCP servers, skills and per-agent permission levels, and the CLI ships images for Claude, Codex, Goose, Cursor, OpenCode, Aider, Gemini CLI, Crush and three oh-my-* harnesses, so a team can run several agents side by side in one TUI with each in its own VM. The lifecycle is a full one, pause, resume, restart, stop and kill, and eight SDKs in Rust, Python, TypeScript, Go, Ruby, Java, C# and Kotlin speak one versioned protocol and auto-provision the matching runtime. The limits are those of an early 0.x project: six stars at review, macOS stable and Linux x86_64 live-verified rather than equally supported, no hosted option, disk-only snapshots with no memory capture, fork limited to materialising a sandbox from a snapshot, no documented egress allowlist, and a repository security checklist that is candid that seccomp and capability application is partial, leaving the hypervisor boundary as the control that matters.",
+    keyFeatures: [
+      "One libkrun microVM with its own kernel per agent",
+      "Eleven preconfigured coding-agent images",
+      "Declarative sandbox.yml with resources, MCP servers, skills and permissions",
+      "Multi-agent TUI with split panels and per-agent sandboxes",
+      "Full lifecycle: pause, resume, restart, stop, kill",
+      "Eight official SDKs over one versioned protocol",
+      "Snapshot, restore and snapshot fork on disk state",
+      "Host admission control for CPU, memory, disk and process caps",
+      "Secrets stripped from config files and the supervisor argv",
+      "Known limits: macOS and Linux only, disk-only snapshots, no egress allowlist, seccomp application partial",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "nanosandbox-quickstart.sh",
+      code: `# Check runtime prerequisites, then pull an agent image
+nanosb doctor
+nanosb pull ghcr.io/nanosandboxai/nanosandbox/claude:latest
+
+# Run every sandbox declared in sandbox.yml, or one by name
+nanosb
+nanosb --sandbox claude --project .
+
+# Control a running sandbox
+nanosb ps
+nanosb pause claude
+nanosb resume claude
+nanosb stop claude`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["microsandbox", "boxlite", "emberbox", "gvx"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-03-09",
+    updatedAt: "2026-12-06",
+  },
+  {
+    id: "openbase",
+    slug: "openbase",
+    name: "OpenBase",
+    description:
+      "AGPL-3.0 browser infrastructure for AI agents from Afterfault: a real Chromium per session in its own container or Pod, self-hosted on Docker or Kubernetes, with live view, human take-over, an embeddable viewer, saved logins, MCP and CDP access, and a Browserbase-compatible API.",
+    logo: "OB",
+    logoBg: "#0B1220",
+    logoTextColor: "#F87171",
+    website: "https://openbase.afterfault.com/demo",
+    documentation: "https://github.com/afterfault/openbase/tree/main/docs",
+    github: "https://github.com/afterfault/openbase",
+    githubStars: 25,
+    productType: "open_source_tool",
+    categories: ["Browser Sandbox", "AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: true,
+      other: [
+        "One hardened Chromium container or Kubernetes Pod per session, non-root, all capabilities dropped, seccomp, read-only root and memory, CPU and PID limits",
+        "Optional gVisor (runsc) RuntimeClass on Docker or Kubernetes",
+        "A stateless control plane serves REST, MCP, the live view and a CDP WebSocket gateway; Postgres is the system of record",
+        "Zero-Docker local mode drives an existing Chrome, Chromium, Edge or Brave through isolated browser contexts instead of containers",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Not published; an idle session is paused and a client message wakes the container before it is answered",
+      sessionLimit:
+        "No fixed limit is documented; sessions created with idleTimeoutSec sleep when no client is connected or sending CDP traffic",
+    },
+    sdkLanguages: ["TypeScript"],
+    pricing: {
+      model: ["Free Tier", "Open Source", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://github.com/afterfault/openbase",
+      verifiedAt: "2026-12-06",
+      costSummary:
+        "The server and the openbase CLI are AGPL-3.0, the embed package, examples and Functions SDK are Apache-2.0, and a commercial licence is offered for organisations that cannot accept the AGPL terms. There is no hosted OpenBase price; you run it on your own laptop, Docker host or Kubernetes cluster and pay for that infrastructure.",
+      billingUnit: "your own Docker host or Kubernetes cluster",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "About 57 ms p50 from a warm pool on Docker and 58 ms on Kubernetes, and about 1 s cold on Docker, per the project's benchmarks",
+      maxRam:
+        "Not published; a whole session with Chromium, display and agent uses about 225 MiB on a small page",
+      storageLimit:
+        "Contexts, files and MP4 recordings live in blob storage, with Postgres as the system of record",
+      networkIsolation:
+        "Sessions run in their own container or Pod with a per-session token, Chromium's CDP bound to loopback, no shared profile directories, and on Docker a per-session network plus an internal firewall that admits only the control plane; on Kubernetes a NetworkPolicy does the same. Navigation policies and the agent's egress proxy restrict hosts and private or metadata addresses, and a failed sandbox is replaced rather than reused.",
+      operatingSystems: [
+        "Host: Linux with Docker or Kubernetes, or a macOS or Linux laptop in zero-Docker local mode",
+        "Guest: Chromium in a hardened container or Pod",
+      ],
+    },
+    overview:
+      "OpenBase is Afterfault's take on hosted browser infrastructure, built to be run on your own machines rather than rented. Each session gets its own Chromium in a hardened container or Pod, reachable over CDP from Playwright, Puppeteer or raw CDP, over MCP from a coding agent, or through a Browserbase-compatible API that only needs a different base URL. The human-in-the-loop story is the differentiator: every session has a live view, a person can take control and hand the browser back while the agent waits, and the Apache-2.0 embed package puts that same viewer, the agent's cursor and the recorded steps inside a product with short-lived scoped tokens. Around the browser it adds saved encrypted logins, per-project navigation policies, an egress proxy, safe-action holds with signed receipts, MP4 recordings, and a verify command that posts evidence on a pull request. Idle sessions sleep and wake on the next call, and warm pools make a start a 57 ms benchmark rather than a promise about a laptop. The caveats are those of an early preview: v0.3.3 is explicitly not 1.0, live fork and the embed event format are still experimental, the licence is AGPL-3.0 for the server with a commercial option, and it is browser infrastructure rather than a general code-execution VM, so pair it with a shell sandbox when the agent also needs one.",
+    keyFeatures: [
+      "Real Chromium per session in a hardened container or Pod",
+      "Self-hosted on Docker Compose or Kubernetes, with optional gVisor",
+      "Live view with human take-over and hand-back",
+      "Embeddable viewer via the Apache-2.0 embed package",
+      "MCP server, CDP gateway and Browserbase-compatible API",
+      "Saved encrypted logins and session contexts",
+      "Navigation policies, egress proxy and safe-action receipts",
+      "MP4 recordings, console and network logs per session",
+      "Idle sleep and warm pools with about 57 ms starts",
+      "Known limits: v0.3.x early preview, AGPL server licence, browser-only scope",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "openbase-quickstart.sh",
+      code: `# Run the full stack locally: control plane, Postgres, warm pool, dashboard
+openbase up
+
+# Connect a coding agent over MCP
+openbase connect claude-code
+
+# Or keep Browserbase code and change only the base URL
+# new Browserbase({ apiKey, baseURL: "http://127.0.0.1:8080" })
+openbase demo
+openbase down`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    alternatives: ["browserbase", "browserless", "steel-dev", "emberbox"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-11-19",
+    updatedAt: "2026-12-06",
+  },
+  {
+    id: "osmates",
+    slug: "osmates",
+    name: "OSMates",
+    description:
+      "MIT-licensed macOS app, CLI and 45-tool MCP server that runs Windows 11, Linux, macOS and FreeBSD virtual machines on Apple silicon and lets an AI agent drive them, with snapshots, clones, egress controls and an agent-sandbox preset that deletes the clone on stop.",
+    logo: "OS",
+    logoBg: "#0B1220",
+    logoTextColor: "#E5E7EB",
+    website: "https://osmates.com",
+    documentation: "https://osmates.com/docs",
+    github: "https://github.com/osmates/osmates",
+    githubStars: 255,
+    productType: "open_source_tool",
+    categories: ["Desktop Sandbox", "Self-hosted", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "The OSMates engine, written in Swift on Apple's Hypervisor.framework, runs Windows 11 Arm64; Apple Virtualization.framework runs macOS and, by default, Linux",
+        "Guests: Windows 11, Linux distributions such as Debian, Ubuntu and Fedora, macOS and FreeBSD",
+        "A background service owns the machines, with a CLI, JSON output, an MCP server and Python and TypeScript SDKs",
+        "The agent-sandbox preset makes a clone that is deleted when it stops, with no shared folders or clipboard and network access that is never Open",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime: "Not published; machines keep running when the app quits",
+      sessionLimit: "Machines run until stopped; a sandbox clone is deleted when it stops",
+    },
+    sdkLanguages: ["Python", "TypeScript"],
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://osmates.com/pricing",
+      verifiedAt: "2026-12-06",
+      costSummary:
+        "Free is $0 for any use, work included, with any number of machines up to two concurrently and agent sandboxes, templates and CI runners. Pro early access is $49 once per person on up to three Macs, then $49 a year after 1.0; Team is $79 per seat a year from three seats and arrives with 1.0. The app and its Pro features are MIT-licensed source, with a private sign-in package added by the official build, and a build from source runs as Free from 1.0.",
+      billingUnit: "per person (Pro) or per seat (Team); Free is $0",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Not published; the project describes installing Windows, Linux or macOS from official images rather than a fixed cold-start time",
+      maxVcpu: "Host-bounded; machine sizes are chosen when a machine is created",
+      maxRam: "Host-bounded; see the project's system requirements for the memory a host needs",
+      storageLimit:
+        "Per-machine disk that can be grown with vm grow-disk, plus snapshots, clones and templates",
+      networkIsolation:
+        "The hypervisor is the boundary: Windows runs on the OSMates Swift engine and macOS and Linux run on Apple Virtualization.framework. Network access is a per-machine mode of Open, Allowed Destinations Only or Blocked, and a sandbox clone keeps Allowed Destinations Only with package-registry, GitHub and model-API presets while dropping host rules that reach private or local addresses. Sandboxes also have no shared folders or clipboard, cannot later be given them, and record AI agent sessions; on Pro, credentials are kept out of the machines.",
+      operatingSystems: [
+        "Host: macOS 26.4 or later on Apple silicon; USB, 3D acceleration, Linux Secure Boot and unattended macOS setup need macOS 27",
+        "Guest: Windows 11 Arm64, Linux, macOS and FreeBSD",
+      ],
+    },
+    overview:
+      "OSMates is the local-VM counterpart to cloud desktop sandboxes: instead of renting a Windows or macOS machine, it runs one on the Mac you already own, on Apple's own hypervisors, and hands it to an AI agent over MCP, the CLI or Python and TypeScript SDKs. Windows 11 runs on a Swift engine built on Hypervisor.framework, while macOS and Linux use Virtualization.framework, so the guest is a real VM with its own kernel rather than a compatibility layer. The agent side is unusually complete for a local tool: a 45-tool MCP server with read-only, operator and full profiles covers screen capture, element actions, keyboard and pointer input, file transfer, snapshots and egress changes, and the app can register itself with Claude Code, Codex, Cursor, VS Code and other clients. The agent-sandbox preset is the security story: a clone that is deleted when it stops, with no shared folders or clipboard, network access that starts at Allowed Destinations Only and can only be narrowed, and session recording on Pro. The limits are those of a beta that is explicit about being one: macOS 26.4 on Apple silicon is the only host, some features wait for macOS 27, Pro and Team carry a paid licence, Windows needs its own licence, and the project warns that beta storage changes can force machines to be recreated.",
+    keyFeatures: [
+      "Windows 11, Linux, macOS and FreeBSD VMs on Apple silicon",
+      "Swift Hypervisor.framework engine for Windows, Virtualization.framework for macOS and Linux",
+      "45-tool MCP server with read-only, operator and full profiles",
+      "CLI, JSON output, Python and TypeScript SDKs",
+      "agent-sandbox preset with a clone deleted on stop",
+      "No shared folders or clipboard in sandboxes, network never Open",
+      "Snapshots, clones, templates and shared folders",
+      "Egress modes with package-registry, GitHub and model-API presets",
+      "Free tier for any use; Pro $49 once during early access",
+      "Known limits: beta, macOS 26.4+ on Apple silicon only, Windows needs its own licence",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "osmates-agent-sandbox.sh",
+      code: `# Make a throwaway Debian sandbox for an agent
+osmates vm clone dev scratch --preset agent-sandbox
+osmates vm start scratch
+
+# Run a command in it and narrow its network further
+osmates vm exec scratch -- uname -a
+osmates vm egress scratch --allow github.com
+
+# Connect an MCP client
+osmates mcp install claude-code --profile read-only --dry-run
+
+osmates vm stop scratch  # the sandbox clone is deleted`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4,
+    status: "beta",
+    alternatives: ["tart", "apple-containerization", "nomac"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-10-08",
+    updatedAt: "2026-12-06",
+  },
 ];
