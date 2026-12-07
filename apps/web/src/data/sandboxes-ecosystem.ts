@@ -16414,8 +16414,8 @@ tocker compose up`,
     updatedAt: "2026-12-01",
   },
   {
-    id: "lumicloud",
-    slug: "lumicloud",
+    id: "lumicage",
+    slug: "lumicage",
     name: "LumiCage",
     description:
       "LumiCage, the sandbox service of LumiCloud (renamed from LumiCloud sandboxes on 2 December 2026): hosted sandboxes for AI agents in Singapore that serve E2B's API on Firecracker microVMs: E2B's Python and JavaScript SDKs work after two environment variables, with pause that keeps memory, browser and desktop templates, custom templates, egress rules, Standard Webhooks and an MCP server.",
