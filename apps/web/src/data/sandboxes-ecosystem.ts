@@ -24636,4 +24636,130 @@ cargo run --release -p avisor-cli -- run --root /path/to/rootfs /bin/sh`,
     createdAt: "2026-12-01",
     updatedAt: "2026-12-07",
   },
+  {
+    id: "capsulate",
+    slug: "capsulate",
+    name: "Capsulate",
+    description:
+      "Invite-only hosted Linux computers for AI agents, each a full KVM virtual machine with its own kernel, headless or with an Ubuntu desktop driven through the OS accessibility tree, plus whole-machine snapshots and signed watch-or-take-control console links.",
+    logo: "CP",
+    logoBg: "#0B1F5B",
+    logoTextColor: "#93C5FD",
+    website: "https://capsulate.dev",
+    documentation: "https://docs.capsulate.dev",
+    github: "https://github.com/capsulatedev/capsulate",
+    githubStars: 0,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Desktop Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: false,
+      other: [
+        "Each capsule is a full virtual machine with its own kernel under KVM, not a shared-kernel container; the virtual-machine monitor is not named",
+        "Linux templates are Ubuntu 22.04 headless or Ubuntu 22.04 desktop; Windows Server is documented as coming soon and is not yet available to customers",
+        "Capsules come from a warm pool, with a cold boot taking about 16 s when the pool is empty",
+        "Computer use reads the OS accessibility tree (AT-SPI on Linux, UIAutomation on Windows) instead of guessing at pixels",
+        "A desktop capsule has one screen that an agent drives and a person can watch or take over through a signed console link",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: null,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "0.46 s median from the launch call to the first command on a headless 1c2g capsule and 1.1 s for a Linux desktop, measured in production from Türkiye in December 2026; a sleeping persistent computer takes a few seconds to wake",
+      sessionLimit:
+        "A free account runs one capsule at a time for up to 60 minutes; after the first purchase, five capsules at a time for up to 8 hours each; a persistent computer on a team with the beta switched on has no time limit and sleeps after its idle timeout",
+    },
+    sdkLanguages: ["TypeScript"],
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://capsulate.dev/pricing",
+      verifiedAt: "2026-12-08",
+      costSummary:
+        "Compute is metered per second of an active capsule and paid with prepaid credits at 1 credit = $0.01: Nano 1c512m (1 vCPU, 512 MB) $0.04 an hour, Micro 1c2g (1 vCPU, 2 GB, the default) $0.08, Standard 2c4g $0.16, Performance 4c8g $0.32 and Compute 8c16g $0.64 on request. Credit packs are Starter $20 for 2,000 credits, Builder $50 for 5,500 and Scale $200 for 24,000, valid for 12 months; a new account gets 1,000 free credits after email verification. Snapshots, templates and persistent volumes cost about $0.05 per GB-month, kept recordings $0.02 per GB-month and file transfer $0.01 per GB, and a suspended capsule keeps only its disk and memory billed. A planned Windows licence premium of about $0.08 per vCPU-hour is not on sale yet. Prices exclude VAT and sales tax, which Paddle collects as merchant of record.",
+      billingUnit: "per second of active capsule time, paid with prepaid credits",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "0.46 s median from the launch call to a headless capsule's first command (p95 0.54 s over 30 launches) and 1.1 s for a Linux desktop, measured on production in December 2026; a cold boot with an empty pool takes about 16 s",
+      maxVcpu: "8 vCPU on the 8c16g size, available on request; 1, 2 or 4 vCPU self-serve",
+      maxRam: "16 GB on the 8c16g size, available on request; 512 MB to 8 GB self-serve",
+      storageLimit:
+        "Not published as a per-capsule disk size; snapshots, templates and persistent volumes are billed at about $0.05 per GB-month",
+      networkIsolation:
+        "The boundary is a full virtual machine with its own kernel under KVM. Egress policy is enforced by the compute node, so code inside the capsule cannot turn it off: a launch takes up to 64 IPv4 addresses, CIDR ranges or domain names, { allow: [] } takes the capsule off the internet, and the node always blocks private ranges, cloud metadata, internal services and outbound SMTP. DNS resolves only listed names, IPv6 is refused, and a region that cannot enforce the list refuses the launch.",
+      operatingSystems: [
+        "Guest: Ubuntu 22.04 headless or Ubuntu 22.04 desktop, each in its own KVM virtual machine",
+        "Windows Server is documented as coming soon and is not yet available to customers",
+        "Host: Capsulate's cloud, with a single compute node in Helsinki at launch",
+      ],
+    },
+    overview:
+      "Capsulate sells a full computer per agent rather than a shared-kernel sandbox, and the design follows from that boundary. Every capsule is a KVM virtual machine with its own kernel running Ubuntu 22.04, either headless or with a desktop, and the vendor takes it from a warm pool so a headless capsule answers its first command in a median 0.46 s and a desktop is ready in 1.1 s, measured in production in December 2026. The agent gets exec, file transfer, screenshots and computer use that addresses elements by role and name through AT-SPI instead of guessing pixels; a person can watch the same screen in a browser, take it over, and hand it back, through a signed console link that is read-only or interactive and expires in at most 24 hours. State is handled twice: a snapshot saves the whole machine as a copy-on-write delta in under a second, and a checkpoint plus rollback relaunches a fresh capsule from a disk snapshot. Persistent computers, in beta and switched on per team, sleep after an idle timeout and wake with their files, apps and sign-ins, with only disk and memory billed while asleep. The developer surface is a TypeScript SDK, the cap CLI, an MCP server, Vercel AI SDK and LangChain tool packs, a REST API and a GitHub Action, all MIT in the capsulatedev/capsulate repository, while the control plane and node agent stay proprietary. The limits are stated plainly: invite-only private beta, one node in Helsinki with no failover, about ten capsules active on the node, no Python SDK yet, Windows Server not yet on sale, no live fork of a running capsule, and capsule disks, snapshots and volumes are not backed up. The published per-second rates start at $0.04 an hour and are paid with prepaid credits.",
+    keyFeatures: [
+      "Full KVM virtual machine with its own kernel per capsule",
+      "Ubuntu 22.04 templates, headless or desktop, from a warm pool",
+      "0.46 s median headless launch and 1.1 s desktop, vendor measured",
+      "Computer use over the OS accessibility tree, not pixel guessing",
+      "Signed console links to watch or take control, 24 hours at most",
+      "Whole-machine snapshots as copy-on-write deltas in under a second",
+      "Checkpoint and rollback to a fresh capsule from a disk snapshot",
+      "Persistent computers that sleep on idle and wake with their apps",
+      "Node-enforced egress allowlists or no internet at all",
+      "TypeScript SDK, cap CLI, MCP server, REST API and Vercel AI SDK tools",
+      "MIT client packages over a proprietary control plane and node agent",
+      "Per-second billing from $0.04 an hour, paid with prepaid credits",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "capsulate.sh",
+      code: `npm i -g @capsulate/cli
+cap login --api-key cap_live_...
+
+cap launch -t ubuntu-22.04-headless -s 1c2g --wait
+cap exec <id> -- python3 -c "print(6 * 7)"
+cap snapshot create <id> -n my-env
+
+# A desktop capsule opens live in the browser; a person can watch or take over
+cap launch -t ubuntu-22.04-desktop -s 2c4g --wait
+cap live <id>`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "orble", "dory"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "desktop-environments-guide",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-08",
+    updatedAt: "2026-12-08",
+  },
 ];

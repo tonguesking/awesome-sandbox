@@ -71,6 +71,7 @@ export const REPO_LICENSES: Record<string, string> = {
   bytebot: "Apache-2.0",
   "cage-bro": "Apache-2.0",
   capsem: "Apache-2.0",
+  capsulate: "MIT",
   capsule: "Apache-2.0",
   celesto: "Apache-2.0",
   chamber: "AGPL-3.0",
