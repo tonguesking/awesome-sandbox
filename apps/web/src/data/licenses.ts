@@ -227,6 +227,7 @@ export const REPO_LICENSES: Record<string, string> = {
   mudroom: "MIT",
   "mvm-runtime": "Apache-2.0",
   mxc: "MIT",
+  nakedbox: "MIT",
   nanos: "Apache-2.0",
   nanosandbox: "Apache-2.0",
   nanvix: "MIT",
