@@ -223,6 +223,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "mobile-next": "Apache-2.0",
   moejs: "Apache-2.0",
   moltis: "MIT",
+  monkeybox: "NOASSERTION",
   monty: "MIT",
   mosoo: "Apache-2.0",
   mudroom: "MIT",

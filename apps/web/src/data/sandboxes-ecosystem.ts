@@ -25608,4 +25608,242 @@ asyncio.run(main())`,
     createdAt: "2026-12-08",
     updatedAt: "2026-12-09",
   },
+  {
+    id: "hp-wolf-for-ai",
+    slug: "hp-wolf-for-ai",
+    name: "HP Wolf for AI Community Edition",
+    description:
+      "Free Windows 11 app that runs each AI-agent harness in its own hardware-enforced Debian Linux micro-VM, with host-side agent firewall policies, file transfer in and out, and a SQLite audit trail.",
+    logo: "HW",
+    logoBg: "#0B1220",
+    logoTextColor: "#7DD3FC",
+    website: "https://www.hpwolf.com/wolf-for-ai-community-edition",
+    documentation: "https://github.com/HPInc/wolf-for-ai/tree/main/community_release",
+    github: "https://github.com/HPInc/wolf-for-ai",
+    githubStars: 1,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Desktop Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each agent harness runs in its own Linux micro-VM with a separate virtual hard disk, isolated from Windows and from other micro-VMs through HP's hardware-backed micro-VM isolation, the same technology family HP uses in Sure Click",
+        "HP does not name the hypervisor or publish a vCPU, memory or disk maximum for the Community Edition; guest memory is set per agent (the shipped default is 3072 MB)",
+        "The guest is Debian Linux and includes a desktop environment, file system and root access; the installer carries the guest image",
+        "Harness templates for CrewAI, GitHub Copilot CLI, Hermes, OpenClaw and OpenCode are started with the sail CLI",
+        "Files are copied in and out explicitly with sail copy-to-vm and sail copy-from-vm; a stopped micro-VM keeps its virtual disk",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: false,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "No vendor session limit, since there is no bill. Stopping an agent keeps its virtual disk in the local Windows app data, and the product does not check for updates or install them automatically.",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://www.hpwolf.com/wolf-for-ai-community-edition",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "Free of charge. HP distributes the Community Edition MSI at no cost for developers and enthusiasts; there is no account, subscription or usage meter, and the only cost is the Windows PC. The documentation repository is MIT, while the Community Edition software is licensed separately under the HP Wolf Security Software End User License Agreement accepted at install or first sail run. The commercial HP Wolf for AI product is planned for 2027 for HP commercial PCs (Windows, x64) with pricing to be confirmed.",
+      billingUnit: "your own hardware",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit:
+        "A per-agent virtual hard disk (VHD) stored in the local Windows app data; HP does not publish a size or cap",
+      networkIsolation:
+        "An agent firewall runs on the Windows host, outside the micro-VM the agent can modify. YAML policies check each outbound connection's destination and port and forward only approved TCP traffic, with per-host egress rules and destination scopes (internet, internal), synthetic DNS answers mapped back to host names, and optional TLS interception for model and direct MCP routes. Guardrails can inspect supported model requests and replies for PII and prompt injection, and tool rules can block recognised calls by name or argument. The shipped audit-only template lets public internet traffic through and records it while keeping internal-network and host-local rules enforced.",
+      operatingSystems: [
+        "Host: Windows 11 on x64, with administrator rights for the installer",
+        "Guest: Debian Linux",
+      ],
+    },
+    overview:
+      "HP Wolf for AI Community Edition is HP's free, developer-facing slice of the Wolf for AI endpoint product announced on December 9, 2026. It installs the sail (Secure AI Launchpad) CLI and a hypervisor-backed sandbox on a Windows 11 x64 PC, then starts agent harnesses from templates for CrewAI, GitHub Copilot CLI, Hermes, OpenClaw and OpenCode inside Debian micro-VMs. The containment model is deliberately narrow: the agent sees only files copied into its micro-VM, its disk is separate from Windows and from other agents, and every outbound connection is checked by a firewall running on the Windows host rather than inside the guest, so the agent cannot switch it off. Policies are YAML, can be shared across harnesses, and may inspect model and MCP traffic for PII, prompt injection and recognised tool calls when TLS interception is enabled; the default Simple setup uses an audit-only policy that allows public internet egress, so an enforcing default-deny policy has to be chosen deliberately. HP's docs state the requirements plainly: an x64 PC running Windows 11 and administrator rights for the MSI, with no HP model requirement listed for the Community Edition. The documentation also lists real limitations: no automatic updates, a bug that corrupts some in-guest downloads made by clients that close the connection early, and log clearing that can break existing micro-VMs, so the release is early. The commercial Wolf for AI product, including shadow-AI discovery and IT controls, is planned for 2027 and is not this sandbox.",
+    keyFeatures: [
+      "One hardware-isolated Debian Linux micro-VM per agent harness",
+      "Free Community Edition of HP's micro-VM sandbox for Windows 11 x64",
+      "sail CLI with templates for CrewAI, GitHub Copilot CLI, Hermes, OpenClaw and OpenCode",
+      "Agent firewall enforced on the Windows host, not inside the guest",
+      "YAML egress policies, destination scopes and optional TLS interception",
+      "Guardrails for PII and prompt injection on supported model routes",
+      "Tool rules that restrict recognised tool calls by name or argument",
+      "Explicit file copy in and out; the agent sees only what is copied in",
+      "Stopped micro-VMs keep their virtual disk, files and installed tools",
+      "SQLite dashboard and audit trail of firewall decisions",
+    ],
+    sampleCode: {
+      language: "powershell",
+      filename: "wolf-for-ai-agent.ps1",
+      code: `# Install HP Wolf for AI Community Edition from the MSI, then:
+sail --version
+sail catalog --init
+
+# From the project workspace, start an agent from a built-in template
+sail catalog --agent
+sail start
+
+# Copy a file into the micro-VM, then bring the result back to Windows
+sail copy-to-vm --source ./data --dest /home/agent/data
+sail copy-from-vm --source /home/agent/out --dest ./out
+
+# Check firewall decisions in the SQLite-backed dashboard
+sail status`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "active",
+    alternatives: ["bromure", "nakedbox", "finshield"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+  },
+  {
+    id: "monkeybox",
+    slug: "monkeybox",
+    name: "Monkeybox",
+    description:
+      "Experimental Nix flake that wraps microsandbox and libkrun to run development tools and software-rendered desktop apps in Linux microVMs, with a private home, a read-only Nix store and explicit file, network, desktop, audio and camera grants.",
+    logo: "MB",
+    logoBg: "#1C1917",
+    logoTextColor: "#FBBF24",
+    website: "https://github.com/vbuterin/monkeybox",
+    documentation: "https://github.com/vbuterin/monkeybox#readme",
+    github: "https://github.com/vbuterin/monkeybox",
+    githubStars: 44,
+    builtOn: ["microsandbox", "libkrun"],
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Desktop Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each invocation boots a Linux microVM through microsandbox on libkrun, with KVM access on an x86_64 Linux host; the built-in guest image needs no registry download and Docker is not required",
+        "The mbox command is the primary launcher and monkeybox an alias; each invocation runs in its own VM",
+        "Grants are explicit: -f for files or directories, -i for public internet, -p for one host TCP service, --expose-port for one guest service, -v for a software Wayland bridge, -a and -r for audio output and microphone, -l for a camera stream, and --read-only for read-only paths",
+        "Visual mode needs an existing Wayland session and is software-rendered only; no host GPU, X socket, session bus or native PipeWire socket is shared",
+        "The Nix store is mounted read-only and the project directory is shared read-write at its canonical path; a private per-project or per-application home persists state",
+        "An optional NixOS module and a lib.mkMonkeybox builder configure the same wrapper for other flake-based hosts",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "No vendor session limit, since nothing is billed. Each invocation boots its own VM; published ports live only as long as that invocation, private app homes persist below the state root, and -e creates a temporary home that is removed on exit.",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/vbuterin/monkeybox",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "Free to build and run. It is a Nix flake installed from the repository and runs on the user's own x86_64 Linux machine with Nix and access to /dev/kvm; there is no account, hosted tier or usage fee. The repository has no root license, and its LICENSE-NOTICE says the owner must select a license before the code should be described as open source.",
+      billingUnit: "your own hardware",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "Without an application profile, networking is blocked. The launcher grants egress only through explicit flags or shipped profiles: -i allows public internet, -p lets the guest reach one host TCP port, and --expose-port publishes one guest port on the host loopback for the lifetime of the invocation. The host user is trusted, and the project states this is not protection against malware already running as that user.",
+      operatingSystems: [
+        "Host: x86_64 Linux with Nix, flakes and read/write /dev/kvm (NixOS optional, not required)",
+        "Guest: Linux microVM image built by the flake",
+      ],
+    },
+    overview:
+      "Monkeybox is a Nix flake that turns microsandbox and libkrun into a command anyone can use: mbox boots a Linux microVM, runs a tool or a software-rendered desktop application, and throws the VM away when the command exits. The design is explicit-grant rather than capability discovery. The project directory is shared read-write, the Nix store read-only, and everything else is opt-in through flags or profiles: selected files, public internet, one host port, a guest port published on the host loopback, a filtered Wayland display bridge, audio output, microphone input and a camera stream. Shipped profiles cover Firefox, Evince, GIMP, Wine and an agent profile (Pi) that shares selected model, skill and MCP configuration without granting server access, and the README notes profiles enable internet for browsers while the bare launcher blocks networking. A desktop preset adds Firefox, Evince, feh and MPlayer, with only font bytes copied from the host and no GPU, X socket, session bus or host clipboard exposure. The honest caveats are prominent: the README calls it experimental and initially limited to x86_64 Linux with Nix and KVM, visual mode needs Wayland and software rendering, and the repository was extracted from a personal NixOS configuration in October 2026 with no license selected yet, so it is source-available rather than open source. For a local, grant-by-grant sandbox around microsandbox, it is a distinct and unusually explicit tool; for production use, the licensing and the project's own 'experimental' label are the blockers.",
+    keyFeatures: [
+      "Nix flake wrapper around microsandbox and libkrun",
+      "One Linux microVM per invocation, discarded on exit",
+      "Explicit grants for files, internet, ports, desktop, audio and camera",
+      "Private persistent home and read-only Nix store",
+      "Software Wayland bridge for desktop apps without host GPU or X",
+      "Shipped profiles for Firefox, Evince, GIMP, Wine and an agent harness",
+      "Network blocked unless a flag or profile grants it",
+      "mbox-manage for listing, killing and diagnosing running instances",
+      "Optional NixOS module and lib.mkMonkeybox builder",
+      "Experimental, x86_64 Linux with Nix and KVM, source-available",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "monkeybox-agent.sh",
+      code: `# Install the flake, then run a command in a microVM
+nix profile install github:vbuterin/monkeybox
+mbox -- bash -c 'id; ls'
+
+# Grant the project directory, public internet and one host port
+mbox -i -p 8012 -- python3 -m http.server 8012
+
+# Run a software-rendered desktop app with a filtered Wayland bridge
+mbox -vic -- firefox
+
+# Inspect running microVMs
+mbox-manage list`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.3,
+    status: "beta",
+    alternatives: ["microsandbox", "nakedbox", "agent-vm"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-10-20",
+    updatedAt: "2026-12-09",
+  },
 ];
