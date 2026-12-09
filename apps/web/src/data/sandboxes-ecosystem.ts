@@ -25370,4 +25370,242 @@ nakedbox panel`,
     createdAt: "2026-12-09",
     updatedAt: "2026-12-09",
   },
+  {
+    id: "tuist-sandboxes",
+    slug: "tuist-sandboxes",
+    name: "Tuist Sandboxes",
+    description:
+      "Linux and macOS virtual machines for coding agents, wired into Tuist's build cache, runners and insights: each session keeps its checkout, build products and tools, pauses when idle, and resumes on the next message, with prebuilt Macs and a Mac sidecar for agents running on Linux.",
+    logo: "TS",
+    logoBg: "#1B1B1F",
+    logoTextColor: "#A78BFA",
+    website: "https://tuist.dev",
+    documentation: "https://tuist.dev/en/docs/guides/features/sandboxes",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer"],
+    runtime: {
+      firecracker: null,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each sandbox is its own virtual machine with its own file system, memory and processes; Tuist documents the boundary but not the virtual-machine monitor",
+        "Linux sandboxes run Ubuntu 24.04; macOS sandboxes run on Apple silicon and boot the same image as the matching Tuist Runner profile",
+        "Linux sandboxes boot with 16 vCPUs and burst into the machine's idle cores; CPU is guaranteed per GiB of memory or set to 1, 2, 4 or 8 vCPUs",
+        "macOS sandboxes run on M5 Pro machines, at most two per physical Mac",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: true,
+      api: true,
+      sdk: null,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "A paused sandbox resumes where it left off on the next command; Tuist publishes no resume-latency figure",
+      sessionLimit:
+        "Two hours from creation and again from each resume, adjustable with --lifetime-minutes between 5 minutes and a day; when the lifetime ends a sandbox is paused and archived with its files kept",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://tuist.dev/pricing",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "Linux sandboxes cost $0.048 per vCPU-hour plus $0.006 per GiB-hour of memory on the Linux runner rate card, billed for the larger of the guarantee and actual use. macOS sandboxes cost $0.05 a minute ($3 an hour) whatever the shape. Paused and archived sandboxes cost nothing, including their disk. Sandboxes share the account's free monthly runner minutes, 100 macOS minutes and 2,500 Linux minutes, counted at $0.0024 a minute on Linux; a 2 vCPU / 8 GiB Linux hour costs $0.144. An account on the free plan cannot create sandboxes once its free minutes are spent.",
+      billingUnit: "per vCPU-hour plus memory, or per minute on macOS",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "16 vCPU per Linux sandbox, with 1, 2, 4 or 8 guaranteed; 8 vCPU per macOS sandbox",
+      maxRam: "44 GiB per Linux sandbox; 24 GiB per macOS sandbox",
+      storageLimit: "Larger disks with --workspace-gb; Tuist publishes no maximum size",
+      networkIsolation:
+        "Each sandbox is its own virtual machine and does not share a file system, memory or processes with other sandboxes or CI jobs. A sandbox can reach the internet with no published egress allowlist, and Tuist advises treating what an agent can access from it the way you would treat a CI job.",
+      operatingSystems: [
+        "Linux (Ubuntu 24.04)",
+        "macOS (Apple silicon, macos-26, with Xcode and simulators)",
+      ],
+    },
+    overview:
+      "Tuist Sandboxes apply the company's build-infrastructure position to coding agents: a remote machine is only worth it if it is wired into the cache and insights your CI already uses. Each agent session gets its own virtual machine that keeps its checkout, build products and installed tools, pauses when the agent goes idle and resumes on the next message. Linux sandboxes run Ubuntu 24.04 with 16 vCPUs that burst into the host's idle cores, and memory that grows to 16 GiB during a build and is handed back within about half a minute, billed on the larger of the guarantee and actual use. macOS sandboxes run on M5 Pro machines and boot from a per-repository prebuild, a clone of the default branch with dependencies installed and the project built, so the first build compiles only what changed. The Mac sidecar is the distinctive shape: an agent that runs on Linux asks for a Mac through the MCP server or the Tuist Mac plugin, syncs its working tree, builds, tests and screenshots the app there, and hands the result back, with no merge step. Sandboxes are usable from the Tuist CLI, API and MCP server and from Amp, Claude Code and Claude Managed Agents, and every session signs in to the account's cache on its own. The limits are honest: paused sandboxes keep memory, but when the two-hour lifetime ends they are paused and archived with their files kept, and a Mac left behind is deleted after 14 days; Linux port exposure is not supported yet, macOS capacity is shared with CI runners and can return fleet_busy, and there is no published egress policy. Tuist began shipping sandbox controls before the December 8, 2026 announcement, which the changelog dates at least to a December 4 entry for a per-member sandbox limit, so that date is a launch announcement rather than a first release.",
+    keyFeatures: [
+      "Linux and macOS virtual machines per coding-agent session",
+      "Ubuntu 24.04 Linux sandboxes with 16 bursting vCPUs",
+      "macOS sandboxes on M5 Pro with Xcode and simulators",
+      "Pauses on idle and resumes with the checkout and tools intact",
+      "Per-repository prebuilt Macs that clone and build the default branch",
+      "Mac sidecar lets a Linux agent build and test on a Mac",
+      "Sessions sign in to the account's build cache automatically",
+      "Tuist MCP server answers flaky-test and CI questions",
+      "Tuist CLI, REST API and MCP server for create, exec and sync",
+      "Harness support for Amp, Claude Code and Claude Managed Agents",
+      "Paused and archived sandboxes cost nothing, disk included",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "tuist-sandbox.sh",
+      code: `tuist auth login
+
+# A Linux sandbox with 8 GiB and a two-hour lifetime
+tuist sandbox create --vcpus 4 --memory-gb 8
+
+# Run a build; the command resumes the sandbox if it is paused
+tuist sandbox exec <sandbox-id> -- npm test
+
+# Give an agent a Mac for Xcode work and sync the working tree to it
+tuist sandbox create --xcode 26.1.1
+tuist sandbox sync <sandbox-id>`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "active",
+    alternatives: ["github-codespaces", "coder", "daytona", "e2b"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "idle-bill-guide",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-08",
+    updatedAt: "2026-12-09",
+  },
+  {
+    id: "corevelos",
+    slug: "corevelos",
+    name: "Corevelos",
+    description:
+      "Open-source control plane and hosted PaaS for KVM microVMs with their own guest kernel, offering per-second billing, 1 to 1,000+ concurrent sandboxes for evals and RL rollouts, sandbox-per-user workspaces with idle auto-pause, and Python and TypeScript SDKs.",
+    logo: "CV",
+    logoBg: "#0F172A",
+    logoTextColor: "#38BDF8",
+    website: "https://corevelos.com",
+    documentation: "https://corevelos.com/docs",
+    github: "https://github.com/Corevelos/Corevelos",
+    githubStars: 1,
+    builtOn: ["cubesandbox"],
+    productType: "commercial_saas",
+    categories: ["MicroVM", "AI Agent Sandbox", "Code Execution", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each sandbox is a KVM microVM with its own guest kernel and file system, built on the Apache-2.0 CubeSandbox runtime (RustVMM and KVM)",
+        "Standard Docker and OCI images boot as microVM templates with automatic guest-agent (envd) injection",
+        "18 prebuilt templates cover base, Docker, Chromium, SWE-bench, K3s and agent frameworks",
+        "Snapshots with optional TTL expiry, fork, in-place rollback and persistent volumes",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Transparent wake on inbound HTTP, WebSocket or SDK traffic; Corevelos reports lastWakeLatencyMs but publishes no fixed figure",
+      sessionLimit:
+        "Three-hour hard lifetime per run on the free trial; unlimited while funded on paid tiers",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://corevelos.com/pricing",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "Prepaid credits, billed per second: $0.009 per vCPU-hour, $0.0036 per GiB-hour of memory and $0.0000216 per GiB-hour of storage, so a 2 vCPU / 4 GiB machine costs $23.65 for 730 hours before storage. Paused VMs bill storage only and do not use an active slot; killed VMs bill nothing. The free trial gives $5 of credit for 14 days with no card, one active VM, five paused workspaces, up to 2 vCPU / 2 GiB and a three-hour VM lifetime. Lifetime top-ups of $5, $25 and $100 unlock 50, 100 and 250 active VMs and 200, 500 and 2,000 paused workspaces; enterprise ceilings are custom and still prepaid.",
+      billingUnit: "per second of vCPU, memory and storage",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "16 vCPU on the Scale tier; 2 vCPU on the free trial",
+      maxRam: "32 GiB on the Scale tier; 2 GiB on the free trial",
+      storageLimit:
+        "Persistent volumes attach at boot or hot-attach on a running VM; per-VM disk size is not published as a fixed figure",
+      networkIsolation:
+        "Each microVM has its own guest kernel and file system on KVM. VMs reach the public internet by default but not host infrastructure, and a per-sandbox Layer-7 egress policy can be read with getNetworkPolicy() and replaced with setNetworkPolicy() by host, SNI and path.",
+      operatingSystems: ["Linux (guest kernel per microVM, built on CubeSandbox)"],
+    },
+    overview:
+      "Corevelos packages a microVM runtime and a control plane as one product, and it is candid that the runtime is a fork: Corevelos Runtime is an Apache-2.0 derivative of Tencent's CubeSandbox, keeping the RustVMM and KVM engine, copy-on-write snapshots and E2B-compatible API while adding multi-tenant metering and lifecycle APIs. On top sits the Corevelos control plane and console, also open source and self-hostable with Docker Compose, and the hosted service at corevelos.com. The workload it targets is evals and per-user workspaces rather than a single agent session: 1 to 1,000+ concurrent microVMs grouped by metadata and killed in one call, idle auto-pause with transparent wake on traffic, signed per-port preview URLs, scoped browser tokens and per-tenant spend caps. A sandbox can start from one of 18 templates or any Docker/OCI image, which is converted to a bootable template with a guest agent injected. The developer surface is a Python SDK (pip install corevelos), a TypeScript SDK (@corevelos/sdk, including an E2B compatibility facade), the corevelos CLI, an MCP server over stdio or hosted OAuth, and a REST API, all Apache-2.0; a built-in Velos agent can also drive the platform from chat. Two things to weigh: the repository is new (created December 8, 2026, one star) and the hosted offering is young, so track record is thin, and the isolation boundary is the upstream CubeSandbox engine rather than an independent implementation.",
+    keyFeatures: [
+      "KVM microVM with its own guest kernel and file system per sandbox",
+      "Built on the Apache-2.0 CubeSandbox runtime (RustVMM and KVM)",
+      "1 to 1,000+ concurrent microVMs for evals and RL rollouts",
+      "Idle auto-pause with transparent wake on HTTP, WebSocket or SDK traffic",
+      "Snapshots with TTL, fork, in-place rollback and persistent volumes",
+      "Layer-7 egress policy per sandbox",
+      "Python and TypeScript SDKs, CLI and MCP server, Apache-2.0",
+      "E2B-compatible SDK facade for migrations",
+      "Open-source control plane self-hostable with Docker Compose",
+      "Per-second billing with $0 compute while paused",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "corevelos_eval.py",
+      code: `import asyncio
+from corevelos import AsyncSandbox
+
+async def main():
+    async with await AsyncSandbox.create(
+        template="corevelos-swe-bench", metadata={"run_id": "eval-42"}
+    ) as sb:
+        result = await sb.commands.run("pytest -q")
+        print(result.exit_code)
+        await AsyncSandbox.bulk_kill(metadata={"run_id": "eval-42"})
+
+asyncio.run(main())`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.4,
+    status: "active",
+    sdkLanguages: ["Python", "TypeScript"],
+    alternatives: ["e2b", "daytona", "cubesandbox", "modal"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+      "idle-bill-guide",
+    ],
+    createdAt: "2026-12-08",
+    updatedAt: "2026-12-09",
+  },
 ];
