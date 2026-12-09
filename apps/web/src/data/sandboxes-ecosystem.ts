@@ -24762,4 +24762,488 @@ cap live <id>`,
     createdAt: "2026-12-08",
     updatedAt: "2026-12-08",
   },
+  {
+    id: "vmpal",
+    slug: "vmpal",
+    name: "VMPal",
+    description:
+      "macOS app from the TablePlus team that runs macOS, Windows 11 and Linux virtual machines on Apple silicon for AI agents, with GPU acceleration, snapshots, clones, Docker containers and a built-in MCP that lets coding agents see the screen, use the guest keyboard and mouse and run commands, with agent control switchable per VM.",
+    logo: "VP",
+    logoBg: "#0B1220",
+    logoTextColor: "#A7F3D0",
+    website: "https://vmpal.com",
+    documentation: "https://vmpal.com/docs",
+    productType: "commercial_saas",
+    categories: ["Desktop Sandbox", "Self-hosted", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "macOS and Linux guests run on Apple's Virtualization.framework; Windows 11 runs on VMPal's own engine, with a TPM 2.0, USB devices, Direct3D 11 and 12 and OpenGL 4.6 on the Mac's GPU",
+        "Each VM draws on the Mac's GPU through Metal; macOS guests get Metal directly, Linux guests OpenGL 4.1 and Rosetta for Intel programs, and Windows guests Direct3D and OpenGL",
+        "Containers run in VMPal's own engine, with the docker, Compose and Testcontainers commands pointed at it by vmpal containers setup, so Docker Desktop is not needed",
+        "VMs come with a CLI, vmpal, that can run commands, copy files, read the screen as a window and element tree, click and type, and run Hub scripts",
+        "Agent control is a per-VM setting, so an agent can be allowed or refused access to a machine; commands run as the signed-in user or with --admin",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: true,
+      desktop: true,
+      mobile: false,
+      browser: false,
+      egressControl: null,
+      autoSleep: null,
+      api: null,
+      sdk: null,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://vmpal.com/pricing",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "Individual is $0 for individuals, students, teachers and non-profit organizations, including commercial work, with macOS, Windows and Linux virtual machines, snapshots, clones, shared folders, MCP and sandboxes for AI agents, containers and Remote Control. VMPal Fleet is $6 per device per month for teams and companies, adding a cloud dashboard to manage local computers and their VMs, scripts, audit logs, security checks, recovery keys and browser-based Remote Control. Enterprise is custom pricing and invoicing. The vendor's December 6, 2026 post says the app moved from a perpetual licence to free for individual use as a long-term commitment, and that open sourcing is under consideration but not decided.",
+      billingUnit: "per device per month for fleet management; the app is free for individual use",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Not published; the project says macOS and Linux install in minutes and Windows 11 is installed for you, without giving a cold-start time",
+      maxVcpu:
+        "Host-bounded; a VM draws on the Mac's processors and GPU, and the project publishes no fixed vCPU sizes",
+      maxRam:
+        "Host-bounded; the project publishes no fixed memory sizes and notes that its container engine takes very little of the Mac's memory",
+      storageLimit:
+        "A VM's disk is only as big as what is in it, clones take space only as they change, and snapshots take space only as the VM changes; the project publishes no fixed disk size",
+      networkIsolation:
+        "The hypervisor is the boundary: macOS and Linux guests run on Apple's Virtualization.framework and Windows on VMPal's own engine. VMPal documents that a VM keeps the agent away from the Mac's files, screen and inputs and that agent control can be turned off for any VM, but it does not document an egress allowlist or a default network policy. Remote Control connects Mac to Mac over SSH with no account or relay server.",
+      operatingSystems: [
+        "Host: macOS 26 or later on Apple silicon; Windows 10 or later and recent Linux distributions are offered as alpha builds",
+        "Guest: macOS installed from Apple's images, Windows 11, and Ubuntu, Fedora and other Linux distributions",
+      ],
+    },
+    overview:
+      "VMPal is the TablePlus team's virtual-machine app for Apple silicon, and its argument is that a local VM is the cleanest way to give an agent a computer. Instead of granting Accessibility and Screen Recording permissions to an agent on your own Mac, the agent drives a VM through VMPal's own keyboard and mouse, so the guest sees input rather than an app asking for rights, and your Mac, files and screen are never in reach. macOS and Linux guests run on Apple's Virtualization.framework and Windows 11 on VMPal's own engine, each drawing on the Mac's GPU. The agent surface is unusually complete for a local tool: a built-in MCP server registers itself with Claude Code, Codex, Grok Build and Antigravity, the vmpal CLI can exec commands, copy files, read the screen as a window and element tree, click and type, agent control can be switched off per VM, and snapshots taken before a run roll the whole machine back in seconds. Containers run in VMPal's own engine with the ordinary docker command, and Remote Control reaches Macs, phones and tablets over SSH without a relay. The limits are those of a Mac-first product: macOS 26 on Apple silicon is the only stable host, the Windows and Linux builds are labelled alpha, the DMG is proprietary rather than open source, and the project publishes no egress policy or fixed VM sizes. The December 6, 2026 change that made the app free for individuals is a pricing event, not a new launch.",
+    keyFeatures: [
+      "macOS, Windows 11 and Linux VMs on Apple silicon",
+      "Apple Virtualization.framework for macOS and Linux, own engine for Windows",
+      "GPU acceleration through Metal, with Direct3D and OpenGL in Windows",
+      "Built-in MCP that adds VMPal to Claude Code, Codex, Grok Build and Antigravity",
+      "Agent sees the screen and uses the guest keyboard and mouse",
+      "Agent control can be switched off per VM",
+      "Snapshots and clones that take space only as they change",
+      "Containers with the docker command, without Docker Desktop",
+      "vmpal CLI for exec, file copy, screen reading, clicks and Hub scripts",
+      "Remote Control Mac-to-Mac over SSH, plus iPhone, iPad and Android devices",
+      "Free for individuals, students, teachers and non-profits, commercial work included",
+      "VMPal Fleet $6 per device per month for cloud fleet management",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "vmpal-agent.sh",
+      code: `# Link the CLI that ships inside VMPal
+sudo ln -sf /Applications/VMPal.app/Contents/Helpers/VMPalMachine.app/Contents/MacOS/VMPalMachine /usr/local/bin/vmpal
+
+# Create and start a Linux VM, then run a command in it
+vmpal create Ubuntu --wait
+vmpal exec "Ubuntu" -- /bin/sh -c 'uname -a'
+
+# Read the guest screen as an element tree and click a button
+vmpal ui "Windows 11" --tree
+vmpal ui "Windows 11" --click "Save"
+
+# Run a script in a fresh clone of a VM, like a clean CI runner
+vmpal script create "Test App" --file test-app.sh --run-in "Ubuntu"
+vmpal script run "Test App" --wait`,
+    },
+    openSource: false,
+    featured: false,
+    status: "active",
+    alternatives: ["osmates", "tart", "apple-containerization"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+  },
+  {
+    id: "tidesand",
+    slug: "tidesand",
+    name: "TideSand",
+    description:
+      "Apache-2.0 host-local sandbox daemon (tideletd) for AI agents that runs sandboxes as OCI containers through containerd and runc under cgroup v2, forks a running sandbox with its processes, memory and filesystem in about 150 ms, and decides what runs from a pluggable policy with a model-API proxy.",
+    logo: "TS",
+    logoBg: "#06283D",
+    logoTextColor: "#A5F3FC",
+    website: "https://github.com/TideSand/tidelet",
+    documentation: "https://github.com/TideSand/tidelet#readme",
+    github: "https://github.com/TideSand/tidelet",
+    githubStars: 15,
+    productType: "runtime_engine",
+    categories: ["Self-hosted", "AI Agent Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "tideletd runs each sandbox as an OCI container through containerd 2 and runc under cgroup v2, with the CNI plugins providing its own network stack",
+        "Forking uses CRIU 4.1: a copy keeps the running processes, memory and writable filesystem layer, gets its own ID, IP address and cgroup, and shares read-only pages copy-on-write",
+        "Snapshots are CRIU dumps rewritten so every restore maps the same memory files; they live in memory (a tmpfs) and survive a daemon restart, not a reboot",
+        "One pluggable policy decides admission from every sandbox's CPU, memory, swap and pressure: strict, overcommit, agentcgroup or the TideSand policy",
+        "A model-API proxy lets agents send model calls through the daemon, so the scheduling policy can act on them; gRPC API with a REST gateway, Prometheus metrics and a Python client",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: null,
+      egressControl: null,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "About 150 ms to fork a running sandbox and 0.17 s to create one from a snapshot on a 64-core arm64 host (AWS c7g.metal), vendor-measured; a snapshot itself pauses the sandbox for 0.5 to 0.65 s",
+      sessionLimit:
+        "Until the client deletes it; snapshots live in memory and survive a daemon restart, not a reboot, and every sandbox created from a snapshot must be gone before the snapshot can be removed",
+    },
+    sdkLanguages: ["Python"],
+    pricing: {
+      model: ["Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/TideSand/tidelet",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "Apache-2.0 software published on PyPI as tidelet 0.1.1 with no hosted service, account or price. The daemon runs on a Linux host you operate, needs containerd 2 with runc, cgroup v2, the CNI plugins and CRIU 4.1 for forking, and runs as root. The repository publishes no plan, rate card or paid edition.",
+      billingUnit: "your own Linux host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Not published as a cold start; creating a sandbox from a snapshot takes 0.17 s, and a snapshot restores with about 4 to 6 MiB of memory per copy, measured by the authors on an AWS c7g.metal host",
+      maxVcpu:
+        "Set per sandbox at creation with --cpus; a fork cannot change its CPUs, memory, image, command, environment or mounts",
+      maxRam:
+        "Set per sandbox at creation with --memory; a fork keeps the memory it had, and a snapshot shares read-only pages until a copy writes them",
+      storageLimit:
+        "Each sandbox has its own writable filesystem layer on the host disk; snapshots are stored in memory on a tmpfs (--snapshot-dir)",
+      networkIsolation:
+        "The boundary is containerd and runc with cgroup v2 and a per-sandbox CNI network stack; forks get a new IP address and hostname and their TCP connections come back closed. The daemon listens on a Unix socket, or TCP if asked, with an optional REST gateway, and the repository documents no egress allowlist or default network policy.",
+      operatingSystems: [
+        "Host: Linux x86_64 or aarch64 with containerd 2, runc, cgroup v2, CNI plugins and CRIU 4.1 for forking",
+        "Guest: any Docker/OCI image",
+      ],
+    },
+    overview:
+      "TideSand began as a research system for multiplexing machine resources across LLM-agent sandboxes, and it ships as a working daemon rather than only a paper. tideletd runs each sandbox as an OCI container through containerd and runc under cgroup v2, and its fork primitive is the distinctive part: a copy of a running sandbox keeps its processes, memory and writable filesystem, gets its own ID, IP address and cgroup, and shares read-only pages copy-on-write, at about 150 ms and a megabyte of memory per copy. Snapshots go further, rewriting a CRIU dump so every restore maps the same memory files; the authors measure 0.17 s to create a sandbox from one and 1.0 s to fork ten copies. A pluggable policy decides what runs, from strict reservation to overcommit to the TideSand policy, which releases a model response that carries tool calls only when its predicted CPU and memory-bandwidth demand fits, speculatively swaps out idle sandboxes, and rolls back selectively under contention. A model-API proxy lets the policy see agents' model calls, and the surface is a gRPC API with a REST gateway, a CLI, a Python package and Prometheus metrics. It is Apache-2.0 and on PyPI, but it is early: the repository was created in November 2026, the daemon must run as root on a Linux host with containerd, CRIU and CNI already installed, the benchmark host is a 64-core arm64 machine, and the documented caveats include forks that cannot change their configuration, no support for jemalloc or mimalloc allocators in copies, and no documented egress policy.",
+    keyFeatures: [
+      "Host-local sandbox daemon for AI agents",
+      "OCI containers through containerd 2 and runc under cgroup v2",
+      "Fork a running sandbox with its processes and memory in about 150 ms",
+      "Copy-on-write memory sharing, about a megabyte per fork",
+      "Snapshots from CRIU dumps that restore in 0.17 s",
+      "Pluggable admission policy: strict, overcommit, agentcgroup or TideSand",
+      "TideSand policy schedules at tool-call level from predicted demand",
+      "Model-API proxy so the policy sees agents' model calls",
+      "gRPC API with a REST gateway, CLI, Python client and Prometheus metrics",
+      "Apache-2.0 and published on PyPI as tidelet 0.1.1",
+      "Known limits: root daemon, containerd, CRIU and CNI required, no egress policy",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "tidelet-fork.sh",
+      code: `pip install tidelet
+tidelet daemon start --container-checkpoints
+
+# A sandbox that counts once a second
+tidelet run -d --name counter --image docker.io/library/python:3.12-slim --cpus 1 --memory 1Gi -- \\
+  python3 -u -c 'import itertools, time; [print(i, flush=True) or time.sleep(1) for i in itertools.count()]'
+
+# Two copies continue from the same instant; the original keeps running
+tidelet fork counter --name left --name right
+tidelet logs left
+
+# Keep the moment as a snapshot and start a bigger sandbox from it
+tidelet snapshot create counter --name counter_warm
+tidelet run -d --snapshot counter_warm --name worker --cpus 2 --memory 2Gi`,
+    },
+    openSource: true,
+    featured: false,
+    status: "beta",
+    alternatives: ["daytona", "e2b", "microsandbox"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+  },
+  {
+    id: "wazza-os",
+    slug: "wazza-os",
+    name: "Wazza OS",
+    description:
+      "Linux alpha desktop app that runs a KVM virtual machine as an agent's own computer, with real Ubuntu apps such as Blender, Chromium and VSCodium each in a tab beside a chat, agents including Claude Code, Codex and Hermes driving them through MCP or the screen, per-VM backups and host files kept out of reach by default.",
+    logo: "WZ",
+    logoBg: "#123039",
+    logoTextColor: "#C3E2DC",
+    website: "https://os.wazza.ai",
+    documentation: "https://os-guide.wazza.ai/",
+    productType: "commercial_saas",
+    categories: ["Desktop Sandbox", "Self-hosted", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Runs its own Linux virtual machine next to the host; the installer checks for hardware virtualization and the manual says the VM runs only with KVM (/dev/kvm)",
+        "Up to 8 VMs with 4 running at once; each VM starts with 2 processors and grows to at most 75% of the host's threads and 75% of free memory",
+        "Apps in the VM draw on the host GPU; the VM's window and panes are X11 windows and need XWayland on Wayland desktops",
+        "Agent programs for some Chats, such as Claude Code and Codex, run on the host inside a bubblewrap and Landlock sandbox rather than inside the VM, while the VM holds the apps they drive",
+        "Keys and sign-ins live in an encrypted store on the host and are added by Wazza OS to agent requests, so agents never receive the key itself",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: true,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: null,
+      autoSleep: null,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://os.wazza.ai/#pricing",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "The Wazza OS download and app are free on Linux. Free to try is $0 with 250 credits after email verification and 50 GB of storage; Wazza OS +5% is $20 a month for 2,100 credits, Pro +8% is $100 for 10,800 credits and Max +10% is $200 for 22,000 credits, all with one seat. Credits are for models and tools run through a Wazza account at 1 credit = 1 US cent of use and last the month they arrive plus the next. Users' own logins, API keys and local models cost no credits and are billed by their providers; prices are in US dollars before tax.",
+      billingUnit: "per month for credits and storage; the app itself is free",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "A VM cold start takes about a minute, and every start after the first takes about a minute; the first-run setup takes about two minutes, most of it the VM's first boot",
+      maxVcpu:
+        "2 processors at the VM's start, then more while its programs wait, to a default limit of 75% of the host's threads, changeable in Settings",
+      maxRam:
+        "The VM's desktop gets what it needs at start and grows to a default limit of 75% of free memory, never below 6 GB when the host has that much; Wazza OS keeps 10% of host memory free",
+      storageLimit:
+        "About 8 GB for Wazza OS plus a VM disk that grows as used, by default up to half of the drive's free space; up to 8 VMs, each restorable from a compressed zip backup",
+      networkIsolation:
+        "The VM is the boundary: agents work inside it and cannot see the host screen, and each Chat acts on its own VM. Some agent programs run on the host in a bubblewrap and Landlock sandbox that can change files only in its own folder, and host files reach the VM only under the user's Files & sharing rule. Wazza OS documents no egress allowlist or default network policy beyond that boundary.",
+      operatingSystems: [
+        "Host: Linux x86_64 with glibc 2.39 or later, systemd, a desktop session and /dev/kvm (alpha); Windows and macOS are announced but not shipped",
+        "Guest: a Linux VM running Ubuntu apps such as Blender, Chromium, VSCodium, GIMP, Godot and ONLYOFFICE",
+      ],
+    },
+    overview:
+      "Wazza OS takes the view that most work ends in an app rather than a terminal, so an agent needs a whole desktop. It installs as a Linux app, starts a KVM virtual machine on first launch, and gives each app its own tab with a Chat beside it: Blender, Chromium, VSCodium, GIMP and Godot, or any other Ubuntu application, with agents such as Claude Code, Codex, Hermes, Prime Agent and Antigravity working in them through each app's MCP tools where it has them and through screen, mouse and keyboard where it does not. The isolation story is the VM: agents work there, cannot see the host screen, and reach host files only through the user's sharing rules and an explicit per-Chat switch; the keys stay in an encrypted store on the host and Wazza OS adds them to agent requests, so an agent never holds the key. VMs can be backed up to a zip and restored, up to eight can exist with four running, and the machine grows to 75% of the host's memory and threads without reserving them. It is early: Linux x86_64 is the only host, Windows and macOS are announced, the changelog's first entries are from November 2026, the vendor calls it an alpha, and some agent programs run on the host inside bubblewrap and Landlock rather than in the VM. Pricing is for models and storage through a Wazza account; the app and the user's own keys and local models are free.",
+    keyFeatures: [
+      "A KVM Linux VM as the agent's own computer",
+      "Real Ubuntu apps, one tab per app with a Chat beside it",
+      "Agents use an app's MCP tools, or its window through screen and input",
+      "Claude Code, Codex, Hermes, Prime Agent and Antigravity",
+      "Agents cannot see the host screen or move the user's cursor",
+      "Host files reach the VM only under the user's sharing rules",
+      "Keys stay in an encrypted store on the host",
+      "Up to 8 VMs with 4 running, each backed up to a zip",
+      "Wazza OS MCP for agents outside the app",
+      "Free download; own keys and local models cost no credits",
+      "Linux x86_64 alpha; Windows and macOS announced",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "wazza-os-mcp.sh",
+      code: `# Install on a Linux host with /dev/kvm and a desktop session
+curl -fsSL https://os.wazza.ai/install.sh | sh
+
+# Check what the computer has before the first start
+wazza --check
+
+# Connect an outside agent to Wazza OS over MCP
+claude mcp add --scope user wazza-os -- wazza-os mcp
+wazza-os mcp --print-config codex`,
+    },
+    openSource: false,
+    featured: false,
+    status: "beta",
+    alternatives: ["osmates", "vmpal", "tart"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+  },
+  {
+    id: "repose",
+    slug: "repose",
+    name: "repose",
+    description:
+      "Apache-2.0 sandbox per repository with undo: isolated Linux microVMs for coding agents that keep working after the laptop closes, hosted on repose.run or run on your own x86 server or Mac mini, with snapshots, webhooks and schedules, browser control and short-lived scoped provider grants.",
+    logo: "RP",
+    logoBg: "#0B1220",
+    logoTextColor: "#FCA5A5",
+    website: "https://repose.run",
+    documentation: "https://repose.run/docs",
+    github: "https://github.com/Heracraft/repose",
+    githubStars: 0,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Each project is its own microVM: Cloud Hypervisor on Linux hosts and Apple Virtualization.framework on macOS hosts, per the repository",
+        "Guest Ubuntu 24.04 with its own kernel, disk, memory and Docker, isolated from the laptop and every other project; the repository also defines NixOS guest and host images",
+        "Six coding agents come preinstalled, Claude Code, Codex CLI, opencode, Gemini CLI, Antigravity CLI and pi, running with full permissions because the machine is disposable",
+        "A machine pauses after about 15 idle minutes and freezes to encrypted disk after an hour paused; a frozen machine uses none of the plan's memory and every process is there when it wakes",
+        "Connectors keep AWS, Cloudflare, Grafana and Coolify credentials outside the machine and hand agents short-lived, narrow grants approved from Slack, Google Chat, ntfy or the dashboard",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: null,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "A stopped machine starts again in about 5 seconds with files where they were; a paused machine keeps its processes and a frozen one thaws on connect",
+      sessionLimit:
+        "No session limit; machines pause and freeze until woken, projects can be destroyed and restored within 30 days",
+    },
+    pricing: {
+      model: ["Subscription"],
+      freeTier: false,
+      pricingUrl: "https://repose.run/docs/billing",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "Hosted plans are flat monthly prices for memory running at once, with a free week once per email and card: Solo $39 a month for the first 12 months and first 30 subscribers, then $49, with 8 GB running at once, 100 GB disk and 250 GB egress; Plus $89 with 16 GB, 250 GB disk and 500 GB egress; Pro $169 with 32 GB, 500 GB disk and 1 TB egress. Cores beyond a size's guaranteed share are lent free while the server is idle. The Your own hardware plan is $10 a month for any number of Linux x86 or Apple silicon hosts, with 14 days free and no card. Egress past the allowance costs $0.05 per GB, snapshots are free, and prices are in USD before tax.",
+      billingUnit: "flat monthly plan by memory running at once",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "The quickstart reports a first machine created and synced in 7.5 s and a stopped machine started again in about 5 s; no fixed cold-start time is published",
+      maxVcpu:
+        "Sizes guarantee tiny 0.5 core (up to 2), small 1 (up to 4), large 2 (up to 6) and xl 4 (up to 8); the extra cores are lent while the host has them idle",
+      maxRam:
+        "2 GB tiny, 4 GB small, 8 GB large and 16 GB xl; on your own hardware machines share the host's memory",
+      storageLimit:
+        "10 GB tiny, 20 GB small, 40 GB large and 80 GB xl per machine, inside plan allowances of 100 GB, 250 GB or 500 GB; snapshots are free and kept for 7 days plus the newest",
+      networkIsolation:
+        "The boundary is a microVM per project with its own kernel, disk and network: Cloud Hypervisor on Linux and Apple Virtualization.framework on macOS. A machine reaches the internet outbound within published limits, port 25 is blocked, and each project cannot reach another project or the laptop without an explicit tunnel. Provider connectors keep long-lived keys outside the machine and issue short-lived scoped grants where implemented. The docs do not publish an egress allowlist or a default deny policy.",
+      operatingSystems: [
+        "Host: repose cloud, or your own x86_64 Linux server with /dev/kvm and Ubuntu 24.04 or Debian 12/13, or an Apple silicon Mac mini or Mac Studio on macOS 14+",
+        "Guest: Ubuntu 24.04 by default, with NixOS guest images defined in the repository",
+      ],
+    },
+    overview:
+      "repose is built around a simple trade: give a coding agent full permissions inside a machine that exists only for one repository, and make every mistake undoable. Each project is its own Linux microVM, Cloud Hypervisor on Linux hosts and Apple Virtualization.framework on Macs, with its own kernel, disk, memory and Docker, so an agent can run with sudo and no approval prompts without touching the laptop or another project. The machine keeps working after the laptop closes; detach and it pauses after about 15 idle minutes, freezes to encrypted disk after an hour, and wakes with every process still in place. Undo is the other half: the disk is snapshotted nightly and at every stop, a manual snapshot restores the whole project, and a destroyed project comes back within 30 days. The agent setup is unusually turnkey, with Claude Code, Codex CLI, opencode, Gemini CLI, Antigravity CLI and pi preinstalled, the laptop's repo, skills, MCP servers and tool logins synced in, and a browser the agent drives and the user can watch. Webhooks and schedule triggers start agents unattended, and connectors keep AWS, Cloudflare, Grafana and Coolify credentials outside the machine while handing the agent short-lived, narrow grants. The full stack is Apache-2.0 and can run on the vendor's cloud or on your own Linux server or Mac mini, but the project is brand new, the public repository had no stars when this entry was written, self-hosting is documented as untested with no one-command packaging, and the docs publish no egress allowlist.",
+    keyFeatures: [
+      "One isolated Linux microVM per repository",
+      "Cloud Hypervisor on Linux and Virtualization.framework on macOS",
+      "Agents run with full permissions; snapshots undo the whole disk",
+      "Six coding agents preinstalled and configured from the laptop",
+      "Pauses after about 15 idle minutes, freezes to disk after an hour",
+      "Webhooks and schedule triggers start agents unattended",
+      "Chromium the agent drives, with a live browser view",
+      "Scoped, short-lived provider grants for AWS, Cloudflare and more",
+      "Run on repose cloud or your own x86 server or Mac mini",
+      "Apache-2.0 full stack; self-hosting documented but untested",
+      "Plans from $39 a month with a free week; own hardware $10 a month",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "repose-sandbox.sh",
+      code: `curl -fsSL https://repose.run/install.sh | sh
+repose login
+
+# Create the project's machine and hand an agent a task
+repose run -p "write tests for src/billing.ts and commit them"
+
+# Detach with Ctrl-b then d, and come back from any computer
+repose attach your-project
+
+# Undo from a snapshot
+repose snapshots create
+repose snapshots restore your-project SNAPSHOT_ID`,
+    },
+    openSource: true,
+    featured: false,
+    status: "active",
+    alternatives: ["daytona", "e2b", "orble"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+  },
 ];
