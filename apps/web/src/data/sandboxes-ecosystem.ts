@@ -25246,4 +25246,128 @@ repose snapshots restore your-project SNAPSHOT_ID`,
     createdAt: "2026-12-09",
     updatedAt: "2026-12-09",
   },
+  {
+    id: "nakedbox",
+    slug: "nakedbox",
+    name: "nakedbox",
+    description:
+      "MIT-licensed local sandbox that packs a whole Linux 6.8 virtual machine into one 6 MB file: QEMU boots it in about 0.12 s with hardware speedup, every agent step can be checkpointed, rewound or undone, and its only route out is a host-side door that blocks the laptop, private networks and cloud metadata.",
+    logo: "NB",
+    logoBg: "#101010",
+    logoTextColor: "#FDE68A",
+    website: "https://ixchio.github.io/nakedbox/",
+    documentation: "https://github.com/ixchio/nakedbox#readme",
+    github: "https://github.com/ixchio/nakedbox",
+    githubStars: 5,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each box is a QEMU virtual machine with its own Linux 6.8.12 kernel for 32-bit x86, built from a tiny config, and BusyBox 1.36; there is no shared kernel and no container layer",
+        "The guest OS is packed into the single 6 MB binary: a 2.0 MB kernel and a 2.3 MB disk image, about 4.3 MB packed, with QEMU installed by the user",
+        "A throwaway box lives in memory and is discarded on stop; a box made with nakedbox new keeps /work on its own sparse ext2 disk file under ~/.nakedbox/boxes",
+        "nakedboxd runs as root outside the agent and keeps content-addressed snapshots for undo, checkpoints and rewinds; the agent's commands run as the unprivileged user agent",
+        "The box has no network route of its own. The only way out is an HTTP(S) door on the host, and the rules live there, so nothing inside the box can switch them off",
+        "nakedeye returns page text without running JavaScript and strips hidden prompt-injection text before the agent sees it",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: null,
+      sdk: null,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      sessionLimit:
+        "No vendor session limit, since nothing is billed. A box made with nakedbox new runs in the background until it is stopped or removed, and nakedbox stop --all stops every box while keeping its disk; boxes do not restart after a host reboot until nakedbox start --all.",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/ixchio/nakedbox",
+      verifiedAt: "2026-12-09",
+      costSummary:
+        "MIT licensed and free: no account, no key and no bill. It runs on the user's own Linux (x86_64 or arm64) or macOS (Apple silicon or Intel) computer and needs QEMU installed separately, so the only cost is the hardware and the QEMU dependency.",
+      billingUnit: "your own hardware",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "About 0.12 s to a ready box on a laptop with hardware speedup (KVM); the README measures 0.8 s on a 4-CPU cloud machine without it, 1.1 s for 4 CPUs and 2.0 s for 8 CPUs and 3 GB when every box is emulated",
+      maxVcpu:
+        "1 to 8 vCPU per box, chosen at creation (nakedbox set can change it for the next start)",
+      maxRam:
+        "64 MB to 3 GB per box; memory is an upper bound and an idle box takes only what it uses, about 11 MB inside the guest",
+      storageLimit:
+        "A disk of its own up to 1 TB, stored sparse so it only uses the space written; for a named box /work lives on that disk, and checkpoints skip single files over 8 MB",
+      networkIsolation:
+        "The box has no network route of its own; its only exit is an HTTP(S) door run by nakedbox on the host. The door refuses loopback, private ranges (10/8, 172.16/12, 192.168/16 and IPv6 local), link-local and cloud metadata addresses (169.254.169.254), CGNAT and names such as localhost, including names that only resolve to one of them. --allow opens one host, --no-net removes networking entirely, every request is recorded, and the rules sit outside the VM so the agent cannot change them.",
+      operatingSystems: [
+        "Host: Linux x86_64 or arm64, or macOS on Apple silicon or Intel, with QEMU installed",
+        "Guest: 32-bit x86 Linux 6.8.12 built from a tiny config, with BusyBox 1.36 and about 270 commands; no package manager, Python or Node inside",
+      ],
+    },
+    overview:
+      "nakedbox takes the position that an agent needs a real computer but not your computer. Each box is a QEMU virtual machine with its own Linux 6.8 kernel and BusyBox userspace, packed with the runtime into a single 6 MB MIT-licensed binary, so setup is one download plus QEMU and a box is ready in about 0.12 s on a laptop with hardware speedup, or under a second when the CPU is emulated. The undo model is step-based rather than snapshot-only: every command and file write becomes a numbered step with the files it changed, undo rolls back individual steps, checkpoint and rewind restore the whole box including stopping programs started afterwards, and a flight recorder kept on the host outside the box logs what the agent did and which pages it fetched. The browser, nakedeye, returns pages as the text a person would see, removes hidden prompt-injection instructions and flags them. Networking is deliberately one-way: the box has no route of its own, and a door on the host refuses loopback, private ranges, link-local and cloud metadata while allowing the public internet, with --allow and --no-net as the escapes. It plugs into Claude Code, Cursor, Codex and other MCP clients with 22 tools, runs many named boxes with per-box CPU, memory and disk, and documents its limits plainly: 32-bit x86 with BusyBox and no package manager, Python or Node inside; at most 8 CPUs and 3 GB of memory per box; emulated CPU on Apple silicon; Windows hosts unsupported; and no egress allowlist beyond the door's default deny of private destinations.",
+    keyFeatures: [
+      "Whole Linux 6.8 VM in one 6 MB MIT-licensed file",
+      "QEMU-backed, own kernel, about 0.12 s boot with hardware speedup",
+      "Step-by-step undo, checkpoint and rewind for files and processes",
+      "Flight recorder kept on the host, outside the agent's reach",
+      "Host-side egress door blocks private networks and cloud metadata",
+      "22 MCP tools for Claude Code, Cursor, Codex and other clients",
+      "nakedeye strips hidden prompt-injection text from web pages",
+      "Named boxes with 1 to 8 CPUs, 64 MB to 3 GB RAM and their own disk",
+      "57 boxes ran at once on a laptop with 3 GB of memory free",
+      "Free, no account, works offline with --no-net",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "nakedbox-agent.sh",
+      code: `curl -fsSL https://raw.githubusercontent.com/ixchio/nakedbox/main/install.sh | sh
+
+# Give an agent its own box: 22 tools over MCP
+claude mcp add nakedbox -- nakedbox mcp
+
+# Drive it yourself, then inspect what the agent did
+nakedbox run 'uname -a; ls /'
+nakedbox replay
+
+# One box per agent, each with its own CPUs, memory and disk
+nakedbox new agent --count 4 --cpus 1 --mem 256M --disk 2G
+nakedbox panel`,
+    },
+    openSource: true,
+    featured: false,
+    status: "beta",
+    alternatives: ["microsandbox", "agent-vm", "docker-sandboxes", "e2b"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+  },
 ];
