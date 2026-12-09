@@ -99,6 +99,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "coop-dryga": "MIT",
   "coreweave-sandboxes": "BSD-3-Clause",
   cordium: "Apache-2.0",
+  corevelos: "Apache-2.0",
   cplt: "MIT",
   crabbox: "MIT",
   cratera: "Apache-2.0",
