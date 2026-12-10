@@ -24107,7 +24107,7 @@ pip install render`,
       "egress-and-credential-isolation",
     ],
     createdAt: "2026-11-15",
-    updatedAt: "2026-11-15",
+    updatedAt: "2026-12-10",
   },
   {
     id: "sandboxer",
