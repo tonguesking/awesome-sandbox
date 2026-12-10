@@ -8858,7 +8858,7 @@ asyncio.run(main())`,
     slug: "computesdk",
     name: "ComputeSDK",
     description:
-      "MIT TypeScript harness with one API across 45 sandbox providers, and the engine behind the public ComputeSDK benchmarks.",
+      "MIT TypeScript harness and hosted router with one API across 45 sandbox providers, plus GitHub Actions workflows; managed compute runs on ComputeSDK credits, or you connect your own provider keys.",
     logo: "CS",
     logoBg: "#101E2E",
     logoTextColor: "#7DD3FC",
@@ -8874,9 +8874,9 @@ asyncio.run(main())`,
       other: ["Provider-agnostic SDK", "Adapter per provider"],
     },
     deployment: {
-      cloud: false,
+      cloud: true,
       selfHosted: true,
-      byoc: false,
+      byoc: true,
     },
     capabilities: {
       persistent: null,
@@ -8888,22 +8888,22 @@ asyncio.run(main())`,
       browser: null,
       egressControl: null,
       autoSleep: null,
-      api: false,
+      api: true,
       sdk: true,
       cli: true,
-      mcp: null,
+      mcp: true,
       webhook: false,
     },
     lifecycle: { sessionLimit: "Inherited from the selected provider" },
     sdkLanguages: ["TypeScript"],
     pricing: {
-      model: ["Free Tier", "Open Source"],
+      model: ["Free Tier", "Pay as you go", "Enterprise"],
       freeTier: true,
-      pricingUrl: "https://github.com/computesdk/computesdk",
-      verifiedAt: "2026-11-15",
+      pricingUrl: "https://www.computesdk.com/pricing",
+      verifiedAt: "2026-12-10",
       costSummary:
-        "MIT and free to use. The SDK adds no fee; you pay whichever provider the adapter points at.",
-      billingUnit: "underlying provider's meter",
+        "The SDK, CLI and MCP server are MIT and add no fee, so with your own provider keys you pay only that provider. Managed compute bills each sandbox at the provider's listed rate, with a 5% fee only on credit top-ups and none per usage charge; the marketing site says the free credit is $1, while the billing docs say $5, so the credit amount is recorded as conflicting rather than resolved. Enterprise adds SSO, SCIM and custom billing terms, and BYOK carries no platform fee up to $25,000 of monthly usage. Sandbox and Actions workflow rates can differ.",
+      billingUnit: "underlying provider's rate plus a 5% fee on managed-compute credit purchases",
       transparency: "official_verified",
     },
     techSpecs: {
@@ -8911,14 +8911,16 @@ asyncio.run(main())`,
         "Not an isolation layer of its own: every guarantee comes from the selected provider adapter, so egress, snapshots and persistence differ per provider. Treat it as a portability layer, not a boundary.",
     },
     overview:
-      "ComputeSDK is the adapter layer the sandbox market lacked: one TypeScript API for creating sandboxes, running shell commands, moving files and opening PTY terminals across 45 providers, from E2B, Modal, Daytona and Vercel to Agent37, Cloudflare, CodeSandbox and self-hosted Firecracker stacks. Because the same calls run against every adapter, it also powers an open benchmark site that compares providers on reproducible workloads, which is unusually useful evidence in a market where most latency and boot claims are marketing. It is not a sandbox: every isolation, persistence and pricing property belongs to the provider behind the adapter, and adapter coverage is not uniform across the long tail of providers.",
+      "ComputeSDK is the adapter layer the sandbox market lacked: one TypeScript API, CLI and MCP server for creating sandboxes, running shell commands, moving files and opening PTY terminals across 45 providers, from E2B, Modal, Daytona and Vercel to Agent37, Cloudflare, CodeSandbox and self-hosted Firecracker stacks. Since this entry was first written the product has grown a hosted side: a Sandbox Router with managed compute on ComputeSDK credits, routing strategies (ComputeSDK's recommended order, cheapest, or a custom order with fallback), and compute from 29 managed providers, plus Actions for running GitHub-style workflow YAML on the same router. That changes the deployment picture — it is now both a self-hosted open-source harness and a paid routing service — but not the isolation story, which still belongs entirely to whichever provider places the sandbox. Because the same calls run against every adapter, the platform also publishes reproducible benchmarks, unusually useful evidence in a market where most latency and boot claims are marketing. The 5% fee applies to credit top-ups rather than usage charges, and the free-credit amount is stated inconsistently on two first-party pages ($1 on the site, $5 in the billing docs), so treat the entry credit as unconfirmed.",
     keyFeatures: [
       "One API across 45 sandbox providers",
-      "TypeScript SDK with provider packages",
+      "Hosted Sandbox Router with managed compute or your own keys",
+      "Routing strategies: recommended, cheapest or custom order with fallback",
+      "Actions for running GitHub-style workflow jobs on the router",
+      "TypeScript SDK, CLI and MCP server",
       "Filesystem, command and PTY terminal operations",
       "Open benchmark harness with reproducible results",
       "Custom provider adapters via @computesdk/provider",
-      "CLI for scripted workloads",
     ],
     openSource: true,
     githubStars: 305,
@@ -8928,7 +8930,7 @@ asyncio.run(main())`,
     alternatives: [],
     relatedGuideIds: ["self-hosted-vs-cloud", "how-to-build-agent-environment"],
     createdAt: "2026-11-15",
-    updatedAt: "2026-12-01",
+    updatedAt: "2026-12-10",
   },
   {
     id: "upstash-box",
@@ -25845,5 +25847,471 @@ mbox-manage list`,
     ],
     createdAt: "2026-10-20",
     updatedAt: "2026-12-09",
+  },
+  {
+    id: "podyard",
+    slug: "podyard",
+    name: "Podyard",
+    description:
+      "Hosted API that gives an agent a pod — a V8 isolate with its own filesystem and process tree — with millisecond cold starts, snapshots, fork, a default-deny network and a REST surface backed by an Apache-2.0 engine.",
+    logo: "PD",
+    logoBg: "#0F172A",
+    logoTextColor: "#93C5FD",
+    website: "https://podyard.dev",
+    documentation: "https://docs.podyard.dev",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each pod is a V8 isolate run by Podyard's hosted engine, which the project calls Tier 1 isolation; Podyard says the engine, CLI, SDKs and MCP server are Apache-2.0, but the engine itself is not published as a repository",
+        "Tier 2 Firecracker isolation and isolate-to-VM promotion are planned but not shipped: the docs list both, plus the sandbox-run and sandbox-shell CLIs, under engine gaps, and the current public API exposes only Tier 1",
+        "Sleep and wake are routed by the engine, but the scheduler that triggers them on idle is described as experimental",
+        "Pods are 1:1 wrappers around engine sessions; Podyard talks to the engine through a server-side proxy (PODYARD_ENGINE_URL) rather than letting callers reach it",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      sessionLimit:
+        "maxLifetimeHours caps each pod at 24 hours on Free, 720 on Pro, 1,440 on Scale and 2,160 on Team; sleeping pods are free because compute is metered only while busy",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://docs.podyard.dev/pricing",
+      verifiedAt: "2026-12-10",
+      costSummary:
+        "Free is $0 with 20 included vCPU-hours a month, Pro $20, Scale $100 and Team $200 a month, each with an included usage allowance of $20, $100 and $50 respectively. Paid plans add metered usage: $0.045 per vCPU-hour of busy compute, $0.01 per GB-hour of memory above 512 MB per awake pod, and about $0.10 per GB-month of storage for snapshots, sleeping pods and templates. Concurrency runs 1 / 25 / 50 / 100 pods, snapshots 10 / 500 / 2,000 / 5,000, and API rate limits 60 / 1,500 / 3,000 / 6,000 requests per minute. The docs caution that the metering unit is still being rolled out, so the rates are current configuration rather than a finalized invoice contract, and a spend limit can be set in the dashboard or with PATCH /v1/billing.",
+      billingUnit: "per vCPU-hour of busy compute, GB-hour of memory and GB-month of storage",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit:
+        "Per-pod VFS limit of 1 GB on Free, 50 GB on Pro, 200 GB on Scale and 500 GB on Team, alongside snapshot and template storage quotas of 1 to 1,000 GiB",
+      bootTime:
+        "Podyard's own benchmark reports 12 ms cold start, 3 ms to fork a running pod and 4 ms warm exec latency, recorded on an Apple M-series laptop at engine commit 58e3b27 on 2026-11-14",
+      networkIsolation:
+        "The default network policy is default-deny on every plan, so outbound access should be treated as unavailable unless the deployed engine and plan explicitly provide it. API keys are stored as a BLAKE2b-512 hash and shown once, and the engine proxy target is set server-side. The docs are candid about gaps: template visibility enforcement is incomplete, so a private template is not a tenant-isolation boundary, and outbound webhook delivery is not available in this release even though subscriptions can be stored.",
+    },
+    overview:
+      "Podyard is a hosted execution platform for AI agents rather than a desktop or a general CI runner: the unit is a pod, which wraps one engine session with its own filesystem and process tree, and the documented loop is create, write inputs, exec an argv array, read exit code and output, snapshot when useful, then destroy. The isolation claim is userspace, not virtualisation. Each pod is a V8 isolate that Podyard says starts in about 12 ms and forks in about 3 ms, which is an order of magnitude below the container and microVM boot times its comparison table cites for other vendors; that table is Podyard's own compilation, mixing its measurement with figures it labels vendor-reported or estimated, so treat the ranking as a claim rather than an independent result. The engine, CLI, TypeScript SDK, MCP server and Homebrew tap are Apache-2.0, but the engine repository is not public, so the Apache-2.0 claim cannot be checked as source, and the docs say REST is the shipped integration surface while the SDK and MCP server live in separate org repositories on npm. Pricing is unusually precise: plan fees plus metered vCPU-hours, memory above 512 MB and storage, with sleeping pods metered at zero. The caveats matter for a production decision. Trace replay is promoted on the marketing site as replaying any session, while the docs state the tape endpoints are not exposed by the current REST API and tell callers to record their own traces; the sleep scheduler is experimental; webhook delivery is not shipped; template visibility enforcement is incomplete; and directory listing and per-command status are still engine gaps. This is a young single-operator platform, so verify the deployed behaviour of these features before depending on them.",
+    keyFeatures: [
+      "Pods are V8 isolates with millisecond cold starts and forks",
+      "REST API at api.podyard.dev/v1 with Bearer keys and NDJSON exec streaming",
+      "Snapshot a pod's filesystem and process tree; fork a running pod",
+      "Default-deny network policy on every plan",
+      "TypeScript SDK, CLI and stdio MCP server, all published on npm",
+      "Templates built from snapshots for repeatable environments",
+      "Metered billing only while compute is busy; sleeping pods are free",
+      "Per-plan limits on concurrency, exec time, VFS and request rate",
+      "Engine, CLI, SDK and MCP server are Apache-2.0",
+      "Sleep and wake endpoints, with an experimental idle scheduler",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "podyard_agent.ts",
+      code: `import { Podyard } from "@podyard/sdk";
+
+const pyd = new Podyard({ apiKey: process.env.PODYARD_API_KEY });
+const pod = await pyd.pods.create({ template: "python:3.12" });
+
+await pod.exec("python -V"); // runs in the V8 isolate
+await pod.snapshot(); // capture filesystem and process state
+const fork = await pod.fork(); // branch from this point
+
+await pod.stop();`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "active",
+    sdkLanguages: ["TypeScript"],
+    alternatives: ["e2b", "daytona", "modal", "cloudflare-computer"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+      "idle-bill-guide",
+    ],
+    createdAt: "2026-11-14",
+    updatedAt: "2026-12-10",
+  },
+  {
+    id: "ringleader",
+    slug: "ringleader",
+    name: "Ringleader",
+    description:
+      "Agent workstation manager that builds a Linux VM from a YAML description on your Mac or Windows PC, or in your own AWS, Azure or Google Cloud account, then runs Claude Code, Codex, OpenCode and other agents in it with egress rules and credentials enforced outside the VM.",
+    logo: "RL",
+    logoBg: "#111827",
+    logoTextColor: "#F9FAFB",
+    website: "https://ringleader.dev",
+    documentation: "https://docs.ringleader.dev",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Self-hosted"],
+    runtime: {
+      docker: true,
+      firecracker: false,
+      gvisor: false,
+      other: [
+        "On a Mac, each workstation is a Linux virtual machine run through vz: on macOS 15 and later Ringleader's own virtual machine monitor built on Apple's Hypervisor framework, and on macOS 13 and 14 Apple's Virtualization framework",
+        "On Windows, each workstation is its own virtual machine through hcs, the Host Compute Service, with its own Linux kernel and memory; Ringleader has tested this only on Windows 11 Pro",
+        "A cloud workstation is a Compute Engine VM, an Azure VM or an EC2 instance in your organization's own cloud account; Ringleader stores no cloud credential and signs in with a short-lived signed assertion",
+        "An optional local container runtime runs containers and devcontainer.json on the host without Docker Desktop",
+        "Workstations are described as Kubernetes-style YAML resources and driven by the rl CLI and the desktop app",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: false,
+      mobile: null,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "A workstation stops when you stop it, when an idle policy or a maximum run time stops it, or when a namespace cap is reached. Stopping keeps the disk, installed tools and files, so a start returns them; on a cloud workstation the disk still costs money while stopped, and deleting the workstation removes it.",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://ringleader.dev/pricing/",
+      verifiedAt: "2026-12-10",
+      costSummary:
+        "Free is $0 with no account needed to start: workstations run on your own Mac or Windows PC, and the vendor charges nothing. Team is $20 per seat per month billed annually, or $24 billed monthly, starting at one seat, and is free during early access; it adds workstations in your own AWS, Azure or Google Cloud account, whose compute and disks stay on your own cloud bill along with the small Edge VM that enforces network rules. Enterprise is a paid pilot with organization-wide policy, SSO, an audit log and support with an SLA, and no rate card is published, so enterprise pricing is Pending audit.",
+      billingUnit: "per seat per month, plus your own cloud bill for cloud workstations",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Not published as a fixed figure; the docs say the first workstation takes a few minutes because Ringleader downloads the Debian 13 image, and later workstations from the same image start faster",
+      maxVcpu:
+        "Set per workstation with cpus; a workstation that sets no size gets a default from the host, such as all of the Mac's CPUs and half its memory or a quarter of a Windows PC's memory",
+      maxRam:
+        "Set per workstation with memory; each provider has its own default when the field is absent",
+      storageLimit:
+        "Set per workstation with disk; a disk can grow but never shrink, and a stopped workstation keeps it until the workstation is deleted",
+      networkIsolation:
+        "An egress policy is enforced outside the workstation, so nothing in it, including its root user, can undo the rules. Depending on provider it is compiled into the cloud firewall on AWS, Azure and GCP, held by an edge instance in your cloud account, or carried by a per-workstation network process on a Mac or Windows PC, with an optional edge VM declared by an administrator. The policy can be an allowlist or a deny list and runs in strict, best-effort, audit or open mode; Ringleader adds its own management endpoints so a policy cannot cut a workstation off from the control plane. Injected credentials are added to matching requests at the edge, so the workstation never holds the key. By default a workstation reaches anything the local network routes, including LAN hosts and VPN destinations, until an egress block narrows it.",
+      operatingSystems: [
+        "Host: macOS 13 or later on Apple Silicon, or 64-bit Windows 10 22H2 or Windows 11 with Virtual Machine Platform enabled",
+        "Guest: Debian 13 Linux",
+      ],
+    },
+    overview:
+      "Ringleader, launched on December 8, 2026, is less a sandbox API than a manager for agent workstations: you describe a Linux VM in a Kubernetes-style YAML file, `rl apply` it, and Ringleader builds the machine, applies packages, tools and settings in a fixed order, and keeps it running until you stop it. The same description runs on the developer's own computer — vz on Apple Silicon, the Host Compute Service on Windows — or as a Compute Engine VM, Azure VM or EC2 instance in the organization's cloud account. The intended workflow is many agents at once: agent sessions for Claude Code, Codex, OpenCode and pi (plus Cursor CLI and Antigravity CLI installed) are listed in one window, keep running when the app closes, and can be shared with a teammate. The security model is the interesting part. Egress policy and credential injection are enforced outside the VM — in the cloud firewall, an edge instance, an edge VM or a per-workstation network process — so an agent cannot widen its own network access, and an injected API key never lands on the workstation. Ringleader is candid that a workstation with no egress block reaches anything the local network and VPN route. Pricing is simple and first-party: free on your own machine, $20 per seat per month (annual) or $24 monthly for cloud and team features, free during early access, with compute on your own cloud bill, and a paid-pilot Enterprise tier. The remaining gaps are that no cold-start or resume figure is published, there is no hosted compute of Ringleader's own, and the product is days old at the time of writing.",
+    keyFeatures: [
+      "Linux workstation VMs built from Kubernetes-style YAML",
+      "Runs locally through vz on Apple Silicon or hcs on Windows",
+      "Cloud workstations in your own AWS, Azure or Google Cloud account",
+      "Egress policy enforced outside the VM, in strict, audit or open mode",
+      "Credential injection at the edge so agents never hold API keys",
+      "Agent sessions for Claude Code, Codex, OpenCode and pi in one window",
+      "Terminal sessions and agent sessions survive closing the app",
+      "rl shell, rl file cp and generated SSH configuration",
+      "Idle stop and maximum run time to cap spend",
+      "Free on your own computer; Team adds cloud and sharing",
+    ],
+    sampleCode: {
+      language: "yaml",
+      filename: "my-agent-box.yaml",
+      code: `apiVersion: workstations.ringleader.dev/v1
+kind: Workstation
+metadata:
+  name: my-agent-box
+  namespace: local
+  labels:
+    role: agent
+spec: {}
+
+# rl apply -f my-agent-box.yaml
+# rl shell my-agent-box -- sh -c 'cd ~/src && make test'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["coder", "devpod", "runta"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-08",
+    updatedAt: "2026-12-10",
+  },
+  {
+    id: "fennec",
+    slug: "fennec",
+    name: "Fennec",
+    description:
+      "Always-on cloud computer for coding agents: Codex, Claude Code, OpenCode and others keep running after the laptop closes, on Runta Cloud or a Linux server you host, with sessions reachable from the terminal, a macOS menu-bar app and an iPhone app.",
+    logo: "FN",
+    logoBg: "#1C1917",
+    logoTextColor: "#FDBA74",
+    website: "https://runfennec.com",
+    documentation: "https://github.com/runta-dev/fennec#readme",
+    github: "https://github.com/runta-dev/fennec",
+    githubStars: 14,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Self-hosted"],
+    runtime: {
+      docker: true,
+      firecracker: false,
+      gvisor: false,
+      other: [
+        "Self-hosted Fennec runs the agent in a container built from the Fennec cloud image on a Linux amd64 or arm64 server, with sudo inside the container; the docs warn against mounting the Docker socket or host folders you want left alone",
+        "Runta Cloud runs the same cloud computer; the isolation mechanism behind the hosted service is not published",
+        "Agent sessions are driven from a macOS Apple Silicon menu-bar app and the fen CLI on Linux and macOS, and followed from an iOS app",
+        "Spare Macs, Mac minis and Linux machines can join as worker computers that take builds and heavy jobs from the cloud computer",
+        "Sessions keep running in the cloud when the laptop closes; on self-hosted, everything in the home volume survives a restart while running agents stop, as on any restart",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      pauseRetains: "disk",
+      sessionLimit:
+        "No vendor session cap is published: the cloud computer stays on so an agent can keep working after the laptop closes. On self-hosted, a restart keeps the home volume but stops agents that were running, and unpairing plus removing the container and volume deletes everything.",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://runfennec.com/pricing/",
+      verifiedAt: "2026-12-10",
+      costSummary:
+        "Self-hosting on your own Linux server is free and needs no Runta account; you pay the server provider and your model provider. Fennec Cloud is pay as you go at $0.0504 per vCPU-hour, $0.0162 per GiB-hour of memory and $0.000108 per GiB-hour of disk, with $50 of free credit to start. Starter is $30 a month for up to 4 vCPU, 8 GiB and 50 GiB of disk with 4 dev boxes, Pro is $50 a month for 8 vCPU, 16 GiB and 100 GiB with 8 dev boxes, and Enterprise is custom with bring-your-own cloud in AWS, GCP, Azure or on-premises and invoice billing.",
+      billingUnit: "per vCPU-hour, GiB-hour of memory and GiB-hour of disk, or per month",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU on Starter, 8 on Pro; self-hosted is sized by your server",
+      maxRam: "8 GiB on Starter, 16 GiB on Pro",
+      storageLimit: "50 GiB of disk on Starter, 100 GiB on Pro; self-hosted keeps a home volume",
+      networkIsolation:
+        "Runta Cloud is a remote environment rather than a firewall product: no egress allowlist or network policy is documented, and the agent reaches your Mac's files and tools as far as the permission mode allows (Ask for approval, Approve for me or Full access). On self-hosted, the container runs with sudo, so the server itself is the boundary and the docs advise against mounting the Docker socket or sensitive host folders.",
+      operatingSystems: [
+        "Host: macOS on Apple Silicon, with an iOS companion app",
+        "Self-hosted server: Linux amd64 or arm64 with Docker and SSH",
+        "Agent guest: Linux container from the Fennec cloud image",
+      ],
+    },
+    overview:
+      "Fennec, built by Runta and released in November 2026, takes the opposite bet to a sandbox API: instead of giving an agent a short-lived box, it gives the agent a computer that stays on. You run `codex`, `claude` or `agy` in your own terminal as usual, and Fennec hands the session to a cloud computer that keeps working after you close the laptop; `fen` reattaches to the same session from anywhere, and the iOS app lets you answer an agent from a phone. The environment is deliberately familiar — your terminal, tmux, cmux, Herdr, your editor and your existing model accounts — rather than a new toolchain. Underneath, self-hosted Fennec is a Docker container built from the Fennec cloud image on a Linux server you control, paired over SSH with `fen cloud byoc deploy` and requiring no Runta account; Runta Cloud is the hosted version of the same machine. Spare Macs, Mac minis and Linux boxes can join as worker computers for builds that need macOS or more horsepower. The gaps are honest ones for a product this young: the hosted service does not publish its isolation mechanism, there is no documented egress allowlist, snapshot, fork or REST API, and the pricing is the straightforward part — self-hosted is free, cloud is pay-as-you-go at $0.0504 per vCPU-hour with $50 of credit, Starter is $30 a month and Pro $50, and Enterprise adds bring-your-own cloud. The repository is Apache-2.0 with 14 stars and a fast release cadence, but the client and image are the open parts; treat the hosted boundary as unverified.",
+    keyFeatures: [
+      "Always-on cloud computer for Codex, Claude Code, Antigravity, Pi and others",
+      "Sessions keep running after the laptop closes; fen reattaches",
+      "Self-hosted on a Linux server with Docker, no Runta account",
+      "Spare Macs and Linux machines join as worker computers",
+      "macOS menu-bar app, fen CLI and iOS companion app",
+      "Keeps your terminal, tmux, cmux, Herdr and editor",
+      "Uses your existing model accounts, with optional Magpie routing",
+      "Permission modes: ask for approval, approve for me or full access",
+      "Pay-as-you-go cloud with $50 credit, plus Starter and Pro plans",
+      "Apache-2.0 repository with published releases",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "fennec-session.sh",
+      code: `# Install the CLI on Linux or macOS
+curl -fsSL https://runfennec.com/install.sh | sh
+fen login
+
+# Point Fennec at your own Linux server instead of Runta Cloud
+fen cloud byoc deploy you@your-server
+
+# Run an agent in the cloud, then reattach from any terminal
+codex
+fen attach <name>`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.7,
+    status: "active",
+    alternatives: ["ringleader", "coder", "devpod"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-11-06",
+    updatedAt: "2026-12-10",
+  },
+  {
+    id: "kompyutah",
+    slug: "kompyutah",
+    name: "Kompyutah",
+    description:
+      "Persistent cloud Linux desktop for computer-use agents: an Ubuntu microVM with Xvfb, openbox, Chrome and a noVNC view, driven through one OAuth-protected MCP endpoint, with pause and resume, live human takeover and snapshots.",
+    logo: "KO",
+    logoBg: "#EEF2FF",
+    logoTextColor: "#4338CA",
+    website: "https://kompyutah.com",
+    documentation: "https://kompyutah.com/docs",
+    github: "https://github.com/zzzerokyute/kompyutah",
+    githubStars: 7,
+    builtOn: ["microsandbox", "e2b"],
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Desktop", "Desktop Sandbox"],
+    runtime: {
+      docker: false,
+      firecracker: true,
+      gvisor: false,
+      other: [
+        "The default runtime is microsandbox; setting DESKTOP_RUNTIME=e2b boots the same guest on E2B Firecracker instead, so both engines are wiring options for one Ubuntu 24.04 desktop image",
+        "The guest runs Xvfb on DISPLAY=:99 with openbox, headed Chrome for Testing on CDP 127.0.0.1:9222, AT-SPI for native UI and noVNC on port 6080",
+        "The desktop pauses when idle and resumes with sessions and files intact; a persistent /home/agent holds the working state",
+        "The site advertises desktops as hardware-isolated microVMs; the repository is the server and desktop image, with infra/e2b and infra/microsandbox wiring the two engines",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: null,
+      gpu: null,
+      desktop: true,
+      mobile: null,
+      browser: true,
+      egressControl: null,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "The Free plan pauses an idle desktop after 30 minutes; the desktop resumes with its files, logins and open tabs intact. No maximum session lifetime is published.",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://kompyutah.com/#pricing",
+      verifiedAt: "2026-12-10",
+      costSummary:
+        "Free is $0 with no card: one persistent desktop that pauses after 30 minutes idle, 30 MCP tool calls a day, one checkpoint and 7 days of audit. Personal is $19 a month after a 7-day trial with unlimited MCP calls, 10 checkpoints, 30-day audit and a 4 vCPU / 8 GB desktop; Team is $39 per seat per month with one desktop per member, shared VNC, admin handoff, 25 checkpoints and 90-day audit. The site labels paid plans as still in the works while the product is in public preview, and no date is given, so the paid tiers are Pending audit until they ship.",
+      billingUnit: "per month or per seat per month",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU, advertised for the paid desktop on the pricing section",
+      maxRam: "8 GB RAM, advertised for the paid desktop on the pricing section",
+      storageLimit:
+        "A persistent /home/agent per desktop; no disk quota is published, and snapshot counts are plan limits (1, 10 and 25)",
+      networkIsolation:
+        "Isolation comes from the microVM the desktop runs in: microsandbox by default, or an E2B Firecracker microVM when DESKTOP_RUNTIME=e2b. The browser runs headed inside the guest on CDP 127.0.0.1:9222 and the site says desktops run in hardware-isolated microVMs, but no egress allowlist, network policy or host-access rule is documented.",
+      operatingSystems: [
+        "Guest: Ubuntu 24.04 Linux desktop",
+        "Client: any MCP client and a browser for the noVNC view",
+      ],
+    },
+    overview:
+      "Kompyutah is a young public-preview product built around a single idea: a computer-use agent needs a desktop that stays signed in, not a fresh empty VM each run. Each user gets an Ubuntu 24.04 desktop with Xvfb, openbox, a headed Chrome and a persistent home directory; agents touch it only through one OAuth-protected MCP endpoint at kompyutah.com/mcp, which exposes browser, native-UI (AT-SPI), coordinate, shell, file and snapshot tools. A human can open the same desktop over noVNC, take the cursor lock to clear a 2FA or SSO prompt, and hand control back, with an audit trail of tool calls and handoffs. The runtime is deliberately swappable: microsandbox is the default, and DESKTOP_RUNTIME=e2b boots the same guest image on E2B Firecracker, so the platform is a thin server and desktop image over engines already listed here rather than a new hypervisor. The server, desktop image and infra wiring are Apache-2.0 (the README also offers MIT at your option) and the repository is days old with a handful of stars. Pricing is free today, with Personal at $19 a month and Team at $39 a seat described but marked as still in the works, so the paid numbers are not yet something a buyer can hold the vendor to, and egress policy, a REST API outside MCP and a published cold-start figure are absent. The project's marketing includes a crypto token address, which is irrelevant to the sandbox and is not reflected in this listing.",
+    keyFeatures: [
+      "Persistent Ubuntu 24.04 cloud desktop per user",
+      "One OAuth-protected MCP endpoint for browser, UI, shell and file tools",
+      "Live noVNC view with human takeover and an audit trail",
+      "Pauses when idle and resumes with files, logins and tabs intact",
+      "Snapshots and one-click rollback of the whole desktop",
+      "Chrome driven over CDP and native apps over AT-SPI",
+      "Runtime is microsandbox by default, or E2B Firecracker via DESKTOP_RUNTIME=e2b",
+      "Free tier with 30 MCP calls a day and one checkpoint",
+      "Server and desktop image are open source",
+      "Public preview, with paid plans announced but not yet shipped",
+    ],
+    sampleCode: {
+      language: "json",
+      filename: "mcp.json",
+      code: `{
+  "mcpServers": {
+    "kompyutah": {
+      "type": "http",
+      "url": "https://kompyutah.com/mcp"
+    }
+  }
+}
+
+// Then approve the OAuth prompt in the browser; no API key is pasted.
+// Tools include desktop_browser, desktop_ui, desktop_shell, desktop_file
+// and desktop_screenshot.`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.4,
+    status: "beta",
+    alternatives: ["e2b", "microsandbox", "daytona"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "desktop-environments-guide",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-11-30",
+    updatedAt: "2026-12-10",
   },
 ];
