@@ -26077,4 +26077,120 @@ spec: {}
     createdAt: "2026-12-08",
     updatedAt: "2026-12-10",
   },
+  {
+    id: "fennec",
+    slug: "fennec",
+    name: "Fennec",
+    description:
+      "Always-on cloud computer for coding agents: Codex, Claude Code, OpenCode and others keep running after the laptop closes, on Runta Cloud or a Linux server you host, with sessions reachable from the terminal, a macOS menu-bar app and an iPhone app.",
+    logo: "FN",
+    logoBg: "#1C1917",
+    logoTextColor: "#FDBA74",
+    website: "https://runfennec.com",
+    documentation: "https://github.com/runta-dev/fennec#readme",
+    github: "https://github.com/runta-dev/fennec",
+    githubStars: 14,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Self-hosted"],
+    runtime: {
+      docker: true,
+      firecracker: false,
+      gvisor: false,
+      other: [
+        "Self-hosted Fennec runs the agent in a container built from the Fennec cloud image on a Linux amd64 or arm64 server, with sudo inside the container; the docs warn against mounting the Docker socket or host folders you want left alone",
+        "Runta Cloud runs the same cloud computer; the isolation mechanism behind the hosted service is not published",
+        "Agent sessions are driven from a macOS Apple Silicon menu-bar app and the fen CLI on Linux and macOS, and followed from an iOS app",
+        "Spare Macs, Mac minis and Linux machines can join as worker computers that take builds and heavy jobs from the cloud computer",
+        "Sessions keep running in the cloud when the laptop closes; on self-hosted, everything in the home volume survives a restart while running agents stop, as on any restart",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      pauseRetains: "disk",
+      sessionLimit:
+        "No vendor session cap is published: the cloud computer stays on so an agent can keep working after the laptop closes. On self-hosted, a restart keeps the home volume but stops agents that were running, and unpairing plus removing the container and volume deletes everything.",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://runfennec.com/pricing/",
+      verifiedAt: "2026-12-10",
+      costSummary:
+        "Self-hosting on your own Linux server is free and needs no Runta account; you pay the server provider and your model provider. Fennec Cloud is pay as you go at $0.0504 per vCPU-hour, $0.0162 per GiB-hour of memory and $0.000108 per GiB-hour of disk, with $50 of free credit to start. Starter is $30 a month for up to 4 vCPU, 8 GiB and 50 GiB of disk with 4 dev boxes, Pro is $50 a month for 8 vCPU, 16 GiB and 100 GiB with 8 dev boxes, and Enterprise is custom with bring-your-own cloud in AWS, GCP, Azure or on-premises and invoice billing.",
+      billingUnit: "per vCPU-hour, GiB-hour of memory and GiB-hour of disk, or per month",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU on Starter, 8 on Pro; self-hosted is sized by your server",
+      maxRam: "8 GiB on Starter, 16 GiB on Pro",
+      storageLimit: "50 GiB of disk on Starter, 100 GiB on Pro; self-hosted keeps a home volume",
+      networkIsolation:
+        "Runta Cloud is a remote environment rather than a firewall product: no egress allowlist or network policy is documented, and the agent reaches your Mac's files and tools as far as the permission mode allows (Ask for approval, Approve for me or Full access). On self-hosted, the container runs with sudo, so the server itself is the boundary and the docs advise against mounting the Docker socket or sensitive host folders.",
+      operatingSystems: [
+        "Host: macOS on Apple Silicon, with an iOS companion app",
+        "Self-hosted server: Linux amd64 or arm64 with Docker and SSH",
+        "Agent guest: Linux container from the Fennec cloud image",
+      ],
+    },
+    overview:
+      "Fennec, built by Runta and released in November 2026, takes the opposite bet to a sandbox API: instead of giving an agent a short-lived box, it gives the agent a computer that stays on. You run `codex`, `claude` or `agy` in your own terminal as usual, and Fennec hands the session to a cloud computer that keeps working after you close the laptop; `fen` reattaches to the same session from anywhere, and the iOS app lets you answer an agent from a phone. The environment is deliberately familiar — your terminal, tmux, cmux, Herdr, your editor and your existing model accounts — rather than a new toolchain. Underneath, self-hosted Fennec is a Docker container built from the Fennec cloud image on a Linux server you control, paired over SSH with `fen cloud byoc deploy` and requiring no Runta account; Runta Cloud is the hosted version of the same machine. Spare Macs, Mac minis and Linux boxes can join as worker computers for builds that need macOS or more horsepower. The gaps are honest ones for a product this young: the hosted service does not publish its isolation mechanism, there is no documented egress allowlist, snapshot, fork or REST API, and the pricing is the straightforward part — self-hosted is free, cloud is pay-as-you-go at $0.0504 per vCPU-hour with $50 of credit, Starter is $30 a month and Pro $50, and Enterprise adds bring-your-own cloud. The repository is Apache-2.0 with 14 stars and a fast release cadence, but the client and image are the open parts; treat the hosted boundary as unverified.",
+    keyFeatures: [
+      "Always-on cloud computer for Codex, Claude Code, Antigravity, Pi and others",
+      "Sessions keep running after the laptop closes; fen reattaches",
+      "Self-hosted on a Linux server with Docker, no Runta account",
+      "Spare Macs and Linux machines join as worker computers",
+      "macOS menu-bar app, fen CLI and iOS companion app",
+      "Keeps your terminal, tmux, cmux, Herdr and editor",
+      "Uses your existing model accounts, with optional Magpie routing",
+      "Permission modes: ask for approval, approve for me or full access",
+      "Pay-as-you-go cloud with $50 credit, plus Starter and Pro plans",
+      "Apache-2.0 repository with published releases",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "fennec-session.sh",
+      code: `# Install the CLI on Linux or macOS
+curl -fsSL https://runfennec.com/install.sh | sh
+fen login
+
+# Point Fennec at your own Linux server instead of Runta Cloud
+fen cloud byoc deploy you@your-server
+
+# Run an agent in the cloud, then reattach from any terminal
+codex
+fen attach <name>`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.7,
+    status: "active",
+    alternatives: ["ringleader", "coder", "devpod"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-11-06",
+    updatedAt: "2026-12-10",
+  },
 ];
