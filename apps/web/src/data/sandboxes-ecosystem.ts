@@ -26193,4 +26193,123 @@ fen attach <name>`,
     createdAt: "2026-11-06",
     updatedAt: "2026-12-10",
   },
+  {
+    id: "kompyutah",
+    slug: "kompyutah",
+    name: "Kompyutah",
+    description:
+      "Persistent cloud Linux desktop for computer-use agents: an Ubuntu microVM with Xvfb, openbox, Chrome and a noVNC view, driven through one OAuth-protected MCP endpoint, with pause and resume, live human takeover and snapshots.",
+    logo: "KO",
+    logoBg: "#EEF2FF",
+    logoTextColor: "#4338CA",
+    website: "https://kompyutah.com",
+    documentation: "https://kompyutah.com/docs",
+    github: "https://github.com/zzzerokyute/kompyutah",
+    githubStars: 7,
+    builtOn: ["microsandbox", "e2b"],
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Desktop", "Desktop Sandbox"],
+    runtime: {
+      docker: false,
+      firecracker: true,
+      gvisor: false,
+      other: [
+        "The default runtime is microsandbox; setting DESKTOP_RUNTIME=e2b boots the same guest on E2B Firecracker instead, so both engines are wiring options for one Ubuntu 24.04 desktop image",
+        "The guest runs Xvfb on DISPLAY=:99 with openbox, headed Chrome for Testing on CDP 127.0.0.1:9222, AT-SPI for native UI and noVNC on port 6080",
+        "The desktop pauses when idle and resumes with sessions and files intact; a persistent /home/agent holds the working state",
+        "The site advertises desktops as hardware-isolated microVMs; the repository is the server and desktop image, with infra/e2b and infra/microsandbox wiring the two engines",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: null,
+      gpu: null,
+      desktop: true,
+      mobile: null,
+      browser: true,
+      egressControl: null,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "The Free plan pauses an idle desktop after 30 minutes; the desktop resumes with its files, logins and open tabs intact. No maximum session lifetime is published.",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://kompyutah.com/#pricing",
+      verifiedAt: "2026-12-10",
+      costSummary:
+        "Free is $0 with no card: one persistent desktop that pauses after 30 minutes idle, 30 MCP tool calls a day, one checkpoint and 7 days of audit. Personal is $19 a month after a 7-day trial with unlimited MCP calls, 10 checkpoints, 30-day audit and a 4 vCPU / 8 GB desktop; Team is $39 per seat per month with one desktop per member, shared VNC, admin handoff, 25 checkpoints and 90-day audit. The site labels paid plans as still in the works while the product is in public preview, and no date is given, so the paid tiers are Pending audit until they ship.",
+      billingUnit: "per month or per seat per month",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU, advertised for the paid desktop on the pricing section",
+      maxRam: "8 GB RAM, advertised for the paid desktop on the pricing section",
+      storageLimit:
+        "A persistent /home/agent per desktop; no disk quota is published, and snapshot counts are plan limits (1, 10 and 25)",
+      networkIsolation:
+        "Isolation comes from the microVM the desktop runs in: microsandbox by default, or an E2B Firecracker microVM when DESKTOP_RUNTIME=e2b. The browser runs headed inside the guest on CDP 127.0.0.1:9222 and the site says desktops run in hardware-isolated microVMs, but no egress allowlist, network policy or host-access rule is documented.",
+      operatingSystems: [
+        "Guest: Ubuntu 24.04 Linux desktop",
+        "Client: any MCP client and a browser for the noVNC view",
+      ],
+    },
+    overview:
+      "Kompyutah is a young public-preview product built around a single idea: a computer-use agent needs a desktop that stays signed in, not a fresh empty VM each run. Each user gets an Ubuntu 24.04 desktop with Xvfb, openbox, a headed Chrome and a persistent home directory; agents touch it only through one OAuth-protected MCP endpoint at kompyutah.com/mcp, which exposes browser, native-UI (AT-SPI), coordinate, shell, file and snapshot tools. A human can open the same desktop over noVNC, take the cursor lock to clear a 2FA or SSO prompt, and hand control back, with an audit trail of tool calls and handoffs. The runtime is deliberately swappable: microsandbox is the default, and DESKTOP_RUNTIME=e2b boots the same guest image on E2B Firecracker, so the platform is a thin server and desktop image over engines already listed here rather than a new hypervisor. The server, desktop image and infra wiring are Apache-2.0 (the README also offers MIT at your option) and the repository is days old with a handful of stars. Pricing is free today, with Personal at $19 a month and Team at $39 a seat described but marked as still in the works, so the paid numbers are not yet something a buyer can hold the vendor to, and egress policy, a REST API outside MCP and a published cold-start figure are absent. The project's marketing includes a crypto token address, which is irrelevant to the sandbox and is not reflected in this listing.",
+    keyFeatures: [
+      "Persistent Ubuntu 24.04 cloud desktop per user",
+      "One OAuth-protected MCP endpoint for browser, UI, shell and file tools",
+      "Live noVNC view with human takeover and an audit trail",
+      "Pauses when idle and resumes with files, logins and tabs intact",
+      "Snapshots and one-click rollback of the whole desktop",
+      "Chrome driven over CDP and native apps over AT-SPI",
+      "Runtime is microsandbox by default, or E2B Firecracker via DESKTOP_RUNTIME=e2b",
+      "Free tier with 30 MCP calls a day and one checkpoint",
+      "Server and desktop image are open source",
+      "Public preview, with paid plans announced but not yet shipped",
+    ],
+    sampleCode: {
+      language: "json",
+      filename: "mcp.json",
+      code: `{
+  "mcpServers": {
+    "kompyutah": {
+      "type": "http",
+      "url": "https://kompyutah.com/mcp"
+    }
+  }
+}
+
+// Then approve the OAuth prompt in the browser; no API key is pasted.
+// Tools include desktop_browser, desktop_ui, desktop_shell, desktop_file
+// and desktop_screenshot.`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.4,
+    status: "beta",
+    alternatives: ["e2b", "microsandbox", "daytona"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "desktop-environments-guide",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-11-30",
+    updatedAt: "2026-12-10",
+  },
 ];

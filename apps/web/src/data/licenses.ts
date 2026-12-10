@@ -192,6 +192,7 @@ export const REPO_LICENSES: Record<string, string> = {
   kido: "Apache-2.0",
   kindling: "Apache-2.0",
   kitesurf: "Apache-2.0",
+  kompyutah: "Apache-2.0",
   koto: "GPL-2.0",
   krova: "MIT",
   krunvm: "Apache-2.0",
