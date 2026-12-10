@@ -25956,4 +25956,125 @@ await pod.stop();`,
     createdAt: "2026-11-14",
     updatedAt: "2026-12-10",
   },
+  {
+    id: "ringleader",
+    slug: "ringleader",
+    name: "Ringleader",
+    description:
+      "Agent workstation manager that builds a Linux VM from a YAML description on your Mac or Windows PC, or in your own AWS, Azure or Google Cloud account, then runs Claude Code, Codex, OpenCode and other agents in it with egress rules and credentials enforced outside the VM.",
+    logo: "RL",
+    logoBg: "#111827",
+    logoTextColor: "#F9FAFB",
+    website: "https://ringleader.dev",
+    documentation: "https://docs.ringleader.dev",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Self-hosted"],
+    runtime: {
+      docker: true,
+      firecracker: false,
+      gvisor: false,
+      other: [
+        "On a Mac, each workstation is a Linux virtual machine run through vz: on macOS 15 and later Ringleader's own virtual machine monitor built on Apple's Hypervisor framework, and on macOS 13 and 14 Apple's Virtualization framework",
+        "On Windows, each workstation is its own virtual machine through hcs, the Host Compute Service, with its own Linux kernel and memory; Ringleader has tested this only on Windows 11 Pro",
+        "A cloud workstation is a Compute Engine VM, an Azure VM or an EC2 instance in your organization's own cloud account; Ringleader stores no cloud credential and signs in with a short-lived signed assertion",
+        "An optional local container runtime runs containers and devcontainer.json on the host without Docker Desktop",
+        "Workstations are described as Kubernetes-style YAML resources and driven by the rl CLI and the desktop app",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: false,
+      mobile: null,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "A workstation stops when you stop it, when an idle policy or a maximum run time stops it, or when a namespace cap is reached. Stopping keeps the disk, installed tools and files, so a start returns them; on a cloud workstation the disk still costs money while stopped, and deleting the workstation removes it.",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://ringleader.dev/pricing/",
+      verifiedAt: "2026-12-10",
+      costSummary:
+        "Free is $0 with no account needed to start: workstations run on your own Mac or Windows PC, and the vendor charges nothing. Team is $20 per seat per month billed annually, or $24 billed monthly, starting at one seat, and is free during early access; it adds workstations in your own AWS, Azure or Google Cloud account, whose compute and disks stay on your own cloud bill along with the small Edge VM that enforces network rules. Enterprise is a paid pilot with organization-wide policy, SSO, an audit log and support with an SLA, and no rate card is published, so enterprise pricing is Pending audit.",
+      billingUnit: "per seat per month, plus your own cloud bill for cloud workstations",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Not published as a fixed figure; the docs say the first workstation takes a few minutes because Ringleader downloads the Debian 13 image, and later workstations from the same image start faster",
+      maxVcpu:
+        "Set per workstation with cpus; a workstation that sets no size gets a default from the host, such as all of the Mac's CPUs and half its memory or a quarter of a Windows PC's memory",
+      maxRam:
+        "Set per workstation with memory; each provider has its own default when the field is absent",
+      storageLimit:
+        "Set per workstation with disk; a disk can grow but never shrink, and a stopped workstation keeps it until the workstation is deleted",
+      networkIsolation:
+        "An egress policy is enforced outside the workstation, so nothing in it, including its root user, can undo the rules. Depending on provider it is compiled into the cloud firewall on AWS, Azure and GCP, held by an edge instance in your cloud account, or carried by a per-workstation network process on a Mac or Windows PC, with an optional edge VM declared by an administrator. The policy can be an allowlist or a deny list and runs in strict, best-effort, audit or open mode; Ringleader adds its own management endpoints so a policy cannot cut a workstation off from the control plane. Injected credentials are added to matching requests at the edge, so the workstation never holds the key. By default a workstation reaches anything the local network routes, including LAN hosts and VPN destinations, until an egress block narrows it.",
+      operatingSystems: [
+        "Host: macOS 13 or later on Apple Silicon, or 64-bit Windows 10 22H2 or Windows 11 with Virtual Machine Platform enabled",
+        "Guest: Debian 13 Linux",
+      ],
+    },
+    overview:
+      "Ringleader, launched on December 8, 2026, is less a sandbox API than a manager for agent workstations: you describe a Linux VM in a Kubernetes-style YAML file, `rl apply` it, and Ringleader builds the machine, applies packages, tools and settings in a fixed order, and keeps it running until you stop it. The same description runs on the developer's own computer — vz on Apple Silicon, the Host Compute Service on Windows — or as a Compute Engine VM, Azure VM or EC2 instance in the organization's cloud account. The intended workflow is many agents at once: agent sessions for Claude Code, Codex, OpenCode and pi (plus Cursor CLI and Antigravity CLI installed) are listed in one window, keep running when the app closes, and can be shared with a teammate. The security model is the interesting part. Egress policy and credential injection are enforced outside the VM — in the cloud firewall, an edge instance, an edge VM or a per-workstation network process — so an agent cannot widen its own network access, and an injected API key never lands on the workstation. Ringleader is candid that a workstation with no egress block reaches anything the local network and VPN route. Pricing is simple and first-party: free on your own machine, $20 per seat per month (annual) or $24 monthly for cloud and team features, free during early access, with compute on your own cloud bill, and a paid-pilot Enterprise tier. The remaining gaps are that no cold-start or resume figure is published, there is no hosted compute of Ringleader's own, and the product is days old at the time of writing.",
+    keyFeatures: [
+      "Linux workstation VMs built from Kubernetes-style YAML",
+      "Runs locally through vz on Apple Silicon or hcs on Windows",
+      "Cloud workstations in your own AWS, Azure or Google Cloud account",
+      "Egress policy enforced outside the VM, in strict, audit or open mode",
+      "Credential injection at the edge so agents never hold API keys",
+      "Agent sessions for Claude Code, Codex, OpenCode and pi in one window",
+      "Terminal sessions and agent sessions survive closing the app",
+      "rl shell, rl file cp and generated SSH configuration",
+      "Idle stop and maximum run time to cap spend",
+      "Free on your own computer; Team adds cloud and sharing",
+    ],
+    sampleCode: {
+      language: "yaml",
+      filename: "my-agent-box.yaml",
+      code: `apiVersion: workstations.ringleader.dev/v1
+kind: Workstation
+metadata:
+  name: my-agent-box
+  namespace: local
+  labels:
+    role: agent
+spec: {}
+
+# rl apply -f my-agent-box.yaml
+# rl shell my-agent-box -- sh -c 'cd ~/src && make test'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["coder", "devpod", "runta"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-08",
+    updatedAt: "2026-12-10",
+  },
 ];
