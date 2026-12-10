@@ -25846,4 +25846,114 @@ mbox-manage list`,
     createdAt: "2026-10-20",
     updatedAt: "2026-12-09",
   },
+  {
+    id: "podyard",
+    slug: "podyard",
+    name: "Podyard",
+    description:
+      "Hosted API that gives an agent a pod — a V8 isolate with its own filesystem and process tree — with millisecond cold starts, snapshots, fork, a default-deny network and a REST surface backed by an Apache-2.0 engine.",
+    logo: "PD",
+    logoBg: "#0F172A",
+    logoTextColor: "#93C5FD",
+    website: "https://podyard.dev",
+    documentation: "https://docs.podyard.dev",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each pod is a V8 isolate run by Podyard's hosted engine, which the project calls Tier 1 isolation; Podyard says the engine, CLI, SDKs and MCP server are Apache-2.0, but the engine itself is not published as a repository",
+        "Tier 2 Firecracker isolation and isolate-to-VM promotion are planned but not shipped: the docs list both, plus the sandbox-run and sandbox-shell CLIs, under engine gaps, and the current public API exposes only Tier 1",
+        "Sleep and wake are routed by the engine, but the scheduler that triggers them on idle is described as experimental",
+        "Pods are 1:1 wrappers around engine sessions; Podyard talks to the engine through a server-side proxy (PODYARD_ENGINE_URL) rather than letting callers reach it",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      sessionLimit:
+        "maxLifetimeHours caps each pod at 24 hours on Free, 720 on Pro, 1,440 on Scale and 2,160 on Team; sleeping pods are free because compute is metered only while busy",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://docs.podyard.dev/pricing",
+      verifiedAt: "2026-12-10",
+      costSummary:
+        "Free is $0 with 20 included vCPU-hours a month, Pro $20, Scale $100 and Team $200 a month, each with an included usage allowance of $20, $100 and $50 respectively. Paid plans add metered usage: $0.045 per vCPU-hour of busy compute, $0.01 per GB-hour of memory above 512 MB per awake pod, and about $0.10 per GB-month of storage for snapshots, sleeping pods and templates. Concurrency runs 1 / 25 / 50 / 100 pods, snapshots 10 / 500 / 2,000 / 5,000, and API rate limits 60 / 1,500 / 3,000 / 6,000 requests per minute. The docs caution that the metering unit is still being rolled out, so the rates are current configuration rather than a finalized invoice contract, and a spend limit can be set in the dashboard or with PATCH /v1/billing.",
+      billingUnit: "per vCPU-hour of busy compute, GB-hour of memory and GB-month of storage",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit:
+        "Per-pod VFS limit of 1 GB on Free, 50 GB on Pro, 200 GB on Scale and 500 GB on Team, alongside snapshot and template storage quotas of 1 to 1,000 GiB",
+      bootTime:
+        "Podyard's own benchmark reports 12 ms cold start, 3 ms to fork a running pod and 4 ms warm exec latency, recorded on an Apple M-series laptop at engine commit 58e3b27 on 2026-11-14",
+      networkIsolation:
+        "The default network policy is default-deny on every plan, so outbound access should be treated as unavailable unless the deployed engine and plan explicitly provide it. API keys are stored as a BLAKE2b-512 hash and shown once, and the engine proxy target is set server-side. The docs are candid about gaps: template visibility enforcement is incomplete, so a private template is not a tenant-isolation boundary, and outbound webhook delivery is not available in this release even though subscriptions can be stored.",
+    },
+    overview:
+      "Podyard is a hosted execution platform for AI agents rather than a desktop or a general CI runner: the unit is a pod, which wraps one engine session with its own filesystem and process tree, and the documented loop is create, write inputs, exec an argv array, read exit code and output, snapshot when useful, then destroy. The isolation claim is userspace, not virtualisation. Each pod is a V8 isolate that Podyard says starts in about 12 ms and forks in about 3 ms, which is an order of magnitude below the container and microVM boot times its comparison table cites for other vendors; that table is Podyard's own compilation, mixing its measurement with figures it labels vendor-reported or estimated, so treat the ranking as a claim rather than an independent result. The engine, CLI, TypeScript SDK, MCP server and Homebrew tap are Apache-2.0, but the engine repository is not public, so the Apache-2.0 claim cannot be checked as source, and the docs say REST is the shipped integration surface while the SDK and MCP server live in separate org repositories on npm. Pricing is unusually precise: plan fees plus metered vCPU-hours, memory above 512 MB and storage, with sleeping pods metered at zero. The caveats matter for a production decision. Trace replay is promoted on the marketing site as replaying any session, while the docs state the tape endpoints are not exposed by the current REST API and tell callers to record their own traces; the sleep scheduler is experimental; webhook delivery is not shipped; template visibility enforcement is incomplete; and directory listing and per-command status are still engine gaps. This is a young single-operator platform, so verify the deployed behaviour of these features before depending on them.",
+    keyFeatures: [
+      "Pods are V8 isolates with millisecond cold starts and forks",
+      "REST API at api.podyard.dev/v1 with Bearer keys and NDJSON exec streaming",
+      "Snapshot a pod's filesystem and process tree; fork a running pod",
+      "Default-deny network policy on every plan",
+      "TypeScript SDK, CLI and stdio MCP server, all published on npm",
+      "Templates built from snapshots for repeatable environments",
+      "Metered billing only while compute is busy; sleeping pods are free",
+      "Per-plan limits on concurrency, exec time, VFS and request rate",
+      "Engine, CLI, SDK and MCP server are Apache-2.0",
+      "Sleep and wake endpoints, with an experimental idle scheduler",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "podyard_agent.ts",
+      code: `import { Podyard } from "@podyard/sdk";
+
+const pyd = new Podyard({ apiKey: process.env.PODYARD_API_KEY });
+const pod = await pyd.pods.create({ template: "python:3.12" });
+
+await pod.exec("python -V"); // runs in the V8 isolate
+await pod.snapshot(); // capture filesystem and process state
+const fork = await pod.fork(); // branch from this point
+
+await pod.stop();`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "active",
+    sdkLanguages: ["TypeScript"],
+    alternatives: ["e2b", "daytona", "modal", "cloudflare-computer"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+      "idle-bill-guide",
+    ],
+    createdAt: "2026-11-14",
+    updatedAt: "2026-12-10",
+  },
 ];
