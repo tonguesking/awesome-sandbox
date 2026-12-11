@@ -26314,4 +26314,231 @@ fen attach <name>`,
     createdAt: "2026-11-30",
     updatedAt: "2026-12-10",
   },
+  {
+    id: "tarka",
+    slug: "tarka",
+    name: "Tarka",
+    description:
+      "Agent cloud whose Code Sandboxes run Python or Node.js source in short-lived isolated runtimes fixed at 1 vCPU and 1 GiB with dependency templates and a Control API, alongside container sessions, functions, hosted agents, batch jobs, storage and databases.",
+    logo: "TA",
+    logoBg: "#17181A",
+    logoTextColor: "#FB5B34",
+    website: "https://tarkahq.com",
+    documentation: "https://tarkahq.com/docs/compute/sandboxes/",
+    productType: "commercial_saas",
+    categories: ["Code Sandbox", "Code Execution", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "The docs state that every tarka.run use case runs on the same container runtime, with each workload in its own sandbox and a separate application kernel between its code and the host; the kernel technology itself is not named",
+        "Code Sandboxes run one Python or Node.js source program per execution, as a non-root user with a read-only root filesystem; child processes, runtime package installation, Docker images and persistent volumes are blocked",
+        "Container sessions run commands in a shared template (alpine-3.23, node-24 or python-3.12), a chosen image or a completed source build, sharing /workspace for the session",
+        "Linux Sandboxes and Browser Sandboxes are documented as having no public product or API contract",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: null,
+      fork: null,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      sessionLimit:
+        "A sandbox lives 30 to 300 seconds and defaults to 300; its temporary workspace is discarded when it stops. Creation is asynchronous and the resource is deleted explicitly or at expiry.",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://tarkahq.com/pricing/",
+      verifiedAt: "2026-12-11",
+      costSummary:
+        "Prepaid usage with no subscription; pre-approved accounts get a one-time $5.00 starter credit. Every running tarka.run workload, sandboxes included, uses one marginal duration ladder per 720 hours: $5.40 per vCPU and $1.80 per GiB of RAM for 0 to 10 minutes, $3.60 and $1.20 for 10 to 60 minutes, and $2.40 and $0.80 past 60 minutes; stopped or sleeping workloads cost zero. Organizations also receive a monthly free compute allowance of 360 vCPU-hours and 360 GiB-RAM-hours, pooled across functions, sandboxes and jobs. A 1 vCPU / 1 GiB sandbox therefore costs at most about $7.20 per 720 running hours. Storage is metered but not charged yet, and model calls and other products bill separately.",
+      billingUnit: "allocated vCPU and GiB of RAM while running, on a duration ladder",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "1 vCPU, fixed for sandboxes",
+      maxRam: "1 GiB, fixed for sandboxes",
+      storageLimit:
+        "A temporary workspace that lasts only as long as the sandbox; durable volumes are not part of the Code Sandbox API",
+      bootTime: "Not published; creation is asynchronous and polled until ready",
+      networkIsolation:
+        "No inbound address: sandboxes are reached only over the Control API. Direct egress is denied by default and approved HTTP(S) traffic goes through a constrained proxy; outbound access to private ranges (CGNAT, RFC1918) needs an allowlist. Platform access through http://tarka stays off until a capability is switched on for the workload.",
+      operatingSystems: ["Linux"],
+    },
+    overview:
+      "Tarka sells an agent cloud in which sandboxes are one component rather than the whole product: one account covers inference, functions, hosted agents, batch jobs, code sandboxes, databases, object storage, hosted Git and gateway access, with a single usage record. The published sandbox contract is deliberately narrow. A Code Sandbox executes one Python 3.12/3.13 or Node 22/24 program with captured stdin, stdout, stderr and exit status, using a built-in template or a custom template built from exactly one dependency manifest (requirements.txt, pyproject.toml with uv, or package.json); the API exposes no shell, subprocesses, SSH, ports, Docker images, background services or durable storage, and tells callers to use a container session for commands or a batch job for work that must run to completion. Container sessions share a /workspace and accept alpine-3.23, node-24 or python-3.12 templates, an image, or a completed build. The resource envelope is fixed and small: 1 vCPU, 1 GiB and a 30 to 300 second lifetime, with 20 sandbox creations and 30 executions an hour by default. Networking is equally constrained, with no inbound address and no direct egress. Isolation is described as a separate application kernel on a shared container runtime, but the docs do not name the kernel technology, so the mechanism is left unverified here. Pricing is first-party and precise: a prepaid duration ladder from $5.40 down to $2.40 per vCPU per 720 hours, a monthly free allowance of 360 vCPU-hours and 360 GiB-hours, and zero charge for stopped workloads. The honest caveats are account approval before provisioning, the unpublished cold-start figure, and the absence of a public SDK: the API repo is contract-only, so clients are generated from its protobufs and OpenAPI. Linux and Browser Sandboxes are announced but have no public contract.",
+    keyFeatures: [
+      "Code Sandboxes for Python 3.12/3.13 and Node 22/24 source",
+      "Dependency templates from requirements.txt, pyproject.toml or package.json",
+      "Container sessions from alpine, node or python templates, or any image",
+      "Fixed 1 vCPU, 1 GiB and 30 to 300 second lifetime",
+      "No inbound address and direct egress denied, with a constrained HTTP(S) proxy",
+      "REST and gRPC Control API scoped to an organization",
+      "tarka CLI and a hosted MCP server at tarka.rest/mcp",
+      "Prepaid duration ladder with a monthly free compute allowance",
+      "Stopped or sleeping workloads cost nothing",
+      "Linux and Browser Sandboxes announced without a public contract",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "tarka-sandbox.sh",
+      code: `# Create a Python sandbox from a built-in template, then run source
+curl -X POST "https://tarka.rest/control/v1/orgs/$TARKA_ORG_ID/sandboxes" \\
+  -H "Authorization: Bearer $TARKA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"template": "python-3.12", "timeout_seconds": 300}'
+
+curl -X POST "https://tarka.rest/control/v1/orgs/$TARKA_ORG_ID/sandboxes/$SANDBOX_ID:execute" \\
+  -H "Authorization: Bearer $TARKA_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"code": "print(sum([21, 34, 55]))", "timeout_seconds": 10}'
+
+# Container sessions run commands instead of source
+tarka compute session create --runtime-template alpine-3.23 --wait
+tarka compute session exec SESSION_ID -- pwd`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.5,
+    status: "active",
+    alternatives: ["e2b", "daytona", "judge0"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+  },
+  {
+    id: "linear-workbench",
+    slug: "linear-workbench",
+    name: "Linear Workbench",
+    description:
+      "Linear's opt-in beta cloud IDE for starting, steering and reviewing agent sessions, with repo-backed cloud coding environments from 1 vCPU / 8 GB to 8 vCPU / 64 GB billed per five-minute increment of sandbox runtime.",
+    logo: "LW",
+    logoBg: "#0B1220",
+    logoTextColor: "#A5B4FC",
+    website: "https://linear.app/workbench",
+    documentation: "https://linear.app/docs/linear-cloud-coding-agent",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Code Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Linear's cloud coding agent runs each session in a cloud coding environment: one primary GitHub repository, chosen runtime versions and services, dependency installation, build and test commands, environment variables and secrets, and a prepare script",
+        "The docs describe sandbox sizes, region controls for models and sandboxes, and refreshing an environment to prepare an updated snapshot, but do not name the isolation technology or hypervisor",
+        "Sessions can run in the cloud or on a connected local device through the Linear desktop app; the two modes bill differently",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: true,
+      fork: null,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: null,
+      autoSleep: null,
+      api: null,
+      sdk: null,
+      cli: null,
+      mcp: null,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      sessionLimit:
+        "No maximum session length is published. Sandbox runtime is billed in five-minute increments, and changes to an environment's configuration do not update a sandbox already running.",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://linear.app/docs/ai-credits",
+      verifiedAt: "2026-12-11",
+      costSummary:
+        "Linear plans are Free at $0, Basic at $10 per user per month billed yearly, Business at $16 per user per month billed yearly, and Enterprise by contact. The cloud coding agent is available on every plan but requires AI credits. Sandbox runtime bills from that credit balance in five-minute increments, separately from model tokens: Small (1 vCPU, 8 GB) $0.03125, Medium (2 vCPU, 16 GB) $0.0625, Large (4 vCPU, 32 GB) $0.125 and XL (8 vCPU, 64 GB) $0.25 per five minutes, which is $0.375 to $3.00 per hour. With bring-your-own-key the provider bills model usage directly and sandbox runtime still uses Linear credits.",
+      billingUnit: "per five minutes of sandbox runtime, from AI credits",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "8 vCPU on XL; Small 1, Medium 2, Large 4",
+      maxRam: "64 GB on XL; Small 8 GB, Medium 16 GB, Large 32 GB",
+      storageLimit: "Not published per sandbox",
+      bootTime: "Not published",
+      networkIsolation:
+        "Region can be set to Any or restricted to the workspace's region, and EU workspaces are restricted to EU only. Linear's GitHub integration docs list cloud coding agent IPs for organizations that use IP allow lists. No egress allowlist or per-sandbox network policy is documented.",
+      operatingSystems: ["Linux"],
+    },
+    overview:
+      "Linear Workbench is the place Linear now puts agents: an opt-in beta cloud IDE where a chat can plan work, and a Code chat can hand a repository to Linear Code or to a cloud agent such as Codex, Cursor or Devin, follow the diff and tests, and open a pull request without leaving the conversation. The sandbox story is attached to that workflow rather than sold separately. A cloud coding environment names one GitHub repository and its runtime versions and services, installs dependencies, and runs a prepare script; secrets marked Secret are available only during preparation, not to the running agent. Sizes run from 1 vCPU and 8 GB to 8 vCPU and 64 GB, runtime is billed in five-minute increments from Linear AI credits, and the rates are published per size, so cost scales with the machine rather than the token count. Sessions live in the cloud and can be picked up from desktop, web or mobile, while local coding runs Codex or Claude Code on a connected computer under the user's own subscription. The boundary is the important caveat for this directory: environments belong to Linear's own coding sessions, and Linear publishes no sandbox API, SDK or CLI that another product could build on, so this is an agent workspace that uses sandboxes internally rather than a sandbox provider. The isolation technology, cold-start time and per-sandbox storage are not documented, and Workbench itself remains an opt-in beta.",
+    keyFeatures: [
+      "Opt-in beta cloud IDE for starting and reviewing agent sessions",
+      "Cloud coding environments bound to one GitHub repository",
+      "Linear Code plus Codex, Cursor, Devin and custom cloud agents",
+      "Runtimes for Node, Bun, Deno, Python, Ruby, Go, Rust, Java, .NET and PHP",
+      "PostgreSQL, Redis, MongoDB and ClickHouse as supporting services",
+      "Prepare scripts, environment variables and environment secrets",
+      "Sandbox sizes from 1 vCPU / 8 GB to 8 vCPU / 64 GB",
+      "Sandbox runtime billed per five-minute increment",
+      "Region controls for models and sandboxes",
+      "Local coding on a connected device under the user's own subscription",
+    ],
+    sampleCode: {
+      language: "text",
+      filename: "linear-workbench.txt",
+      code: `Workbench → New chat… → Code
+  Cloud  → Linear code (Linear's cloud coding agent)
+  Devices → Add device… to run Codex or Claude Code locally
+
+Cloud environment settings (Workspace settings → Linear Code → Environments):
+  Repository      one primary GitHub repository
+  Runtimes        Node, Bun, Deno, Python, Ruby, Go, Rust, Java, .NET, PHP
+  Services        PostgreSQL, Redis, MongoDB, ClickHouse
+  Secret env vars available only during sandbox preparation
+  Sandbox size    Small 1 vCPU/8 GB … XL 8 vCPU/64 GB
+
+Sandbox runtime is billed in 5-minute increments from Linear AI credits.`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    alternatives: ["cursor-cloud-agents", "openai-codex-cloud", "github-codespaces"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "how-to-build-agent-environment",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+  },
 ];
