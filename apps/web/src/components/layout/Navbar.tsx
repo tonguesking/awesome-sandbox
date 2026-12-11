@@ -4,6 +4,9 @@ import { Link, useRouter } from "../../lib/router";
 import { useSandboxes } from "../../lib/sandboxContext";
 import { SiteMark } from "./SiteMark";
 
+const SUBMIT_ISSUE_URL =
+  "https://github.com/tonguesking/awesome-sandbox/issues/new?template=submit-product.yml&labels=submission";
+
 const EXPLORE_LINKS = [
   { to: "/explore", label: "All Sandboxes (Full Catalog)" },
   { to: "/matrix", label: "Pricing & Lifecycle Matrix" },
@@ -193,12 +196,14 @@ export function Navbar() {
             <span>GitHub</span>
           </a>
 
-          <Link
+          <a
             className="hidden shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-[#6D4DFF] px-4 py-2 font-semibold text-[13px] text-white shadow-[0_2px_14px_rgba(109,77,255,0.35)] transition-colors hover:bg-[#7B5EFF] active:scale-[0.96] active:bg-[#5D3DF0] sm:flex"
-            to="/submit"
+            href={SUBMIT_ISSUE_URL}
+            rel="noopener noreferrer"
+            target="_blank"
           >
             Submit Product
-          </Link>
+          </a>
 
           <button
             aria-controls="mobile-nav"
@@ -285,12 +290,14 @@ export function Navbar() {
             <GitBranch aria-hidden="true" className="h-4 w-4" />
             <span>GitHub</span>
           </a>
-          <Link
+          <a
             className="mt-3 flex items-center justify-center rounded-full bg-[#6D4DFF] px-4 py-2.5 font-semibold text-sm text-white hover:bg-[#7B5EFF]"
-            to="/submit"
+            href={SUBMIT_ISSUE_URL}
+            rel="noopener noreferrer"
+            target="_blank"
           >
             Submit Product
-          </Link>
+          </a>
         </nav>
       )}
     </header>
