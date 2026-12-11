@@ -26,8 +26,16 @@ export function Footer() {
           </Link>
 
           {/* Center tagline */}
-          <div className="text-center text-[#8289AA] text-[11px]">
-            A curated directory for the sandbox infrastructure ecosystem.
+          <div className="flex flex-col items-center gap-1.5 text-center text-[#8289AA] text-[11px]">
+            <div>A curated directory for the sandbox infrastructure ecosystem.</div>
+            <a
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#F2F3FA]"
+              href="https://hooks.events/?utm_source=awesome-sandbox&utm_medium=website&utm_campaign=powered-by"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <span>Powered by hooks.events</span>
+            </a>
           </div>
 
           {/* Right links & socials */}

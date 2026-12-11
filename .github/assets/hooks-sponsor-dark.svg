@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="50" viewBox="0 0 200 50" role="img" aria-label="Hooks">
+  <defs>
+    <linearGradient id="mark" x1="14" y1="50" x2="50" y2="14" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22d3ee"/>
+      <stop offset="0.5" stop-color="#818cf8"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="36" cy="26" r="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#818cf8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(18 9)">
+    <rect width="32" height="32" rx="7" fill="#0a0b10"/>
+    <rect width="32" height="32" rx="7" fill="url(#glow)"/>
+    <g transform="scale(0.5)" fill="none" stroke="url(#mark)" stroke-linecap="round" stroke-width="7">
+      <path d="M18.5 47 31 17"/>
+      <path d="M33 47 45.5 17"/>
+    </g>
+  </g>
+  <text x="58" y="32" fill="#F2F3FA" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.3">hooks.events</text>
+</svg>

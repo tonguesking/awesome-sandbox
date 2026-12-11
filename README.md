@@ -1,11 +1,21 @@
-# awesome-sandbox
+<div align="center">
 
-> [!NOTE]
-> 🔥 **Important:** To submit a product, just open an issue with the **product name** and **official website**. An AI agent will automatically start and complete the corresponding content.
+# awesome-sandbox
 
 A curated directory of cloud sandboxes, microVM runtimes, and dev environments for AI agents.
 
-Website: https://awesome-sandbox.dev
+**[Website](https://awesome-sandbox.dev)** &nbsp;·&nbsp; **[GitHub](https://github.com/tonguesking/awesome-sandbox)** &nbsp;·&nbsp; **[Submit a product](https://github.com/tonguesking/awesome-sandbox/issues/new?template=submit-product.yml)**
+
+Submission automation runs on [hooks.events](https://hooks.events/?utm_source=awesome-sandbox&utm_medium=readme&utm_campaign=powered-by): the webhook gateway receives the GitHub `issues` event, verifies its signature, and starts the AI agent that drafts the listing and opens a PR for review.
+
+<sub>Powered by</sub>
+
+<a href="https://hooks.events/?utm_source=awesome-sandbox&utm_medium=readme&utm_campaign=powered-by"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/hooks-sponsor-dark.svg"><img src=".github/assets/hooks-sponsor.svg" width="200" height="50" alt="Hooks"></picture></a>
+
+</div>
+
+> [!NOTE]
+> 🔥 **Important:** To submit a product, just open an issue with the **product name** and **official website**. An AI agent will automatically start and complete the corresponding content.
 
 ## Submit a product
 
