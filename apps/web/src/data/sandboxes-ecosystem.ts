@@ -26946,7 +26946,7 @@ xfreerdp /v:localhost:3390 /u:work /p:<box-password> /cert:tofu`,
       sdk: true,
       cli: true,
       mcp: true,
-      webhook: false,
+      webhook: null,
     },
     lifecycle: {
       idleBilling: "usage_metered",
