@@ -26909,7 +26909,7 @@ xfreerdp /v:localhost:3390 /u:work /p:<box-password> /cert:tofu`,
     slug: "eschaton",
     name: "Eschaton",
     description:
-      "Managed Judge0-compatible code-execution API from the Nephis fabric: REST execution, language discovery, Python and TypeScript SDKs, a CLI and an MCP server, with exact stdout, stderr, exit status, duration and memory returned per run and a credit-metered trial.",
+      "Managed code-execution API from the Nephis fabric: REST execution, language discovery, Python and TypeScript SDKs, a CLI and an MCP server, with exact stdout, stderr, exit status, duration and memory returned per run and a credit-metered trial.",
     logo: "ES",
     logoBg: "#0B0F19",
     logoTextColor: "#7DD3FC",
@@ -26974,7 +26974,7 @@ xfreerdp /v:localhost:3390 /u:work /p:<box-password> /cert:tofu`,
     overview:
       "Eschaton is the execution product of the Nephis fabric, a three-part platform from an individual developer and Eduniketan that pairs code execution with database branching and a design-partner deployment preview. The sandbox is the part that matters here, and it is a managed code-execution API in the Judge0 tradition: discover languages, submit source with an idempotency key, and get back exact stdout, stderr, exit status, duration and memory rather than a formatted answer. The interface spread is wider than the verification: REST on the gateway, Python and TypeScript SDKs, a CLI, an MCP server, and a set of declared suites from in-memory execution through parallel test-case fan-out to file I/O and database tests. Two things make this entry cautious. The project's own llms.txt says only one narrow execution path was verified live, on 2026-11-23 — a single Python print submission returning exact stdout and an empty stderr — and it quarantines earlier latency, language-count and credit figures as unmeasured marketing copy; the language list itself is live and returned 28 entries when checked. And no first-party page names the isolation technology, so Firecracker or microVM isolation is not asserted here even though the discovery post claimed it. What is established is that the service is publicly reachable: unauthenticated language discovery answers, an unauthenticated execution call returns 401, and the site publishes a credit trial with daily and per-second limits. Treat it as a young managed execution API with honest evidence discipline, not as a proven isolation boundary.",
     keyFeatures: [
-      "Judge0-compatible managed code-execution REST API",
+      "Managed code-execution REST API with idempotent submissions",
       "Language discovery at GET /v1/languages, 28 entries when checked",
       "Exact stdout, stderr, exit status, duration and memory per result",
       "Idempotency keys for safe retries",
