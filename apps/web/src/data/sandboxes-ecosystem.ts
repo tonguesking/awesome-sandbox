@@ -26541,4 +26541,470 @@ Sandbox runtime is billed in 5-minute increments from Linear AI credits.`,
     createdAt: "2026-12-11",
     updatedAt: "2026-12-11",
   },
+  {
+    id: "multiplet",
+    slug: "multiplet",
+    name: "Multiplet",
+    description:
+      "Source-available agent-fleet platform that runs each agent in its own jailed Firecracker Linux microVM (or a shared one, or none), with sleep-on-idle memory snapshots, inter-agent messaging, shared volumes and managed HTTPS/WebSocket ingress, self-hosted on Ubuntu 24.04 with KVM or run hosted.",
+    logo: "MP",
+    logoBg: "#0B1220",
+    logoTextColor: "#67E8F9",
+    website: "https://multiplet.ai",
+    documentation: "https://multiplet.ai/docs/",
+    github: "https://github.com/approximatelabs/multiplet",
+    githubStars: 2,
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: true,
+      docker: null,
+      gvisor: null,
+      other: [
+        "One jailed Firecracker microVM per agent by default; several agents can share a VM, and service VMs run without an agent or with vm: none",
+        "Idle VMs pause into local Firecracker memory snapshots and restore in under 50 ms on shell execution, managed ingress traffic or an API wake call",
+        "nftables isolation between fleets; agents reach each other through an anti-spoofed TAP bridge at http://fleet.internal",
+        "Per-fleet NFS volumes, /shared, up to 17 custom volumes and a read-only /fleet registry",
+        "Golden Ubuntu 24.04 base image; custom images are built from a setup script in a temporary build VM",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime: "Sub-50 ms snapshot restore for a sleeping VM (vendor figure)",
+      sessionLimit:
+        "Finite fleets run up to 30 days including extensions; open-ended fleets use lifetime: {mode: manual} and run until stopped or credits reach zero",
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://multiplet.ai/pricing/",
+      verifiedAt: "2026-12-12",
+      costSummary:
+        "Prepaid credits at a $0.01 list price per credit (100 credits per dollar), with 10% off purchases of $200 or more and 30% off $1,000 or more; custom amounts start at $50. Hosted availability is unresolved between two first-party pages: the docs' Introduction says hosted runs are in early access and checkout is not open yet, while the pricing page says credits can be bought now and a fleet launched immediately. Compute is metered continuously in 15-second increments, sleeping VMs pause compute metering, BYOK fleets pay compute only, datasets and run archives are metered daily, and unpinned automatic archives expire after 30 days. Self-hosting is free under the Multiplet Source License 1.0 below $10M annual revenue. No per-VM rate is published, so the credit-to-compute conversion is Pending audit.",
+      billingUnit: "prepaid credits, metered continuously while fleets run",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "16 vCPUs per computer by default, hard maximum 32; cpuQuota reserves fractional CPU time and cpuLimit allows free burst above it",
+      maxRam:
+        "512 MiB to 32 GiB guaranteed per computer (2 GiB default), with burst memoryLimitMiB up to 8x memoryMiB on idle host capacity",
+      storageLimit:
+        "Default disk quota of 16 GiB plus 1 GiB per VM, configurable to 4 TiB; up to 17 volumes per fleet; seed folders up to 100,000 files; 1 TB default dataset storage per organization",
+      bootTime:
+        "Cold boot time not published; a sleeping VM restores from its memory snapshot in under 50 ms (vendor figure)",
+      networkIsolation:
+        "Outbound internet is off by default (egress: none); internet or a domain allowlist of up to 256 patterns per VM is enforced through the fleet's HTTP proxy. Peer isolation is all, none, group or an explicit list, up to 64 expose rules per VM, and other fleets, host control ports and private ranges are blocked. Managed ingress exposes up to 16 routes per fleet over HTTPS and WebSocket.",
+      operatingSystems: [
+        "Linux guests from a golden Ubuntu 24.04 image",
+        "Self-hosting requires Ubuntu 24.04 x86-64 with KVM, cgroup v2 and XFS",
+      ],
+    },
+    overview:
+      "Multiplet is an agent-fleet platform that is also a sandbox runtime, and the entry belongs here because of the second half. Each agent is a long-running model session with tools, and each gets a jailed Firecracker microVM with its own disk, SSH and an address; fleets can instead pack several agents onto one VM, run service VMs without an agent, or run with vm: none. The fleet is described in one fleet/v1 YAML file: images built from a setup script, vCPU quota and burst ceilings, memory, volumes, network policy, sleep policy, models and ingress. Idle computers pause into local Firecracker memory snapshots at zero compute credits and wake on a shell command, inbound HTTP/WebSocket traffic, an explicit wake call or a request from another VM over the anti-spoofed http://fleet.internal bridge. Agents message each other directly or in channels, publish to a fleet outbox, share /shared or up to 17 volumes, and expose services over managed HTTPS/WebSocket ingress. When a fleet stops, writable volumes, changed VM files, transcripts, model calls and messages are packed into a versioned, content-addressed multiplet-run-archive/v1 that can be inspected locally or mounted as a seed. Hosted runs include open models routed with Zero Data Retention, or bring an OpenAI-compatible, Responses or Anthropic endpoint. The self-hosted half is genuinely the same system: the same Rust node, control plane, CLI and fleet file run on one Ubuntu 24.04 x86-64 machine with KVM, and the repository ships a one-command installer. Two caveats belong in the entry. The software is source-available, not open source, under the Multiplet Source License 1.0 (free for internal and commercial use, with an agreement required for resale above $10M annual revenue), while the Affordance runtime underneath is Apache-2.0. And hosted availability is stated two ways by first-party pages, with the docs saying early access and the pricing page saying credits can be bought, so the price is recorded as unverified rather than confirmed.",
+    keyFeatures: [
+      "Jailed Firecracker microVM per agent, or shared VMs and vm: none",
+      "Sleep on idle into local memory snapshots at zero compute cost",
+      "Sub-50 ms wake on shell, ingress traffic or an API call",
+      "Fleets of 1 to 10,000 agents and VMs described in fleet.yaml",
+      "Inter-agent direct messages, channels, outbox and http://fleet.internal",
+      "Shared /shared volume plus up to 17 custom volumes",
+      "Managed HTTPS/WebSocket ingress with up to 16 routes per fleet",
+      "Egress off by default, with domain allowlists and peer isolation",
+      "Versioned multiplet-run-archive/v1 with a browser viewer",
+      "Hosted open models with ZDR, or bring your own model endpoint",
+      "One-command self-hosting on Ubuntu 24.04 x86-64 with KVM",
+      "MCP server, CLI, HTTP API and SSE fleet stream",
+    ],
+    sampleCode: {
+      language: "yaml",
+      filename: "fleet.yaml",
+      code: `apiVersion: fleet/v1
+kind: Fleet
+metadata:
+  name: faster-parser
+spec:
+  state: running
+  command: Make the parser in /shared/parser faster without changing its output.
+  images:
+    work: {setup: setup.sh}
+  storage:
+    shared: {seed: seed}
+  network:
+    default: {peers: group, egress: none}
+  sleep: {mode: idle, after: 5m, cpuThresholdPct: 2.0}
+  agents:
+    - name: agents
+      count: 8
+      vm: {image: work, memoryMiB: 2048}
+      lifetime: {seconds: 14400, finish: cold}`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "cloudroom"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "idle-bill-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-12",
+    updatedAt: "2026-12-12",
+  },
+  {
+    id: "trumanbox",
+    slug: "trumanbox",
+    name: "TrumanBox",
+    description:
+      "Apache-2.0 self-hosted browser hypervisor that runs many isolated, signed-in Chromium desktops on one Docker host as separate Linux users, with one MCP endpoint for agents, a noVNC viewer, RDP takeover and sleep-on-idle.",
+    logo: "TB",
+    logoBg: "#0F172A",
+    logoTextColor: "#A5B4FC",
+    website: "https://nicocarrasco.dev/en/trumanbox/",
+    documentation: "https://github.com/NicolasCarrasco/trumanbox/tree/main/docs",
+    github: "https://github.com/NicolasCarrasco/trumanbox",
+    githubStars: 33,
+    productType: "open_source_tool",
+    categories: ["Browser Sandbox", "Desktop Sandbox", "Self-hosted", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Not a virtual machine: each box is a Linux user with its own Xvnc display and Chromium process inside a single Docker container",
+        "One Playwright MCP process per agent session, filtered over DevTools so a session only sees its own tabs",
+        "xrdp exposes the box's existing screen over RDP; noVNC serves the same screen in the panel",
+        "Profile, logins and downloads persist on the trumanbox-data volume",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: null,
+      autoSleep: true,
+      api: false,
+      sdk: false,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime: "About half a second to wake a sleeping box",
+      sessionLimit:
+        "A box unused for 30 minutes sleeps by default (configurable per box or for the installation); up to 10 boxes per container; no maximum agent session length is published",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/NicolasCarrasco/trumanbox",
+      verifiedAt: "2026-12-12",
+      costSummary:
+        "Apache-2.0 with no account, subscription, telemetry or hosted tier: you run one Docker container on a machine you own, so the cost is that machine. The README's rule of thumb is 2 GB of memory for the first box plus 1 GB per extra box, and 2 vCPU for three or four boxes, with up to 10 boxes per container. No vendor charge exists to audit.",
+      billingUnit: "your own Docker host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "Not published; the README suggests 2 vCPU for three or four boxes",
+      maxRam:
+        "Not published; 2 GB for the first box plus about 1 GB per extra box, and up to 10 boxes per container",
+      storageLimit:
+        "Everything for every box lives in the trumanbox-data Docker volume; no per-box disk quota is documented",
+      bootTime: "Not published for a cold start; a sleeping box wakes in about half a second",
+      networkIsolation:
+        "Every published port binds to 127.0.0.1 by default, and remote access is expected through Tailscale, an SSH tunnel or a TLS reverse proxy. Each box is a separate unprivileged Linux user and cannot read another box's profile, but all boxes share one container and one Chromium sandbox boundary; Chromium's own sandbox only runs when the shipped seccomp profile is used. No per-box egress allowlist, stealth or captcha solving is offered.",
+      operatingSystems: [
+        "Linux amd64 (tested)",
+        "Windows 11 through Docker Desktop with WSL2 (tested for install, panel, viewer and agents)",
+      ],
+    },
+    overview:
+      "TrumanBox takes the browser-profile-per-agent idea and makes it a small self-hosted service. One Docker container holds up to ten boxes; each box is a Linux user with its own Xvnc display, its own Chromium, its own profile, saved logins, downloads folder and RDP password. The README is explicit that this is a hypervisor analogy and not virtual-machine isolation: the boundary between boxes is the OS user plus Chromium's renderer and sandbox, inside a shared container, so it belongs in this catalog as a browser and desktop sandbox rather than as a microVM runtime. Agents reach every box through one Streamable HTTP MCP server that carries the full Playwright MCP tool set per session, filtered over DevTools so a session only sees its own tabs, plus screen-level capture, click and type tools for dialogs, file pickers and canvases. People reach the same screen through a noVNC viewer or an RDP client, and taking the screen does not stop agents working through the browser tools. Idle boxes sleep after 30 minutes by default, dropping from hundreds of megabytes to about 15 MB, keep their profiles on disk and wake in about half a second. The installer checks Docker, starts the container on localhost, creates two boxes and wires Claude Code and Codex CLI; the panel and both remote doors are protected by an admin password or bearer token. The honest limits are in the README and matter for evaluation: no box deletion or password read through MCP, an 8-character RDP password imposed by VNC, cookies unencrypted at rest inside the container, Chromium's sandbox off unless the shipped seccomp profile is used, macOS and arm64 images listed as coming soon, and no egress control or stealth beyond being an unmodified Chromium.",
+    keyFeatures: [
+      "Many isolated, signed-in Chromium desktops in one Docker container",
+      "Each box is its own Linux user, display, Chromium profile and downloads folder",
+      "One MCP endpoint for Claude Code, Codex and any MCP client",
+      "Full Playwright MCP tool set per agent session, filtered to its own tabs",
+      "Screen-level mouse and keyboard tools for dialogs, pickers and canvases",
+      "noVNC viewer and RDP takeover of the same screen",
+      "Idle boxes sleep in 30 minutes and wake in about half a second",
+      "Saved logins persist on the trumanbox-data volume",
+      "Localhost-only ports by default, bearer tokens, no telemetry",
+      "Apache-2.0, self-hosted, no account",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "trumanbox-quickstart.sh",
+      code: `docker run -d --name trumanbox --restart unless-stopped --shm-size=1g \\
+  -p 127.0.0.1:6900:6900 -p 127.0.0.1:3390-3399:3390-3399 \\
+  -v trumanbox-data:/data ghcr.io/nicolascarrasco/trumanbox:latest
+
+# Open http://trumanbox.localhost:6900, set the admin password, then connect an agent
+claude mcp add --transport http -s user trumanbox \\
+  http://localhost:6900/mcp --header "Authorization: Bearer tb_..."
+
+# People can watch or take over the same screen over RDP
+xfreerdp /v:localhost:3390 /u:work /p:<box-password> /cert:tofu`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.9,
+    status: "active",
+    alternatives: ["browserbase", "steel-dev", "kasm"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "sandbox-escapes-guide",
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-12",
+    updatedAt: "2026-12-12",
+  },
+  {
+    id: "codetainer",
+    slug: "codetainer",
+    name: "Codetainer",
+    description:
+      "Ranyitech's Codetainer code sandbox on the TokenGener platform: Node.js 22+ and Python 3.12+ source runs in a per-request MicroVM Gen2 with hardware-level isolation, millisecond cold starts and chunked streaming output over one HTTP endpoint.",
+    logo: "CD",
+    logoBg: "#111827",
+    logoTextColor: "#FBBF24",
+    website: "https://www.tokengener.com/?product=codetainer",
+    documentation: "https://www.tokengener.com/?product=codetainer#docs-codetainer-view",
+    productType: "commercial_saas",
+    categories: ["Code Sandbox", "Code Execution", "MicroVM", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "The site describes a MicroVM Gen2 hypervisor with hardware-level isolation, a dedicated VM runtime per request and kernel-level separation between runs; the hypervisor technology itself is not named",
+        "The Cloud Agent product on the same platform is described separately as container-based, so the MicroVM claim belongs to Codetainer specifically",
+        "Serverless heterogeneous scheduling with elastic horizontal auto-scaling and scale-to-zero",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "none",
+      sessionLimit:
+        "One run per HTTP request, hard-capped at 8 seconds of virtual-machine time and 200 KB of source; the VM is discarded when the stream ends",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://www.tokengener.com/?product=codetainer",
+      verifiedAt: "2026-12-12",
+      costSummary:
+        "A free tier is metered by CPU seconds: the account panel shows CPU time used, reset on the first of each month, and the API returns HTTP 429 when the monthly free CPU allowance is exhausted. No paid plan, per-second rate or subscription price is published on the TokenGener site, so the commercial rate is Pending audit.",
+      billingUnit: "metered CPU seconds against a monthly free allowance",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Not published; each request gets a dedicated VM runtime",
+      maxRam: "Not published",
+      storageLimit:
+        "No persistent storage: a 200 KB source limit per request and a workspace discarded with the VM",
+      bootTime:
+        '"Millisecond" cold starts claimed for MicroVM Gen2; no measured figure is published',
+      networkIsolation:
+        "The site claims hardware-level isolation through MicroVM Gen2, per-request VM runtimes and continuous system-call filtering, with no threat model or escape testing published. Egress is not policy-controlled: Node.js can import dependencies from ESM/CDN URLs over the network and Python triggers pip downloads for missing modules when a run starts, so a run is not offline.",
+      operatingSystems: ["Linux microVM guests running Node.js 22+ and Python 3.12+"],
+    },
+    overview:
+      "Codetainer is the code-sandbox product on TokenGener, a self-described compute platform from Shenzhen Ranyi Technology (Ranyitech) that also sells a Cloud Agent, an embedding service and a memory store. The sandbox contract is deliberately small and easy to audit. One POST to the sandbox gateway with a JSON body of code and lang returns a chunked text stream: stdout and stderr interleaved with system lines, a connection banner at the start and a billable-duration marker at the end. Node.js runs 22 or newer with ESM and top-level await, including imports fetched from CDN URLs, and Python runs 3.12 or newer with common scientific libraries preinstalled and pip fetching missing modules on demand. The limits are hard and published: 200 KB of source per request, 8 seconds of VM time, 401 or 403 for a missing, expired or suspended key, and 429 when the monthly free CPU allowance runs out. Isolation is the part to read carefully. The site describes MicroVM Gen2 with hardware-level isolation, a dedicated VM runtime per request and kernel-level separation, and it describes the separate Cloud Agent product as container-based, so the stronger claim here is specific to Codetainer; the hypervisor is not named, so Firecracker is left unasserted. There is no persistence, no egress policy and no SDK beyond the documented cURL, JavaScript and Python examples, and the whole platform is a free tier metered in CPU seconds with no published paid rate, which is why the pricing stays unverified. Much of the site is Chinese-only, with an English locale that translates the interface and API docs.",
+    keyFeatures: [
+      "Node.js 22+ and Python 3.12+ execution over one HTTP endpoint",
+      "Chunked streaming output with a billable-duration marker",
+      "MicroVM Gen2 hardware-level isolation per request",
+      "200 KB source limit and an 8-second hard execution cap",
+      "ESM and CDN imports for Node, pip on demand for Python",
+      "Sandbox API keys prefixed ct_",
+      "Free tier metered by monthly CPU seconds",
+      "Playground with quick-sort and HTTP-fetch templates",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "codetainer-run.sh",
+      code: `curl -N -X POST https://exec-sandbox.ranyitech.app/run \\
+  -H "Authorization: Bearer ct_your_sandbox_key" \\
+  -H "Content-Type: application/json" \\
+  -d '{"lang": "python", "code": "print(sum([21, 34, 55]))"}'
+
+# HTTP 200 streams chunked output:
+#   [System] Connecting to Sandbox VM...
+#   110
+#   [System] Billable Duration: 112.40 ms`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.2,
+    status: "active",
+    alternatives: ["judge0", "piston", "e2b"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-12",
+    updatedAt: "2026-12-12",
+  },
+  {
+    id: "eschaton",
+    slug: "eschaton",
+    name: "Eschaton",
+    description:
+      "Managed Judge0-compatible code-execution API from the Nephis fabric: REST execution, language discovery, Python and TypeScript SDKs, a CLI and an MCP server, with exact stdout, stderr, exit status, duration and memory returned per run and a credit-metered trial.",
+    logo: "ES",
+    logoBg: "#0B0F19",
+    logoTextColor: "#7DD3FC",
+    website: "https://eschaton.theeducode.com/",
+    documentation: "https://eschaton.theeducode.com/llms.txt",
+    productType: "commercial_saas",
+    categories: ["Code Execution", "Code Sandbox", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "The service describes execution in isolated workers drawn from a worker pool; the isolation technology is not named and the project's own llms.txt does not claim a hypervisor",
+        "One idempotency-keyed execution returns Results[0] with stdout, stderr, passed, status, time and memory fields",
+        "Suites declared in the SDK include in-memory, parallel test-case fan-out, diagnostic, file I/O and database suites; the project states only one narrow execution path was verified live",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: null,
+      autoSleep: false,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "none",
+      sessionLimit:
+        "Execution is ephemeral by design: run, result, done. No sandbox lifetime, retention window or timeout policy is published",
+    },
+    sdkLanguages: ["Python", "TypeScript"],
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://eschaton.theeducode.com/",
+      verifiedAt: "2026-12-12",
+      costSummary:
+        "The homepage advertises a trial of 200 credits, 100 requests per day, 10 RPS and 30 days with no card, and lists per-run credit rates (1 credit interpreted, 2 compiled, 15 Valgrind or ASan, 25 full deploy) as interpreted from the live rate card. The billing page deliberately publishes no balance or subscription price and points at GET /v1/billing/rate-card, which needs an authenticated account, so the rate card itself is Pending audit.",
+      billingUnit: "credits per request, per the live rate card",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      bootTime: "Not published",
+      networkIsolation:
+        "No egress policy, network isolation or hypervisor is documented. The gateway is a keyed HTTP API and the project's llms.txt states that its preflight check is a reported static check, not a safety guarantee for arbitrary code.",
+      operatingSystems: ["Linux worker hosts; guest language runtimes are selected by language ID"],
+    },
+    overview:
+      "Eschaton is the execution product of the Nephis fabric, a three-part platform from an individual developer and Eduniketan that pairs code execution with database branching and a design-partner deployment preview. The sandbox is the part that matters here, and it is a managed code-execution API in the Judge0 tradition: discover languages, submit source with an idempotency key, and get back exact stdout, stderr, exit status, duration and memory rather than a formatted answer. The interface spread is wider than the verification: REST on the gateway, Python and TypeScript SDKs, a CLI, an MCP server, and a set of declared suites from in-memory execution through parallel test-case fan-out to file I/O and database tests. Two things make this entry cautious. The project's own llms.txt says only one narrow execution path was verified live, on 2026-11-23 — a single Python print submission returning exact stdout and an empty stderr — and it quarantines earlier latency, language-count and credit figures as unmeasured marketing copy; the language list itself is live and returned 28 entries when checked. And no first-party page names the isolation technology, so Firecracker or microVM isolation is not asserted here even though the discovery post claimed it. What is established is that the service is publicly reachable: unauthenticated language discovery answers, an unauthenticated execution call returns 401, and the site publishes a credit trial with daily and per-second limits. Treat it as a young managed execution API with honest evidence discipline, not as a proven isolation boundary.",
+    keyFeatures: [
+      "Judge0-compatible managed code-execution REST API",
+      "Language discovery at GET /v1/languages, 28 entries when checked",
+      "Exact stdout, stderr, exit status, duration and memory per result",
+      "Idempotency keys for safe retries",
+      "Python and TypeScript SDKs, a CLI and an MCP server",
+      "Declared suites for parallel test cases, diagnostics and file I/O",
+      "Credit trial with daily request and RPS caps",
+      "Project publishes its own evidence gaps instead of hiding them",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "eschaton-run.sh",
+      code: `# Discover a language ID first
+curl -s https://nephis.theeducode.com/v1/languages \\
+  -H "Authorization: Bearer $NEPHIS_API_KEY"
+
+# Submit one idempotency-keyed execution
+curl -s -X POST https://nephis.theeducode.com/v1/execute \\
+  -H "Authorization: Bearer $NEPHIS_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: run-20261212-01" \\
+  -d '{"language_id": 204, "source_code": "print(\\"hello from eschaton\\")",
+       "suite": "Apex", "test_cases": [{"id": 1, "stdin": "", "expected_output": ""}]}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.0,
+    status: "beta",
+    alternatives: ["judge0", "piston", "codetainer"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "how-to-build-agent-environment"],
+    createdAt: "2026-12-12",
+    updatedAt: "2026-12-12",
+  },
 ];
