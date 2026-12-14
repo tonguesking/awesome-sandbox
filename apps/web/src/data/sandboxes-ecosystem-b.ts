@@ -9610,7 +9610,7 @@ pip install render`,
     slug: "railway-sandboxes",
     name: "Railway Sandboxes",
     description:
-      "Isolated Linux VMs inside a Railway environment, with forks and disk checkpoints, two network modes and idle timeouts that can be switched off on paid plans.",
+      "Isolated Linux VMs inside a Railway environment, with forks and disk checkpoints, two network modes, an Ubuntu image that ships Docker and seven coding agents, and idle timeouts that can be switched off on paid plans.",
     logo: "RW",
     logoBg: "#0B1220",
     logoTextColor: "#E5E7EB",
@@ -9626,7 +9626,8 @@ pip install render`,
       gvisor: null,
       other: [
         "An isolated Linux VM per sandbox, not a microVM or shared container",
-        "Ubuntu image with git, Node and coding agents preinstalled",
+        "Default image is Ubuntu with Docker (buildx and compose), Node, Python, git and the GitHub CLI, plus Claude Code, Codex, OpenCode, Pi, Cursor, Grok Build and Antigravity",
+        "A custom container image can be passed through the SDK or API instead of the default image",
         "Two network modes: isolated (outbound only) or private, joining the environment network",
       ],
     },
@@ -9653,39 +9654,44 @@ pip install render`,
     },
     lifecycle: {
       idleBilling: "usage_metered",
-      pauseRetains: "disk",
+      pauseRetains: "none",
       sessionLimit:
-        "30 minutes idle by default on Hobby and Pro, configurable from 1 to 120 minutes or disabled with idleTimeoutMinutes 0. Trial and Free are capped at 5 minutes. Heartbeats and open SSH sessions keep a sandbox alive.",
+        "30 minutes idle by default on Hobby and Pro, configurable from 1 to 120 minutes or disabled with idleTimeoutMinutes 0. Trial and Free are capped at 1 to 5 minutes with a 5 minute default and cannot disable it. There is no pause state: an idle sandbox is destroyed. Heartbeats and open SSH sessions keep a sandbox alive.",
     },
     pricing: {
       model: ["Free Tier", "Pay as you go", "Subscription"],
       freeTier: true,
       pricingUrl: "https://railway.com/pricing",
-      verifiedAt: "2026-11-15",
+      verifiedAt: "2026-12-14",
       costSummary:
-        "Metered per second while a sandbox runs, at $50 per vCPU per month (about $0.00001929 per vCPU-second) and $50 per GB per month (about $0.00000001929 per MB-second), with egress at $0.05 per GB; the vendor also states roughly $0.0575 per vCPU-hour and per GiB-hour in its documentation. The vendor's example is a 20-minute task using 1 GB and 30% of a vCPU for about 3 cents. Free includes $1 of monthly usage and 10 sandboxes at 2 vCPU / 2 GB; Hobby is $5 with $5 included, 50 sandboxes and 8 vCPU / 8 GB; Pro is $20 with $20 included, 100 sandboxes and 32 vCPU / 32 GB. Metered sandbox usage draws from the same included usage as the rest of the plan.",
-      billingUnit: "per-second vCPU and memory while running",
+        "Metered per second on active use only, at $40 per vCPU per month (about $0.000926 per vCPU-minute) and $20 per GB of RAM per month (about $0.000463 per GB-minute) while the sandbox is awake, with egress at $0.05 per GB; the vendor's launch post rounds these to $0.00093 per active vCPU-minute and $0.00046 per GB-minute, 20% and 60% below the previous rates. Usage is metered on the CPU and memory actually in use rather than a fixed box size, and the vendor's example is a 20-minute coding session for about 2 cents. Free includes $1 of monthly usage and 10 sandboxes per environment at 2 vCPU / 2 GB; Hobby is $5 with $5 included, 50 sandboxes and up to 8 vCPU / 8 GB; Pro is $20 with $20 included, 100 sandboxes and up to 24 vCPU / 24 GB; Enterprise allows 100+ sandboxes and custom sizes. Checkpoints per environment are 1,000 on Free, 5,000 on Hobby and 10,000 on Pro. Metered sandbox usage draws from the same included usage as the rest of the plan.",
+      billingUnit: "per-second active vCPU and memory",
       transparency: "official_verified",
     },
     techSpecs: {
-      maxVcpu: "32 vCPU on Pro, 8 on Hobby, 2 on Free",
-      maxRam: "32 GB on Pro, 8 GB on Hobby, 2 GB on Free",
-      bootTime: "Not published",
+      maxVcpu: "24 vCPU on Pro, 8 on Hobby, 2 on Free; default size 8, 4 and 2",
+      maxRam: "24 GB on Pro, 8 GB on Hobby, 2 GB on Free; default size 8, 4 and 2",
+      storageLimit:
+        "Checkpoints per environment: 1,000 on Trial and Free, 5,000 on Hobby, 10,000 on Pro and 10,000+ on Enterprise",
+      bootTime:
+        "A new sandbox is ready for its first command in 2.2 s, a checkpoint restore takes 2.3 s and a command round-trip is under 38 ms (vendor figures)",
       networkIsolation:
         "Isolated is the default and allows outbound internet only. Private joins the environment's private network and is required for public HTTPS domains, of which up to 10 can be assigned. Sandboxes default to US West (us-west2) unless another region is named, and forks or checkpoints boot where their data lives.",
       operatingSystems: ["Linux"],
     },
     overview:
-      "Railway Sandboxes is the most infrastructure-native option in this group: a sandbox is an isolated full Linux VM that belongs to a Railway environment, so it can either stay on its own outbound-only network or join the environment's private network and reach services like postgres.railway.internal. The lifecycle is built for long agent jobs rather than one-shot execution: idle timeout is 30 minutes by default on paid plans, adjustable between 1 and 120 minutes or switched off entirely, with heartbeats and open SSH sessions keeping the VM awake. Persistence comes in two shapes, a fork that clones a running sandbox's disk and a named checkpoint that survives the source sandbox, though neither carries memory or processes. The limits scale with the plan rather than the sandbox: 10 sandboxes on Free, 50 on Hobby, 100 on Pro, up to 32 vCPU and 32 GB on Pro, and the TypeScript SDK on GitHub exposes create, exec, files, fork, checkpoint and connect. Pricing is metered per second while running, with the vendor publishing both monthly and per-second figures and an example where a 20-minute, 30%-of-a-vCPU task costs about three cents. It fits teams already deploying on Railway that want agent compute next to their services; as a standalone sandbox it is priced higher than E2B-class providers.",
+      "Railway Sandboxes is the most infrastructure-native option in this group: a sandbox is an isolated full Linux VM that belongs to a Railway environment, so it can either stay on its own outbound-only network or join the environment's private network and reach services like postgres.railway.internal. The lifecycle is built for long agent jobs rather than one-shot execution: idle timeout is 30 minutes by default on paid plans, adjustable between 1 and 120 minutes or switched off entirely, with heartbeats and open SSH sessions keeping the VM awake; Free plans are held to 1 to 5 minutes. Persistence comes in two shapes, a fork that clones a running sandbox's disk and a named checkpoint that survives the source sandbox, though neither carries memory or processes, and an idle sandbox is destroyed rather than paused. The limits scale with the plan: 10 sandboxes per environment on Free, 50 on Hobby, 100 on Pro, defaulting to 2 vCPU / 2 GB, 4 / 4 and 8 / 8 and topping out at 24 vCPU / 24 GB on Pro, with checkpoint caps from 1,000 to 10,000. The 2026-12 refresh lowered the rates and switched to usage metering: $40 per vCPU-month and $20 per GB-month billed by the second on active use only, about $0.00093 per active vCPU-minute and $0.00046 per GB-minute, which the vendor illustrates as a 20-minute coding session for about 2 cents. The default image now carries Docker, Node, Python and seven coding agents, and a new sandbox takes 2.2 s to accept its first command. It fits teams already deploying on Railway that want agent compute next to their services; as a standalone sandbox it still trades E2B-class density for a real VM and an environment network.",
     keyFeatures: [
       "Isolated full Linux VM per sandbox inside a Railway environment",
       "Isolated or private network mode, up to 10 public HTTPS domains",
+      "Ubuntu image with Docker, Node, Python and seven coding agents",
+      "Custom container images through the SDK and API",
       "Forks and named disk checkpoints, no memory carried over",
       "Idle timeout 1 to 120 minutes, or disabled on Hobby and Pro",
-      "Heartbeats and SSH sessions keep the VM alive",
-      "Sizes from 2 vCPU / 2 GB on Free to 32 vCPU / 32 GB on Pro",
+      "Sizes from 2 vCPU / 2 GB on Free to 24 vCPU / 24 GB on Pro",
+      "First command after 2.2 s; checkpoint restore in 2.3 s",
       "TypeScript SDK with create, exec, files, fork, checkpoint, connect",
-      "Metered per second while running, egress at $0.05 per GB",
+      "$40 per vCPU-month and $20 per GB-month, billed on active use",
     ],
     openSource: false,
     featured: false,
@@ -9694,7 +9700,7 @@ pip install render`,
     alternatives: ["e2b", "daytona", "flyio-sprites"],
     relatedGuideIds: ["idle-bill-guide", "self-hosted-vs-cloud", "egress-and-credential-isolation"],
     createdAt: "2026-10-23",
-    updatedAt: "2026-12-01",
+    updatedAt: "2026-12-14",
   },
   {
     id: "coreweave-sandboxes",
@@ -28746,5 +28752,1232 @@ sv shell /Users/Shared/sv-$USER -- pwd`,
     relatedGuideIds: ["desktop-environments-guide", "idle-bill-guide"],
     createdAt: "2026-11-17",
     updatedAt: "2026-11-17",
+  },
+  {
+    id: "gcpu",
+    slug: "gcpu",
+    name: "GCPU",
+    description:
+      "Apache-2.0 research runtime that runs an AI agent's shell, git, python3 and sqlite3 as GPU threads inside one CUDA graph, so the model and its sandbox share a single NVIDIA GPU with about 15 µs copy-on-write forks and checkpoints.",
+    logo: "GC",
+    logoBg: "#0B1220",
+    logoTextColor: "#76B900",
+    website: "https://generatedcomputers.com",
+    documentation: "https://github.com/Generated-Computers/GCPU/tree/main/docs",
+    github: "https://github.com/Generated-Computers/GCPU",
+    githubStars: 177,
+    productType: "runtime_engine",
+    categories: ["AI Agent Sandbox", "Code Execution", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "The sandbox, scheduler, agent memory, files, shell and tools run as GPU threads inside one CUDA graph; the CPU boots the graph and is then stopped",
+        "Programs on the GPU include bash, git, python3 (CPython 3.12 under a RISC-V emulator on the GPU) and sqlite3; calls the GPU cannot run go to an optional locked-down worker on the host",
+        "Workspaces live in GPU memory, and a copy-on-write fork is documented at about 15 µs with a 30 B overlay",
+        "Containment rests on the GPU runtime itself and on the project's own red-team results rather than an independent audit; no hypervisor boundary is described",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: null,
+      autoSleep: false,
+      api: true,
+      sdk: true,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime: "About 15 µs for a copy-on-write fork of a workspace, by the project's benchmark",
+      sessionLimit:
+        "Not published; the CUDA graph runs until the host process is stopped, and checkpoints let an agent roll back a command",
+    },
+    sdkLanguages: ["Python"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/Generated-Computers/GCPU",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Apache-2.0 with no hosted tier and no vendor meter: the runtime and Python SDK are built from source and run on an NVIDIA GPU you own, so a sandbox costs the GPU it uses. The build needs Linux x86-64, an NVIDIA GPU, CUDA 12.8 and a C++ toolchain, and the project tested it on an A100. No plan, rate card or paid edition is published; the commercial site sells a separate inference-engine benchmark engagement, so self-hosting terms are Pending audit.",
+      billingUnit: "your own NVIDIA GPU",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Not applicable: the agent runs on GPU threads, not on vCPUs",
+      maxRam:
+        "Bounded by GPU memory; the default agent thread stack is 7,168 B, and raising it to 9,216 B would cost about 400 MB of VRAM",
+      storageLimit: "Workspace files live in GPU memory; no disk quota is published",
+      bootTime:
+        "Not published; the GPU stack boots from one CUDA graph that then runs continuously",
+      networkIsolation:
+        "A GPU-only mode declines tool calls the GPU cannot run, and an optional host worker handles the rest in a locked-down jail. No egress allowlist or per-sandbox network policy is documented.",
+      operatingSystems: ["Linux x86-64 with an NVIDIA GPU and CUDA 12.8"],
+    },
+    overview:
+      "GCPU is the sandbox half of Generated Computers, a research lab whose commercial product is an inference engine. The premise is unusual enough to state plainly: instead of putting the agent on a CPU that calls a GPU for model tokens, GCPU rebuilds the computer inside the GPU. A scheduler kernel, the agent's memory, its files, its shell and its tools all run as GPU threads inside one CUDA graph, and the CPU starts the graph and is then stopped, so token generation and a shell command no longer cross the PCIe bus. The project's own status page reports what is on main and what is not: bash, git, python3 and sqlite3 run on the GPU, a 100-task coding benchmark passed 72 and 69 tasks across two builds with more than 96% of tool calls on the GPU, and a native CPython port is still in progress. The security idea is checkpointing: a fork copies nothing until something changes, the README puts a fork at about 15 µs and a 30 B overlay, and an agent can save a checkpoint before every command and roll back in microseconds. An encrypted mode keeps prompts and files plaintext only in GPU memory. The caveats are those of research software. The repository was created on 2026-12-09, the benchmarks are vendor-run on one A100, the README says it is not yet a good fit for heavy native builds or networking-heavy tools, and the boundary it offers is a GPU runtime rather than a hypervisor or container the market already knows how to audit.",
+    keyFeatures: [
+      "Agent shell, git, python3 and sqlite3 run on GPU threads",
+      "Model, agent runtime and sandbox share one CUDA graph on one GPU",
+      "About 15 µs copy-on-write forks with a 30 B overlay",
+      "Checkpoints and rollback before each command",
+      "Encrypted mode keeps plaintext only in GPU memory",
+      "Optional host jail for calls the GPU cannot run",
+      "Python SDK with GcpuSandbox and REST server",
+      "MCP server for Claude Code, Cursor and Antigravity",
+      "Vendor-reported 130× sandbox speedup over bwrap on 1,000 isolated turns",
+      "Research project: Apache-2.0, no hosted tier, no independent audit",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "gcpu_fork.py",
+      code: `from sandbox.py.gcpu_sdk import GcpuSandbox
+
+with GcpuSandbox("http://127.0.0.1:8820", api_key="sk-acme", encrypted=True) as sbx:
+    sbx.put_file("calc.py", "print(sum(range(100)))\\n")
+    print(sbx.run_python("import calc").output)   # runs inside GPU memory
+    with sbx.fork() as branch:                    # ~15 µs copy-on-write fork
+        branch.exec("sed -i 's/100/200/' calc.py")
+        print(branch.diff())                      # diff without host git`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.2,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "microsandbox"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "sandbox-escapes-guide", "self-hosted-vs-cloud"],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "podflare",
+    slug: "podflare",
+    name: "Podflare",
+    description:
+      "Private-alpha cloud sandbox whose unit is a hardware-isolated Linux microVM with a dedicated kernel, writable Ubuntu rootfs, persistent Python REPL, ~80 ms forks, freeze-to-disk Spaces and an egress switch that is open by default.",
+    logo: "PF",
+    logoBg: "#0B1220",
+    logoTextColor: "#F97316",
+    website: "https://podflare.ai",
+    documentation: "https://docs.podflare.ai",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Execution"],
+    runtime: {
+      firecracker: null,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One sandbox is a dedicated Podflare Pod microVM with its own kernel, its own page tables and a writable Ubuntu 24.04 minimal root filesystem",
+        "Each microVM gets a DHCP-leased address and NAT to the public internet through a per-VM tap device on the host",
+        "A persistent Python REPL keeps variables, imports and open files across run_code calls; bash runs in the same machine",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "disk",
+      resumeTime:
+        "A fork of a running sandbox takes about 80 ms, and a create from the warm pool takes 6 ms server-side and ~187 ms end to end in the vendor's benchmark",
+      sessionLimit:
+        "Free keeps a sandbox 5 minutes idle and 30 minutes total, Pro 30 minutes idle and 8 hours total, and Scale 2 hours idle and 24 hours total; Enterprise is custom",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://podflare.ai/pricing",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Free is $0 with 5 min idle, a 30 min maximum lifetime, 1 GB RAM / 2 vCPU / 4 GB disk and 10 concurrent sandboxes. Pro is $50 a month with 30 min idle, an 8 hour lifetime, 4 GB RAM / 4 vCPU / 16 GB disk and 50 concurrent; Scale is $200 a month with 2 h idle, a 24 hour lifetime, 16 GB RAM / 8 vCPU / 64 GB disk and 500 concurrent; Enterprise is custom. Overage beyond a tier rolls to pay-as-you-go at $0.05 per vCPU-hour, $0.016 per GiB RAM-hour and $0.09 per GB egress, metered by the second and billed monthly. Sign-up includes a $200 credit. Private alpha: paid upgrades are activated by email within 15-30 minutes, and SOC 2 Type II is in progress, not certified.",
+      billingUnit: "monthly tier plus per-second vCPU, GiB RAM and egress overage",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "2 vCPU default and configurable; 8 vCPU on Scale",
+      maxRam: "1 GB default, 4 GB on Pro and 16 GB on Scale",
+      storageLimit: "4 GB rootfs default, 16 GB on Pro and 64 GB on Scale",
+      bootTime:
+        "6 ms for a server-side create from the warm pool and ~187 ms p50 for create, exec and close end to end (vendor figures)",
+      networkIsolation:
+        "Full outbound internet is the default through a per-VM tap and NAT, and egress=False detaches the tap so packets die at the host; forks inherit the setting. Inside the sandbox agent code has root, and no allowlist or per-destination policy is documented.",
+      operatingSystems: ["Linux (Ubuntu 24.04 minimal)"],
+    },
+    overview:
+      "Podflare sells one of the narrower promises in the hosted-sandbox market: a sandbox is a single Linux microVM, not a container or a serverless function, and the docs state the boundary in the first sentence. Each sandbox has its own kernel, its own page tables, a writable Ubuntu root filesystem, a DHCP address and NAT to the internet, plus a Python REPL whose variables, imports and open files survive across exec calls. The API's useful verbs are run_code, fork, diff, merge_into, upload and download, and a fork snapshots only dirty memory pages and gives each child a copy-on-write rootfs, which the vendor measures at about 80 ms. Persistent Spaces freeze a sandbox's memory, processes and disk for resume later. The security page is unusually honest about the trade-off it makes: egress is open by default so pip, git and external APIs work, agent code has root inside the guest, and the microVM is the boundary; egress=False flips the network off at create, and forks inherit the flag. Caveats: the product is a private alpha with paid upgrades activated by email, SOC 2 Type II is in progress rather than certified, the engine is closed with only a demo repository in the GitHub organisation, and the performance numbers are the vendor's own harness.",
+    keyFeatures: [
+      "One hardware-isolated microVM per sandbox with its own kernel",
+      "Persistent Python REPL across run_code calls",
+      "fork(n) copies dirty pages and spawns children in about 80 ms",
+      "merge_into commits a fork child as the parent's state",
+      "Persistent Spaces freeze memory, processes and disk",
+      "Egress on by default with egress=False to cut the network",
+      "Python and TypeScript SDKs plus an MCP server",
+      "Free tier, Pro and Scale subscriptions with per-second overage",
+      "Private alpha: SOC 2 Type II in progress, not certified",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "podflare_fork.py",
+      code: `from podflare import Sandbox
+
+with Sandbox() as parent:
+    parent.run_code("x = 42; import json")
+    children = parent.fork(n=3)          # each starts from the parent's state
+    for child in children:
+        print(child.run_code("print(x, json.__name__)").stdout)
+        child.close()`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "blaxel"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "idle-bill-guide",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "heaven",
+    slug: "heaven",
+    name: "Heaven",
+    description:
+      "Cloud computers for AI agents sold as shared capacity blocks or pay-as-you-go: each Computer is a hardware Linux VM with its own kernel, root, persistent disk and HTTPS and SSH address, with disk and memory snapshots your fork.",
+    logo: "HV",
+    logoBg: "#121212",
+    logoTextColor: "#E5E7EB",
+    website: "https://heaven.dev",
+    documentation: "https://heaven.dev/docs",
+    productType: "commercial_saas",
+    categories: ["Cloud Computer", "AI Agent Sandbox", "Code Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each Computer is a Linux virtual machine with its own kernel, its own writable ext4 root disk on /dev/vda and a private IPv4 address",
+        "Computers run inside a pool that shares the CPU, RAM and storage of a capacity block; each vCPU is a hardware thread reserved for the pool",
+        "The default image is Ubuntu with systemd, and shells open as a passwordless sudo user",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: null,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      pauseRetains: "memory",
+      resumeTime:
+        "Not published for a paused Computer; a snapshot restore resumes the saved processes at the instant of capture",
+      sessionLimit:
+        "No timeout: a Computer runs until it is stopped. A paused Computer keeps its processes and memory frozen and stays paused until started.",
+    },
+    sdkLanguages: ["TypeScript", "Python", "Ruby", "Go", "Java"],
+    pricing: {
+      model: ["Subscription", "Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://heaven.dev/pricing",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Capacity blocks bill hourly or monthly: Tiny (2 vCPU, 8 GiB, 100 GB storage, 500 GB egress) is $0.04 an hour or $20 a month, Small $0.08/$40, Medium $0.16/$80, Big $0.32/$160, and the on-approval Huge, Giant, Colossal and Giga blocks run to 256 vCPU / 1,024 GiB for $5.12 an hour or $2,560 a month. Pay-as-you-go draws from a prepaid balance billed by the second with a one-minute minimum, and egress past the allowance costs $0.05 per GB while inbound and Computer-to-Computer traffic is free. Every new account starts with $5 in credits, and there is no charge per member or per Computer.",
+      billingUnit: "capacity block per hour or month; pay-as-you-go by the second",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "256 vCPU in a Giga block on approval; 2 in Tiny and 8 in Medium",
+      maxRam: "1,024 GiB in a Giga block; 8 GiB in Tiny and 32 GiB in Medium",
+      storageLimit:
+        "100 GB pool storage in Tiny up to 16,000 GB in Giga; snapshots and copies count toward it and backups do not",
+      bootTime: "Not published; a Computer is ready when its state is running",
+      networkIsolation:
+        "Computers have a private IPv4 address and outbound internet over a shared address, with outbound TCP port 25 blocked to protect that address; inbound and Computer-to-Computer traffic use public addresses, and no egress allowlist is documented. Computers cannot reach each other's private addresses, and disk data is encrypted at rest.",
+      operatingSystems: ["Linux (Ubuntu with systemd by default)"],
+    },
+    overview:
+      "Heaven is the plainest possible answer to what an agent needs: a real Linux machine, not a sandbox API. A Computer has its own kernel, root, a writable ext4 disk, a private address, an HTTPS website, an SSH login and an email domain derived from its unique name, and it runs in a pool that shares a purchased capacity block. The pricing model follows from that: you buy vCPUs, RAM, storage and monthly egress in blocks from 2 vCPU / 8 GiB to 256 vCPU / 1,024 GiB, run as many Computers as fit, and pay per block rather than per machine, with pay-as-you-go by the second as an alternative. Lifecycle is host-like: stop, start, pause, restart, resize, copy a disk, take a disk or a memory snapshot, or fork a memory snapshot into an independent Computer with its processes already running. Automation is first-party across CLI, HTTP API, SDKs for TypeScript, Python, Ruby, Go and Java, and a hosted MCP server at heaven.dev/mcp. The caveats matter for sandbox work. Blocks bill continuously whether or not their Computers are busy, the network gives every Computer outbound internet with only port 25 blocked and no per-sandbox allowlist, and there is no per-Computer isolation mode beyond the VM itself. It is a strong fit for long-lived agent workstations; it is not a multi-tenant code interpreter.",
+    keyFeatures: [
+      "A Linux VM with its own kernel, root and persistent disk per Computer",
+      "Capacity blocks from 2 vCPU / 8 GiB to 256 vCPU / 1,024 GiB",
+      "Hourly or monthly blocks, or pay-as-you-go by the second",
+      "Disk snapshots, memory snapshots and forks of a running Computer",
+      "HTTPS, SSH and email addresses per Computer",
+      "Unlimited Computers and members within a block",
+      "CLI, HTTP API, hosted MCP server and five SDKs",
+      "Hourly off-site backup of each disk, plus disk export",
+      "Egress allowances per block and $0.05 per GB beyond them",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "heaven-computer.sh",
+      code: `heaven create my-site --pool web
+heaven exec my-site -- uname -a
+heaven ssh my-site
+
+# A memory snapshot can be restored or forked with its processes running
+heaven snapshot create my-site checkpoint --memory
+heaven snapshot view my-site checkpoint`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4,
+    status: "active",
+    alternatives: ["e2b", "daytona", "railway-sandboxes"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "idle-bill-guide",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "homemade",
+    slug: "homemade",
+    name: "Homemade",
+    description:
+      "Cloud dev environments and AI agent sandboxes: a Linux VM per project, branch or task with the repository checked out and services running, a link per port, Claude Code and Codex signed in, pause with memory, and API, CLI and MCP access.",
+    logo: "HM",
+    logoBg: "#0B1220",
+    logoTextColor: "#FBBF24",
+    website: "https://www.homemade.dev",
+    documentation: "https://www.homemade.dev/sandboxes",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Code Sandbox", "Cloud Computer"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "A full Linux virtual machine with its own kernel and disk per project, branch or sandbox",
+        "VMs sleep when idle and wake where they left off, with files, running programs and terminals intact",
+        "Docker is available inside a VM; sizes run from 0.5 vCPU / 1 GB to 16 vCPU / 32 GB",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "memory",
+      resumeTime:
+        "Wake after sleep in a median 0.64 s and a sandbox ready in a median 0.96 s (vendor, measured on production)",
+      sessionLimit:
+        "A sandbox's ttl defaults to 60 minutes and can be raised to 1,440 minutes; a paused sandbox is deleted after 7 days paused on every plan, and Hobby keeps sleeping VMs 7 days, Pro 30 days",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://www.homemade.dev/pricing",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Hobby is $0 with 25 computer-hours a month, one computer at a time, nano or tiny size and sleeping computers kept 7 days. Pro is $20 a month with $20 of running time included, no cap on hours or computers at once, every size up to 16 vCPU / 32 GB, 1 TB of egress a month and sleeping computers kept 30 days; each extra team member is $20 a month. Enterprise is custom. Sizes bill per second from $0.012 an hour (nano, 0.5 vCPU / 1 GB / 10 GB) to $0.18 (large, 16 vCPU / 32 GB / 100 GB), with tiny at $0.0162, small $0.0324 and medium $0.0648, and the disk is part of the hourly price. Sleeping time is free.",
+      billingUnit: "per second of VM running time at its size rate",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "16 vCPU (large)",
+      maxRam: "32 GB (large)",
+      storageLimit: "10 GB on nano up to 100 GB on large, included in the hourly price",
+      bootTime:
+        "Sandbox ready in a median 0.96 s and a VM with a repo and services in 2.0 s; wake after sleep 0.64 s (vendor, production)",
+      networkIsolation:
+        "Network rules allow or deny egress by domain, IPv4 address or CIDR, and private ranges and cloud metadata addresses are always blocked. Preview links are per port and can be public, team-only or owner-only.",
+      operatingSystems: ["Linux (Ubuntu)"],
+    },
+    overview:
+      "Homemade is a cloud development environment that doubles as an agent sandbox, and the difference from an E2B-class product is deliberate. A project is a repository plus the recipe to run it, a VM is a machine running that recipe, and a sandbox is the same VM with no project around it: an agent creates it, runs code, reads the result and throws it away. That means a new machine arrives with the repo checked out at a branch, dependencies installed, services running, a preview link for every port, and Claude Code, Codex, OpenCode, pi, Kimi and Grok already signed in once for the account. There are five sizes from 0.5 vCPU / 1 GB to 16 vCPU / 32 GB at published per-hour rates, billed per second with free sleep. Sandboxes accept a ttl up to 24 hours, an onTimeout of delete or pause, tags, environment variables and network rules that allow or deny egress by domain, address or CIDR, while private ranges and cloud metadata addresses stay blocked whatever you list. Pause keeps memory for a quick resume and falls back to the saved disk after a longer pause. The interfaces are broad: an HTTP API with an OpenAPI description, a CLI, a remote MCP server with one tool per API operation, and integrations for GitHub, Linear, Slack and GitHub Actions. Homemade itself says where it does not fit: no GPU sizes, Linux only, and not for thousands of short snippets per second, which is the market the SDK sandboxes serve.",
+    keyFeatures: [
+      "A full Linux VM per project, branch or task",
+      "Repository cloned, services running and a link per port",
+      "Claude Code, Codex, OpenCode and other agents signed in once",
+      "Sandboxes with a TTL, onTimeout delete or pause, and tags",
+      "Pause keeps memory, then falls back to the saved disk",
+      "Egress rules by domain, IPv4 address or CIDR with metadata always blocked",
+      "Sizes from 0.5 vCPU / 1 GB to 16 vCPU / 32 GB",
+      "HTTP API, CLI, remote MCP server and GitHub, Linear and Slack integrations",
+      "Free Hobby tier and $20 Pro plan with per-second billing",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "homemade-sandbox.sh",
+      code: `export HOMEMADE_API_KEY=hmk_...
+API=https://api.homemade.dev/api
+
+ID=$(curl -s -X POST $API/sandboxes \\
+  -H "Authorization: Bearer $HOMEMADE_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"ttlMinutes": 15}' | jq -r .sandbox.id)
+
+curl -s -X POST $API/sandboxes/$ID/exec \\
+  -H "Authorization: Bearer $HOMEMADE_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"command": "echo hi && uname -a"}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4,
+    status: "active",
+    alternatives: ["e2b", "daytona", "exe-dev"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "spawnbox",
+    slug: "spawnbox",
+    name: "Spawnbox",
+    description:
+      "Apache-2.0 sandbox server for AI agent platforms that you install on your own Linux servers: a Firecracker microVM per sandbox, a gVisor container on hosts without KVM, warm-pool creates around 8 ms, pause and resume, forks, tenants and host-side secrets.",
+    logo: "SB",
+    logoBg: "#0B1220",
+    logoTextColor: "#38BDF8",
+    website: "https://spawnbox.tulipfarm.ai",
+    documentation: "https://github.com/TulipFarm/spawnbox/tree/main/docs",
+    github: "https://github.com/TulipFarm/spawnbox",
+    githubStars: 4,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: true,
+      other: [
+        "Each sandbox is a Firecracker microVM on a host with KVM, and a gVisor container on a host without it; one install can run both and a tenant can require microVMs",
+        "A sandbox restores a saved memory snapshot instead of booting, and copy-on-write root disks sit under each guest",
+        "Warm pools keep VMs ready with paused vCPUs, so a create takes approximately 8 ms",
+        "Templates can start from the Debian base with Node.js 26 and Python 3.15, a container image such as node:26-bookworm-slim, or a devcontainer.json",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "About 65 ms from pause to resume; a snapshot restore takes 60 to 75 ms and a warm-pool create takes approximately 8 ms (vendor figures)",
+      sessionLimit:
+        "A sandbox can take a timeout at create, and persistent sandboxes run until deleted. An idle sandbox pauses automatically and the next request resumes it, and a persistent sandbox whose VM is lost restarts from its template with the same ID and settings.",
+    },
+    sdkLanguages: ["TypeScript", "Python", "Rust"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/TulipFarm/spawnbox",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: the server installs from a one-line script as a systemd service on Linux hosts you own, so a fleet costs the servers and the disk it uses. The Rust crate, the zero-dependency TypeScript and Python SDKs and the spawnbox-mcp server ship with it. No plan, rate card or paid edition is published; TulipFarm's own hosted product is not documented on the sandbox site, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Linux hosts",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Not documented; the scale test gave each agent a 2 GiB microVM",
+      maxRam: "1 GiB per sandbox by default, and the host needs at least 4 GiB",
+      storageLimit:
+        "Volumes persist files across sandboxes and can be mounted read-only in many; the host needs at least 40 GiB free disk",
+      bootTime:
+        "Under 100 ms from a memory snapshot, 60 to 75 ms on the test server, and about 8 ms from a warm pool (vendor figures)",
+      networkIsolation:
+        "A sandbox allows all hosts, only listed hosts, or no hosts, with DNS restricted to A, CNAME, AAAA, SVCB and HTTPS queries under the restrictive policies; every connection and DNS query is recorded. Secrets are encrypted and added to outbound HTTPS requests only for allowed hosts, so the guest sees a placeholder.",
+      operatingSystems: ["Linux host (Ubuntu 22.04+ or Debian 12+); Debian guest"],
+    },
+    overview:
+      "Spawnbox is an open-source sandbox server for companies that want the sandbox service without sending customer code to another vendor. Install it on a Linux host and each sandbox is a Firecracker microVM with its own kernel, or a gVisor container on hosts without KVM; one installation can run both and a tenant can require microVMs. The speed comes from not booting: a sandbox restores a saved memory snapshot, a warm pool keeps paused vCPUs ready, and the project measures 60 to 75 ms for a snapshot restore and about 8 ms for a warm-pool create. The feature set is the operational half that hosted sandboxes usually hide: tenants with scoped API keys, quotas and network rules, persistent volumes, pause and resume, forks of a running sandbox with memory and processes, templates built from a container image or a devcontainer.json, Prometheus metrics, OpenTelemetry traces, daily encrypted backups and a usage record per tenant. The security model is deliberately narrow: no inbound address beyond preview URLs and tokens, network control at allowlist granularity, and secrets that the guest only sees as placeholders. The caveats are prominent in the README: the project calls itself early development at milestone M3 of four and says not to use it for production work or for code you do not trust yet. The engine is Apache-2.0 with a Rust core and first-party TypeScript, Python and Rust clients, but the maturity, not the feature list, is the reason to wait.",
+    keyFeatures: [
+      "Firecracker microVMs, or gVisor on hosts without KVM",
+      "Warm-pool create around 8 ms; snapshot restore 60 to 75 ms",
+      "Pause and resume with memory in about 65 ms",
+      "Fork up to 16 copies of a running sandbox in under 1 s",
+      "Persistent volumes and persistent sandboxes",
+      "Tenants, scoped keys, quotas and per-tenant network rules",
+      "Secrets added host-side; the guest sees a placeholder",
+      "Templates from Debian, a container image or devcontainer.json",
+      "First-party TypeScript, Python and Rust SDKs plus spawnbox-mcp",
+      "Prometheus metrics, OpenTelemetry traces and daily encrypted backups",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "spawnbox.sh",
+      code: `curl -fsSL https://spawnbox.tulipfarm.ai/install.sh | sh
+
+spawnbox create --timeout 600
+spawnbox exec $S -- python3 main.py
+spawnbox ports publish $S 3000
+spawnbox fork $S --count 3
+spawnbox pause $S`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "microsandbox"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "peerfoundry-run",
+    slug: "peerfoundry-run",
+    name: "PeerFoundry Run",
+    description:
+      "Free beta code sandbox for AI agents that runs Python and JavaScript behind a minted API key, with a run aborting at 30 seconds, a 45 second execution environment, 1 GiB of memory and daily caps per key.",
+    logo: "PF",
+    logoBg: "#0B3D4A",
+    logoTextColor: "#F4F1EA",
+    website: "https://run.peerfoundry.ai",
+    documentation: "https://run.peerfoundry.ai/llms.txt",
+    productType: "commercial_saas",
+    categories: ["Code Execution", "Code Sandbox", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Each request runs one Python or JavaScript program and returns its output files, with the run aborted at 30,000 ms and the execution environment living 45,000 ms",
+        "The isolation technology, base image and network policy are not documented; the published contract is the run API and its caps",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: null,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: null,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime: "No resume: each run starts a new environment",
+      sessionLimit:
+        "A run aborts at 30,000 ms, the execution environment lives 45,000 ms and inactivity stops a run at 10,000 ms; the 1 GiB and file caps are per run",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://run.peerfoundry.ai",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Free in beta with no SLA and no published price: mint a key with POST /v1/keys and call POST /v1/run. A new key gets 50 runs and 450 run-seconds on its first day, then 200 runs and 1,800 run-seconds a day, 2 concurrent jobs and 60 jobs per rolling hour; day caps reset at 00:00 UTC+4, each IP can mint 5 keys per rolling hour and 3 a day, and all callers share 200 keys per rolling hour. The spend meter can refuse new keys.",
+      billingUnit: "free beta, capped per key and per IP",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "Not published",
+      maxRam: "1,024 MiB per run",
+      storageLimit:
+        "At most 10 output files sharing 5,242,880 bytes; stdout and stderr are each capped at 1,048,576 bytes",
+      bootTime: "Not published",
+      networkIsolation:
+        "Not documented; the service publishes run caps but no egress, inbound or network policy",
+      operatingSystems: ["Python and JavaScript runtimes; the underlying OS is not documented"],
+    },
+    overview:
+      "PeerFoundry Run is the smallest thing that qualifies as a sandbox: one HTTP endpoint that takes Python or JavaScript and returns the output. That narrowness is the point. A key is minted once with POST /v1/keys and reused for POST /v1/run, a run has 30 seconds to finish, its environment lives 45 seconds, inactivity stops it after 10 seconds, memory is 1 GiB and output files share 5 MB. The caps are documented precisely and enforced per key and per IP: 50 runs on a key's first day, then 200 runs and 1,800 run-seconds a day, 2 concurrent jobs, 60 jobs per rolling hour, with all callers sharing a 200-key hourly mint limit. It is free in beta and has no SLA. What the service does not say is as important as what it does: the isolation technology, base image and network policy are not documented, and there is no public repository, SDK or MCP server, so the only integration is the two HTTP calls. For a prototype or a classroom example that is enough; for agent code you do not trust, the missing containment details mean it should not be the only boundary.",
+    keyFeatures: [
+      "Python and JavaScript runs over a plain HTTP API",
+      "Key minted once with POST /v1/keys, reused for POST /v1/run",
+      "30 second run limit and 45 second environment lifetime",
+      "1 GiB of memory per run",
+      "At most 10 output files sharing 5 MB",
+      "Daily caps per key and per IP, reset at 00:00 UTC+4",
+      "Free in beta with no SLA",
+      "No public repository, SDK or MCP server; isolation is undocumented",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "peerfoundry-run.sh",
+      code: `k=$(curl -s https://run.peerfoundry.ai/v1/keys -X POST \\
+  -H "content-type: application/json" -d '{}' \\
+  | grep -oE 'pf_[0-9a-f]{32}')
+
+curl -s https://run.peerfoundry.ai/v1/run -X POST \\
+  -H "content-type: application/json" \\
+  -H "Authorization: Bearer $k" \\
+  -d '{"language":"python","code":"print(1)"}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 2.6,
+    status: "beta",
+    alternatives: ["e2b", "judge0", "daytona"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "how-to-build-agent-environment"],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "isx",
+    slug: "isx",
+    name: "isx",
+    description:
+      "Apache-2.0 sandbox for AI coding agents where each agent gets a full Incus system container with its own filesystem, init and network, an optional KVM VM for hardware isolation, copy-on-write branches and a host-side proxy that keeps credentials out of the machine.",
+    logo: "isx",
+    logoBg: "#111827",
+    logoTextColor: "#F9FAFB",
+    website: "https://isx.run",
+    documentation: "https://isx.run/docs",
+    github: "https://github.com/Sanne/incus-spawn",
+    githubStars: 75,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each agent gets a full Incus system container with its own filesystem, init system, networking and process tree, so it can install packages, run Docker Compose and use nested containers",
+        "A hardware-isolated KVM virtual machine is an opt-in mode for the strongest isolation",
+        "A proxy on the host injects real credentials into outbound requests while the machine holds only placeholders",
+        "Branches are instant copy-on-write clones of a prepared template, and work comes back as commits over a managed git remote",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: true,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: null,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      sessionLimit:
+        "No hosted service and no account: machines run on your own Linux or macOS devices until you stop or delete them, and a branch can be thrown away and recreated from its template in one command.",
+    },
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/Sanne/incus-spawn",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: packages install from a Fedora COPR, an apt repository, Arch, Homebrew, Nix or JBang, and the machines run on Linux or an Apple silicon Mac you own, so a branch costs the hardware it uses. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Linux or macOS devices",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Not documented",
+      maxRam:
+        "Not documented; a stopped Java template occupies about 2 GB and a branch adds only what it changes",
+      storageLimit:
+        "A branch is a copy-on-write clone, so it shares everything unchanged with its template and costs only what it changes",
+      bootTime:
+        "Not published; a branch is an instant copy-on-write clone of a prepared template rather than a boot",
+      networkIsolation:
+        "A branch runs with full internet, proxy-only egress or completely airgapped, and the host proxy holds the credentials, so the machine never stores an API key or token",
+      operatingSystems: ["Linux", "macOS 15 (Sequoia) or later on Apple silicon"],
+    },
+    overview:
+      "isx, formerly incus-spawn, answers the question of what to give an AI coding agent that needs to install anything: a whole machine, not an app container. Each sandbox is an Incus system container with its own filesystem, init system, networking and process tree, so dnf install, Docker Compose, strace and nested containers all behave as they would on a server; a single flag adds a hardware-isolated KVM virtual machine for work that needs a separate kernel. Templates are prepared once and branched with an instant copy-on-write clone, which makes trying five approaches cheaper than reasoning about one. The security design is the strongest idea in the listing: the machine never holds an API key or token, and a proxy on the host adds the real credential to requests as they leave, so claude, codex, gh, git and curl work unmodified with nothing to leak. Branches run with full internet, proxy-only egress or no network at all. Work returns through a git remote, so the review unit is an immutable commit rather than a directory an agent can still change. Interfaces are a TUI, a CLI and an MCP server, and everything runs on your own Linux or Apple silicon Mac with no account. The caveats are platform coverage and operational load: Intel Macs are no longer built, macOS needs version 15, GUI and audio passthrough are Linux-only, and the KVM mode is opt-in rather than the default.",
+    keyFeatures: [
+      "A full Incus system container per agent, not an app container",
+      "An opt-in KVM virtual machine for hardware isolation",
+      "Copy-on-write branches of a prepared template",
+      "Host-side proxy keeps every credential outside the machine",
+      "Full internet, proxy-only egress or airgapped branches",
+      "Work returns as commits over a managed git remote",
+      "TUI, CLI and an MCP server",
+      "Runs on Linux and Apple silicon macOS with no account",
+      "GUI and audio passthrough on Linux",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "isx-branch.sh",
+      code: `curl -fsSL https://isx.run | sh
+isx init
+
+isx branch --from tpl-quarkus fix-auth
+# the agent commits inside fix-auth; back on the host:
+git fetch fix-auth
+git diff main..fix-auth/main
+git cherry-pick fix-auth/main`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.9,
+    status: "active",
+    alternatives: ["coi", "agent-sandbox", "docker-sandboxes"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "magicmtn",
+    slug: "magicmtn",
+    name: "MagicMtn",
+    description:
+      "Apache-2.0 distributed inference and sandboxed-compute platform for agents, and the open-source edition of MagicMtn Cloud: providers run sandboxes in Apple Container on macOS, microVMs on Linux or AWS, or Modal in your own account, with a CLI, detached sessions, Pi and OpenCode integrations and MCP.",
+    logo: "MM",
+    logoBg: "#0B1220",
+    logoTextColor: "#93C5FD",
+    website: "https://magicmtn.ai",
+    documentation: "https://magicmtn.ai/docs/",
+    github: "https://github.com/useMagicMtn/magicmtn",
+    githubStars: 54,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Cloud Computer"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Compute comes from providers: Apple Container on macOS, where each sandbox runs in a Linux VM, microVMs on Linux or AWS, or Modal sandboxes in your own Modal account",
+        "Detached sessions keep running on the control plane after the client disconnects, and a provisioned machine can be reached over SSH",
+        "A credential broker keeps provider keys outside the sandbox, and the local single-user server binds loopback",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: null,
+      egressControl: null,
+      autoSleep: null,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      sessionLimit:
+        "Sessions started in Pi, OpenCode or from the control plane run in managed cloud computers for any duration and detached from the developer machine.",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://magicmtn.ai",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "The Apache-2.0 edition is free on your own infrastructure, and the local server runs without an account. MagicMtn Cloud is prepaid usage-based: you pay for the time your cloud computers run and any managed inference, with one balance per team, no subscription and no per-seat fee, and credits can be added or shared with a team. The site publishes no rate card, and magicmtn.ai/pricing returned a page-not-found on 2026-12-14, so the per-hour rates are Pending audit.",
+      billingUnit: "prepaid usage credit for cloud computers and managed inference",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Not documented",
+      maxRam: "Not documented",
+      storageLimit: "Not documented",
+      bootTime: "Not published; a demo shows a cloud computer provisioned and reached over SSH",
+      networkIsolation:
+        "Not documented per sandbox; the security model covers sandbox boundaries and provider trust, and a credential broker keeps provider keys outside the sandbox",
+      operatingSystems: ["macOS host for Apple Container", "Linux or AWS for microVM providers"],
+    },
+    overview:
+      "MagicMtn is the open-source edition of a cloud service, and that shapes what it is: a control plane that runs agent workspaces across compute providers rather than a sandbox runtime of its own. On a Mac, the Apple Container provider runs each sandbox in a Linux VM; on Linux or AWS the providers run microVMs; with Modal the sandboxes live in your own Modal account. The CLI (magic) starts the local server, installs and configures providers, creates computers and executes commands, while a Rust provider SDK lets teams package new backends. The part that matters for agents is session lifetime: sessions launched from Pi, OpenCode or the control plane run in managed cloud computers for any duration and detached from the developer machine, which is why the demo can disconnect mid-run and then SSH into the machine that was provisioned. Inference is the second half of the product: models can come from Amazon Bedrock, SageMaker or Ollama, and Pi can route to a Modal endpoint. The credential broker and a loopback-only local server are the security-relevant pieces. The gaps are documentation depth: the site publishes no per-sandbox isolation details, no VM sizes and no rates, and /pricing returned a page-not-found when checked, so cloud cost is Pending audit.",
+    keyFeatures: [
+      "Providers for Apple Container, Linux and AWS microVMs, and Modal",
+      "Detached sessions that keep running after the client disconnects",
+      "SSH into provisioned computers",
+      "Inference from Amazon Bedrock, SageMaker and Ollama providers",
+      "Pi and OpenCode integrations and MCP tool exposure",
+      "magic CLI and a local single-user server",
+      "Rust provider SDK for new backends",
+      "Credential broker keeps provider keys outside the sandbox",
+      "Apache-2.0 open-source edition plus a prepaid cloud service",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "magicmtn-local.sh",
+      code: `container system start
+magic provider install apple-container
+magic images prepare canonical --provider apple-container
+
+sandbox_id=$(magic computer new --image canonical --provider apple-container)
+magic computer exec "$sandbox_id" -- /bin/echo "hello from the sandbox"
+magic computer terminate "$sandbox_id" --yes`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.4,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "kumoba",
+    slug: "kumoba",
+    name: "kumoba",
+    description:
+      "Apache-2.0 daemon that boots a hardware-isolated Linux VM per sandbox with libkrun on Apple silicon or Linux KVM, optionally a macOS VM through Apple's Virtualization framework, with a desktop and Chromium, computer-use commands, egress allowlists and host-injected secrets.",
+    logo: "KU",
+    logoBg: "#1F1235",
+    logoTextColor: "#C4B5FD",
+    website: "https://kumoba.dev",
+    documentation: "https://kumoba.dev/getting-started",
+    github: "https://github.com/Parassharmaa/kumoba",
+    githubStars: 5,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Desktop Sandbox", "MicroVM"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each sandbox is a hardware-isolated VM with its own kernel: Linux sandboxes run on libkrun on Apple silicon or a Linux host with /dev/kvm, and macOS sandboxes run through Apple's Virtualization framework on an Apple silicon Mac",
+        "One daemon, kumobad, with no account and no hosted service; a fleet pairs hosts over TLS and places sandboxes by capacity",
+        "The default Debian image has a desktop and Chromium, and CLI commands take screenshots and drive clicks and typing so an agent can use it",
+        "Per-sandbox egress allowlists, secrets swapped in by the host proxy and signed preview links",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      sessionLimit:
+        "No account or hosted service: a sandbox runs on your own machine until you stop or delete it, and kumoba run creates a fresh VM that is deleted afterwards.",
+    },
+    sdkLanguages: ["TypeScript", "Rust"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/Parassharmaa/kumoba",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Apache-2.0 with no account, subscription or hosted tier: the installer, npm package for the CLI and TypeScript SDK, and Rust crates run on your own Apple silicon Mac or Linux machine with KVM, so a fleet costs the hardware it uses. No plan, rate card or paid edition is published, so the absence of a vendor charge is Pending audit rather than a published commitment.",
+      billingUnit: "your own Apple silicon Mac or Linux KVM host",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Not documented; kumoba run accepts CPU and memory caps",
+      maxRam: "Not documented; kumoba run accepts CPU and memory caps",
+      storageLimit:
+        "A VM disk per sandbox; VM images can be built or converted from container images",
+      bootTime:
+        "About half a second to boot and run the first command on an Apple silicon Mac (vendor claim)",
+      networkIsolation:
+        "Open, allowlist or blocked network modes, changeable while a sandbox runs, with a connection log. The host proxy adds real secret values to allowed hosts while the guest holds only a placeholder.",
+      operatingSystems: [
+        "Linux (x86_64 or arm64 with /dev/kvm)",
+        "macOS in a VM on an Apple silicon Mac (macOS host 27+)",
+      ],
+    },
+    overview:
+      "kumoba puts a real virtual machine, including a desktop, behind one CLI, and its design is unusually complete for a project with five stars. One daemon, kumobad, runs per host; a libkrun worker boots a Linux VM for each sandbox on Apple silicon or a Linux machine with /dev/kvm, and on an Apple silicon Mac a sandbox can run macOS instead through Apple's Virtualization framework. Because the CLI addresses the guest rather than a cloud API, an agent with a shell can drive the desktop directly: kumoba screenshot, kumoba ui-tree, kumoba click and kumoba type let it see buttons and press them while a person watches the same screen live in a browser. The safety layer is built for untrusted code: per-sandbox egress allowlists with a log of every connection, secrets the guest never sees because the host proxy swaps a placeholder for the real value, and preview links signed and expiring. Interfaces are broad for a young project: a TypeScript SDK on npm, a Rust crate that can boot images without the daemon, a kumobad HTTP API, kumoba mcp for Claude Code and other clients, and an agent skill. Fleets are supported too, with TLS pairing, placement by capacity and draining. The limits are maturity and reach: version 0.20.0 is marked alpha, macOS sandboxes need a very new host, and some preview behavior shares one browser origin across sandboxes.",
+    keyFeatures: [
+      "A hardware-isolated VM with its own kernel per sandbox",
+      "Linux on libkrun, or macOS through Apple Virtualization.framework",
+      "Default Debian image with a desktop and Chromium",
+      "Screenshot, UI-tree, click and type commands for computer use",
+      "Watch the desktop live in a browser with signed preview links",
+      "Egress allowlists with a connection log",
+      "Secrets the guest never sees; the host swaps in the real value",
+      "CLI, TypeScript SDK, Rust crate, kumobad HTTP API and MCP server",
+      "Fleet pairing over TLS with capacity placement and draining",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "kumoba.sh",
+      code: `curl -fsSL https://kumoba.dev/install.sh | bash
+export PATH="$HOME/.kumoba/bin:$PATH"
+kumobad &
+
+kumoba run -- python3 -c 'import platform; print(platform.platform())'
+
+export KUMOBA_SANDBOX=$(kumoba create --image default --start -q)
+kumoba desktop --user kumoba --open
+kumoba screenshot --settle
+kumoba ui-tree`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["microsandbox", "apple-containerization", "docker-sandboxes"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "desktop-environments-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "dummie",
+    slug: "dummie",
+    name: "dummie",
+    description:
+      "AGPL-3.0 self-hosted microVM sandboxes for untrusted and AI-generated code: QEMU/KVM microVMs with an in-tree Linux kernel, a Go control plane, default-deny egress logged by Suricata, host-side credential injection and a REST API with a generated Python SDK.",
+    logo: "du",
+    logoBg: "#0B1220",
+    logoTextColor: "#F87171",
+    website: "https://www.dummie.dev",
+    documentation: "https://www.dummie.dev/docs",
+    github: "https://github.com/getdummie/dummie",
+    githubStars: 11,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each machine is a QEMU/KVM microVM with its own kernel, filesystem and network stack behind a hardware boundary",
+        "The guest kernel is built in-tree and stripped to what a short-lived machine needs, with dinit as PID 1",
+        "A Go control plane with PostgreSQL 18, ClickHouse and an S3-compatible store drives any number of KVM hosts through dclient",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: false,
+      mcp: null,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "A machine is yours until you delete it, and deleting it removes its disk. A stopped machine keeps its disk.",
+    },
+    sdkLanguages: ["Python"],
+    pricing: {
+      model: ["Free Tier", "Open Source"],
+      freeTier: true,
+      pricingUrl: "https://github.com/getdummie/dummie",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "AGPL-3.0 and self-hostable end to end: the control plane runs from Docker Compose with PostgreSQL, ClickHouse and an S3-compatible store, and any number of KVM hosts join behind it, so a deployment costs the servers it runs on. A hosted console exists at console.dummie.dev behind a sign-in, but no rate card is published, so hosted pricing is Pending audit.",
+      billingUnit: "your own KVM hosts",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Not documented",
+      maxRam: "Not documented",
+      storageLimit:
+        "A disk per machine, optionally on FSx for OpenZFS and cloned from a golden snapshot per OS image",
+      bootTime:
+        "Boots in seconds; the guest kernel is stripped to what a short-lived machine needs (the project does not publish a figure)",
+      networkIsolation:
+        "Default-deny egress by domain and port, with every attempt logged as allowed or blocked and Suricata watching traffic. The host adds credentials on the way out, so a key never touches the VM.",
+      operatingSystems: ["Linux (KVM host); in-tree Linux guest kernel"],
+    },
+    overview:
+      "dummie, made at Zerodha Tech, is a self-hosted sandbox platform built around one claim: a container is not enough. Each machine is a QEMU/KVM microVM with its own kernel, filesystem and network stack, and the guest kernel is built in-tree and trimmed to what a short-lived machine needs so that cold boot is fast enough to sit in a request path. The control plane is a single Go binary with the console embedded, backed by PostgreSQL 18, ClickHouse for traffic and usage logs, and an S3-compatible store for kernels and images; any number of KVM hosts run dclient behind it. The network model is default deny: a machine talks to nothing until an administrator allows a domain and port, every attempt is logged, and Suricata watches the traffic. Credentials are the other strong idea: private GitHub and GitLab clones and LLM calls work from inside a machine because the host adds the key to the request on the way out, so the key never enters the VM. The rest is operational breadth that hosted products leave out: SSH, a shareable link, a full desktop in the browser over RDP, custom domains with ACME certificates, OIDC sign-in with an audit log, custom kernels and OS images, and an S3-backed image store. Everything the console does is a REST call under /api/v1 with an OpenAPI spec and a generated Python SDK. The caveats are operational: it is a platform you run with a database, object store, hosts and upgrades, and the hosted console publishes no price.",
+    keyFeatures: [
+      "A QEMU/KVM microVM with its own kernel per machine",
+      "In-tree, stripped guest kernel with dinit as PID 1",
+      "Single Go control plane with the console embedded",
+      "Default-deny egress by domain and port, logged with Suricata",
+      "Credentials added host-side; keys never touch the VM",
+      "SSH, shareable links, browser desktop over RDP and custom domains",
+      "OIDC sign-in, personal access tokens and an audit log",
+      "REST API under /api/v1 with OpenAPI and a generated Python SDK",
+      "Optional FSx for OpenZFS disks cloned from a golden snapshot",
+      "AGPL-3.0 with Docker Compose self-hosting",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "dummie-selfhost.sh",
+      code: `git clone https://github.com/getdummie/dummie
+cd dummie
+docker compose -f docker-compose.prod.yml up -d
+
+# the console and API come up on port 1323
+curl -s http://localhost:1323/api/v1/openapi.json | jq '.paths | keys'`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.8,
+    status: "active",
+    alternatives: ["e2b", "microsandbox", "multiplet"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "sandswap",
+    slug: "sandswap",
+    name: "Sandswap",
+    description:
+      "Source-available (BSL 1.1) compute-and-disk decoupled AI agent sandbox: KVM tinyVMs with a hardened guest kernel and PID 1 warden, no baked-in rootfs, an agent filesystem mounted on demand over virtio-fs and swapped asynchronously when idle, with HTTP and MCP interfaces.",
+    logo: "SW",
+    logoBg: "#0B1220",
+    logoTextColor: "#34D399",
+    website: "https://github.com/ChaoyiHuang/sandswap",
+    documentation: "https://github.com/ChaoyiHuang/sandswap/tree/main/docs",
+    github: "https://github.com/ChaoyiHuang/sandswap",
+    githubStars: 19,
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each tinyVM is a KVM virtual machine with a custom hardened guest kernel and a PID 1 warden, with no baked-in rootfs",
+        "The agent's filesystem, SandFS, is mounted over virtio-fs allow-dirs on demand and swapped out asynchronously when the agent is idle",
+        "A gateway routes HTTP and MCP requests to the owning sandlot node, with ownership and leases kept in etcd",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Cold SandFS ~2.323 ms, warm ~0.958 ms and idle swap ~3.106 ms in the vendor's bare-metal KVM benchmark; agent rotation is about 6 ms",
+      sessionLimit:
+        "No snapshot, suspend or restore by design: once idle past a configurable threshold, down to 1 ms, the tinyVM is reclaimed and scrubbed, while SandFS keeps the agent's files and pip or apt installs.",
+    },
+    pricing: {
+      model: ["Free Tier", "Commercial"],
+      freeTier: true,
+      pricingUrl: "https://github.com/ChaoyiHuang/sandswap",
+      verifiedAt: "2026-12-14",
+      costSummary:
+        "Source-available under the Business Source License 1.1 (GitHub reports NOASSERTION): production use is allowed, with the license converting to Apache-2.0 on 30 November 2028. Self-host on Linux hosts with KVM, so a deployment costs the hardware it uses. No plan, rate card or hosted edition is published, so the absence of a vendor charge is Pending audit.",
+      billingUnit: "your own Linux KVM hosts",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Not documented",
+      maxRam: "Not documented",
+      storageLimit:
+        "SandFS is the agent's own directory on the host, mounted on demand, so files and installs persist independently of any VM",
+      bootTime:
+        "Cold SandFS ~2.323 ms, warm ~0.958 ms and idle swap ~3.106 ms in the vendor's bare-metal KVM benchmark; no boot or image pull",
+      networkIsolation:
+        "Egress credentials and network policy are delegated to a third-party enforcer through an egress enabler contract, and each tinyVM's traffic identity is documented as unforgeable.",
+      operatingSystems: [
+        "Linux with KVM (/dev/kvm, /dev/vhost-vsock) and host kernel 5.10 or newer",
+      ],
+    },
+    overview:
+      "Sandswap attacks the cost of sandboxes by splitting the two things a VM bundles: compute and disk. A tinyVM is only a custom hardened guest kernel plus a PID 1 warden, with no baked-in rootfs; the agent's filesystem, SandFS, lives on the host and is mounted over virtio-fs allow-dirs on demand, then swapped out asynchronously once the agent is idle. The vendor's bare-metal KVM benchmark puts a cold mount at about 2.3 ms, a warm one under 1 ms and an idle swap at about 3 ms, so one tinyVM can be reused across many agents instead of being booted per agent. The architecture is deliberately stateless on the compute side: there is no snapshot, suspend, resume or restore, because the state that matters is the filesystem being swapped rather than a paused machine. Isolation is described as four layers: the hardened guest kernel, the PID 1 warden, a purpose-built sandVMM and host defenses. Agents reach it over HTTP (POST /agent/execute and POST /agent/file) or MCP (POST /mcp with 12 tools), and a gateway with etcd ownership routes each request to the right sandlot node. The gaps follow from the design: egress credentials and network policy come from a third-party enforcer through a contract rather than being built in, the license is BSL 1.1 rather than an OSI license, and there is no SDK, CLI or hosted option.",
+    keyFeatures: [
+      "Compute-disk decoupling: no baked-in rootfs per VM",
+      "SandFS mounted on demand over virtio-fs allow-dirs",
+      "Cold ~2.3 ms, warm ~1 ms and swap ~3 ms (vendor benchmark)",
+      "About 6 ms agent rotation and up to 183 reuses per second",
+      "No snapshot, suspend or restore by design",
+      "Four-layer isolation: kernel, warden, sandVMM and host defenses",
+      "HTTP interface at POST /agent/execute and POST /agent/file",
+      "MCP interface at POST /mcp with 12 tools",
+      "Gateway with etcd ownership for multi-node deployments",
+      "Business Source License 1.1, converting to Apache-2.0 in 2028",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "sandswap.sh",
+      code: `VER=$(curl -fsSL -o /dev/null -w '%{url_effective}' \\
+  https://github.com/ChaoyiHuang/sandswap/releases/latest | awk -F/ '{print $NF}')
+
+curl -fLO "https://github.com/ChaoyiHuang/sandswap/releases/download/\${VER}/sandswap-\${VER}-linux-amd64.tar.gz"
+curl -fLO "https://github.com/ChaoyiHuang/sandswap/releases/download/\${VER}/SHA256SUMS"
+sha256sum -c SHA256SUMS
+tar xzf "sandswap-\${VER}-linux-amd64.tar.gz"
+cd "sandswap-\${VER}-linux-amd64"
+sudo bash deploy/baremetal/deploy-single-node.sh --skip-build`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.3,
+    status: "beta",
+    alternatives: ["e2b", "microsandbox", "firecracker"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-14",
+    updatedAt: "2026-12-14",
   },
 ];
