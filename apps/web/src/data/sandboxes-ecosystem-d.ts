@@ -90,6 +90,7 @@ export const ECOSYSTEM_SANDBOXES_D: Sandbox[] = [
     keyFeatures: [
       "Cloud Hypervisor microVM per sandbox with its own kernel, disk, systemd, Docker and sudo",
       "Ubuntu 24.04 with XFCE and Chrome streamed over noVNC",
+      "Android 14 phone inside the sandbox for mobile testing",
       "One Go binary for control plane, CLI and worker, backed by SQLite, no Kubernetes",
       "Sandboxes keep running when the browser closes and their disk survives restarts",
       "Signed-in Claude Code sessions, multiple subscriptions and live session streaming",
