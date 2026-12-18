@@ -1,6 +1,7 @@
 import type { Sandbox } from "../types/sandbox";
 import { ECOSYSTEM_SANDBOXES_B } from "./sandboxes-ecosystem-b";
 import { ECOSYSTEM_SANDBOXES_C } from "./sandboxes-ecosystem-c";
+import { ECOSYSTEM_SANDBOXES_D } from "./sandboxes-ecosystem-d";
 
 /**
  * Second-wave catalog: the 2025-2026 agent-sandbox ecosystem.
@@ -11971,7 +11972,7 @@ coi shell --profile rust-dev`,
       operatingSystems: ["Linux (Kubernetes nodes)"],
     },
     overview:
-      "Agent Substrate starts from a different observation than most sandboxes: agents are idle most of the time, so the expensive part is keeping a dedicated machine alive between model calls. It maps many stateful actors onto a small pool of warm Kubernetes workers, snapshots an idle actor's RAM and filesystem out of memory, and restores it onto any free worker when a request arrives. The isolation is not traded away for that density: every actor runs in gVisor or a Cloud Hypervisor microVM, with per-agent SPIFFE certificates, default-deny networking and a credential-injecting egress gateway that keeps secrets outside the sandbox. Substrate calls itself a low-opinion runtime, not an agent SDK, and it runs on standard Kubernetes primitives. The caveats are operational: v1.0.0 landed on 2026-11-05, the project is young (first commit May 2026), the issue tracker is busy, and you are running a Kubernetes control plane, not calling an API.",
+      "Agent Substrate starts from a different observation than most sandboxes: agents are idle most of the time, so the expensive part is keeping a dedicated machine alive between model calls. It maps many stateful actors onto a small pool of warm Kubernetes workers, snapshots an idle actor's RAM and filesystem out of memory, and restores it onto any free worker when a request arrives. The isolation is not traded away for that density: every actor runs in gVisor or a Cloud Hypervisor microVM, with per-agent SPIFFE certificates, default-deny networking and a credential-injecting egress gateway that keeps secrets outside the sandbox. Substrate calls itself a low-opinion runtime, not an agent SDK, and it runs on standard Kubernetes primitives. The caveats are operational: v1.0.0 landed on 2026-11-05, the project is young (first commit May 2026), the issue tracker is busy, and you are running a Kubernetes control plane, not calling an API. Google's own framing separates the two layers: the Kubernetes SIG project Agent Sandbox reached general availability on GKE in May 2026, while Substrate is described as a 'first look' open-source project that takes Agent Sandbox's secure runtime and snapshotting and pairs them with a minimal control plane. Env-RL, from Google's gke-labs, is the environment API built on top of Substrate for RL and evaluation workloads.",
     keyFeatures: [
       "Idle actors snapshot to storage and resume in under 500ms",
       "gVisor or Cloud Hypervisor sandbox per actor, never a plain container",
@@ -11980,13 +11981,14 @@ coi shell --profile rust-dev`,
       "Credential injection at the egress gateway, never inside the sandbox",
       "Default-deny networking with pluggable policy at the edge",
       "Runs on standard Kubernetes with kubectl-ate and CLI deployment",
+      "Environment APIs such as Env-RL build on it without changing the runtime",
     ],
     openSource: true,
-    githubStars: 8677,
+    githubStars: 9158,
     featured: false,
     rating: 4.2,
     status: "active",
-    alternatives: ["agent-sandbox", "k8s-agent-sandbox", "e2b"],
+    alternatives: ["agent-sandbox", "k8s-agent-sandbox", "env-rl", "e2b"],
     relatedGuideIds: [
       "idle-bill-guide",
       "self-hosted-vs-cloud",
@@ -11994,7 +11996,7 @@ coi shell --profile rust-dev`,
       "egress-and-credential-isolation",
     ],
     createdAt: "2026-05-13",
-    updatedAt: "2026-12-01",
+    updatedAt: "2026-12-18",
   },
   {
     id: "crabbox",
@@ -17165,14 +17167,15 @@ helm install cubebot oci://ghcr.io/vicotrbb/charts/cubebot \\
 ];
 
 /**
- * The full second-wave catalog: this file's entries followed by parts two
- * and three. Kept as one export so callers never need to know about the
+ * The full second-wave catalog: this file's entries followed by parts two,
+ * three and four. Kept as one export so callers never need to know about the
  * split.
  */
 export const ECOSYSTEM_SANDBOXES: Sandbox[] = [
   ...ECOSYSTEM_CORE,
   ...ECOSYSTEM_SANDBOXES_B,
   ...ECOSYSTEM_SANDBOXES_C,
+  ...ECOSYSTEM_SANDBOXES_D,
   {
     id: "agent-box",
     slug: "agent-box",
