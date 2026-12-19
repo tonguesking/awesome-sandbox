@@ -1994,4 +1994,118 @@ curl -X POST https://vertalrun.com/api/v1/executions \\
     createdAt: "2026-12-19",
     updatedAt: "2026-12-19",
   },
+  {
+    id: "hostside",
+    slug: "hostside",
+    name: "Hostside",
+    description:
+      "Self-hosted Apache-2.0 or MIT alpha that gives each agent task its own Firecracker microVM on a Linux KVM host, with no network card by default and a host-side broker that holds the keys, sets egress allowlists and grants capabilities.",
+    logo: "HS",
+    logoBg: "#0B1210",
+    logoTextColor: "#5EEAD4",
+    website: "https://hostside.dev",
+    documentation: "https://hostside.dev/docs",
+    github: "https://github.com/storkme/hostside",
+    githubStars: 11,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One Firecracker microVM per client, launched through the jailer with its own disk and, by default, no network device",
+        "cgroups v2 caps the default profile at 2 vCPU, 1536 MiB of memory and 16 GiB of disk",
+        "The runner, the broker and the capability gateway are the only paths out of a guest, each a separate host process reading virtual sockets",
+        "hostside-agent runs as PID 1 inside the guest; the CLI uses hostside run, shell, cp, forward, stop and resume",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Guests boot in about 1.8 s and a stopped sandbox resumes with its kept workspace; there are no memory snapshots",
+      sessionLimit:
+        "Commands default to a 600000 ms timeout; sandboxes are kept until stopped and deleted, and the host operator owns the machine",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/storkme/hostside",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Dual-licensed Apache-2.0 or MIT and free to self-host. You pay for a Linux x86-64 host with KVM and for whatever model or API credentials the capability gateway brokers. There is no hosted service, licence fee or usage meter.",
+      billingUnit: "your own infrastructure",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "2 vCPU by default (vcpus_max)",
+      maxRam: "1536 MiB by default (mem_mib_max)",
+      storageLimit: "16 GiB per sandbox by default (disk_mib_max)",
+      bootTime: "About 1.8 s per guest boot, as stated by the project",
+      networkIsolation:
+        "A guest starts with no network card at all. When an operator grants one, it is a per-guest SOCKS5 proxy on the host whose hostname allowlist defaults to deny-all, admits only port 443 and expires in about 15 minutes. A capability gateway is the only holder of upstream credentials: it mints short-lived tokens, confines git.push to bot/ branches, and enforces per-repo and per-branch grants and quotas. The broker refuses commands whose arguments or environment look like a credential, stored secrets never enter the guest, and the serial console is kept in a root-only file on the host.",
+      operatingSystems: ["Linux x86-64 host with KVM", "Linux guests"],
+    },
+    overview:
+      "Hostside inverts the usual agent-sandbox arrangement. The guest is treated as hostile, so it gets a Firecracker microVM with a disk, a toolchain and root, but no network card and no credentials; everything worth stealing stays in a broker process on the Linux host. Three host processes form the only path out of a guest: a runner that starts and supervises VMs through the jailer, a broker that answers control calls on a Unix-socket HTTP API, and a capability gateway that holds upstream credentials and enforces what a call may do. Egress, when granted, is a per-guest SOCKS5 proxy with a hostname allowlist that starts at deny-all, admits only 443 and expires after about 15 minutes; git pushes are confined to bot/ branches and model or MCP calls are brokered per grant with quotas. The CLI covers the day-to-day loop: run a command, list sandboxes, open a shell, copy files, forward a port, stop and resume. The limits are those of an alpha: there are no releases yet, the docs say the API, config and docs still change and nothing has had an outside security review; memory snapshots are absent, so resume keeps the workspace but not the running process tree; and the default profile is deliberately small at 2 vCPU, 1536 MiB and 16 GiB. It suits a team that already runs KVM hosts and wants agent containment without a vendor in the data path, not a managed service.",
+    keyFeatures: [
+      "One Firecracker microVM per client, launched through the jailer",
+      "No network device in the guest by default; no keys either",
+      "Per-guest SOCKS5 egress proxy with deny-all hostname allowlists on port 443",
+      "Capability gateway holds credentials and mints short-lived tokens",
+      "git.push confined to bot/ branches, with per-repo and per-branch grants",
+      "Brokered model and MCP tool calls with quotas and an audit trail",
+      "CLI for run, ls, shell, cp, forward, stop and resume",
+      "cgroups v2 memory, CPU and disk caps, plus a command timeout",
+      "Dual-licensed Apache-2.0 or MIT and installed from a checkout",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "hostside-quickstart.sh",
+      code: `# on a Linux host with KVM, from a checkout
+scripts/install.sh
+hostside run sw-dev-1 -- cargo test
+hostside shell sw-dev-1
+hostside cp ./src sw-dev-1:/work/sandbox/
+id=$(hostside run sw-dev-1 --detach -- make -j2)
+hostside logs sw-dev-1 "$id" --tail 4K
+hostside stop sw-dev-1 && hostside resume sw-dev-1`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4,
+    status: "beta",
+    alternatives: ["prison", "microsandbox", "e2b", "agent-safehouse"],
+    builtOn: ["Firecracker"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
 ];

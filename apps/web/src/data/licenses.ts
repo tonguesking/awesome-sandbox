@@ -172,6 +172,7 @@ export const REPO_LICENSES: Record<string, string> = {
   hi0: "Apache-2.0",
   hisn: "Apache-2.0",
   hivebox: "BSD-3-Clause",
+  hostside: "MIT OR Apache-2.0",
   hotcell: "Apache-2.0",
   hourglass: "Apache-2.0",
   "hugging-face-sandboxes": "Apache-2.0",
