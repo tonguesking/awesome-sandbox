@@ -2,7 +2,7 @@ import type { Sandbox } from "../types/sandbox";
 
 /**
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
- * (2026-12-19) and issue #102 (2026-12-19).
+ * (2026-12-19), issue #102 (2026-12-19) and issue #104 (2026-12-19).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -1879,6 +1879,116 @@ python -c 'from e2b import Sandbox; print(Sandbox.create().commands.run("uname -
       "ai-agent-sandbox-guide",
       "idle-bill-guide",
       "desktop-environments-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "vertal-run",
+    slug: "vertal-run",
+    name: "Vertal Run",
+    description:
+      "Hosted code-execution API that runs each submission in its own network-isolated Firecracker microVM built on a self-hosted open-source E2B runtime, reachable over HTTP or a remote MCP server.",
+    logo: "VR",
+    logoBg: "#12121C",
+    logoTextColor: "#A5B4FC",
+    website: "https://vertalrun.com",
+    documentation: "https://vertalrun.com/docs/",
+    productType: "commercial_saas",
+    categories: ["Code Execution", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Every execution gets a Firecracker microVM built from a clean template and destroyed when the run ends",
+        "Vertal operates the open-source E2B runtime on its own servers instead of forwarding code to a third-party sandbox API",
+        "The program runs as uid 1000 with no supplementary groups and no_new_privs inside a cgroup with the plan's memory limit and a process cap",
+        "The remote MCP server at vertalrun.com/mcp exposes run_code, get_execution, list_languages and get_usage",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "none",
+      resumeTime: "A run typically takes 1 to 4 seconds end to end, including starting its sandbox",
+      sessionLimit:
+        "Run time is capped by plan at 10 s on Free, 60 s on Pro and 300 s on Enterprise; the microVM is destroyed at the end, code is not stored and output is kept 30 days",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://vertalrun.com/#pricing",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Free is 100 executions a day, 10 requests a minute, 10-second runs and 256 MB of memory. Pro is $29 a month for 10,000 executions a day, 120 requests a minute, 60-second runs and 512 MB. Enterprise is custom: 1,000,000 executions a day, 1,200 requests a minute, 300-second runs and custom memory and CPU. Every plan gets 1 vCPU and 64 processes per sandbox. The Python SDK, CLI and packaged MCP server are listed as coming soon, so today you call the HTTP API or connect an agent to the hosted MCP endpoint.",
+      billingUnit: "per execution against a daily quota, billed by monthly plan",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "1 vCPU per sandbox on every plan",
+      maxRam:
+        "256 MB on Free, 512 MB on Pro, custom on Enterprise; memory is a hard limit, so a program that exceeds it is killed with exit code 137",
+      storageLimit:
+        "Source up to 128 KB per request; each sandbox gets a private writable home directory that is destroyed with it",
+      bootTime: "A run typically takes 1 to 4 seconds end to end, including starting its sandbox",
+      networkIsolation:
+        "The guest has no network access at all. The program runs as an unprivileged uid 1000 with no supplementary groups and no_new_privs, cannot become root and has no sudo, sits in its own cgroup with the plan's memory limit and a process limit, and is killed under a hard timeout. Traffic to the API is served at the Cloudflare edge.",
+      operatingSystems: ["Linux (Firecracker microVM)"],
+    },
+    overview:
+      "Vertal Run is a narrow, hosted code-execution service: one program in, stdout, stderr, exit code and timing out. Each submission boots a Firecracker microVM from a clean template, runs the program as an unprivileged user with no network and a cgroup memory cap, returns the result and destroys the machine, which the vendor says typically takes 1 to 4 seconds end to end. The runtime underneath is the open-source E2B runtime operated on Vertal's own servers, so the caller is not handing source code to a third-party sandbox provider. The surface is deliberately small: an HTTP API at POST /api/v1/executions with an OpenAPI 3.1 description, idempotency keys for safe retries, per-key quotas and usage counters, a playground, and a remote MCP server so an agent can call run_code as a tool without a client library. Python 3.11, Node.js 20, Bash 5.2, Go 1.24 and stable Rust are accepted, and output is truncated at 64 KB per stream. The limits matter more than the feature list: there is no persistent filesystem, no snapshots, no forks, no package installation between runs and no egress, so it fits untrusted analysis, grading and one-shot agent tools rather than a development environment. The project also says the packaged Python SDK, CLI and MCP package are coming soon, so the published clients are not yet on an index; use the HTTP API until they ship.",
+    keyFeatures: [
+      "Firecracker microVM per execution, rebuilt from a clean template and destroyed afterwards",
+      "No network access inside the sandbox",
+      "Unprivileged uid 1000 with no_new_privs, no supplementary groups and no sudo",
+      "cgroup memory hard limit and process cap, plus a hard per-plan timeout",
+      "HTTP API with OpenAPI 3.1, idempotency keys and per-key quotas",
+      "Remote MCP server with run_code, get_execution, list_languages and get_usage",
+      "Python 3.11, Node.js 20, Bash 5.2, Go 1.24 and stable Rust",
+      "Output kept 30 days and deletable with the account; source is not stored",
+      "Free, Pro and Enterprise plans metered by daily execution quota",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "vertal-run.sh",
+      code: `export KUBO_API_KEY="kubo_sk_..."   # create a key in the dashboard
+curl -X POST https://vertalrun.com/api/v1/executions \\
+  -H "Authorization: Bearer $KUBO_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"language": "python", "code": "print(6 * 7)"}'
+# {"id":"exe_...","status":"succeeded","stdout":"42\\n","exit_code":0,...}`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4,
+    status: "active",
+    alternatives: ["e2b", "judge0", "piston", "daytona"],
+    builtOn: ["e2b", "Firecracker"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "ai-agent-sandbox-guide",
       "egress-and-credential-isolation",
     ],
     createdAt: "2026-12-19",
