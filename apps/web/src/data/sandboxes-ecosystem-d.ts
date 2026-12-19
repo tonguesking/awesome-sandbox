@@ -1,7 +1,8 @@
 import type { Sandbox } from "../types/sandbox";
 
 /**
- * Catalog entries verified from issue #99 (2026-12-18).
+ * Catalog entries verified from issue #99 (2026-12-18) and issue #95
+ * (2026-12-19).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -885,5 +886,885 @@ docker compose up -d
     relatedGuideIds: ["ai-agent-sandbox-guide", "desktop-environments-guide", "idle-bill-guide"],
     createdAt: "2026-12-18",
     updatedAt: "2026-12-18",
+  },
+  {
+    id: "fluid-sandboxes",
+    slug: "fluid-sandboxes",
+    name: "Fluid Sandboxes",
+    description:
+      "Persistent GPU sandboxes from Clusy: a dedicated NVIDIA T4 machine with root and SSH where pausing keeps GPU memory and running processes, resumes in seconds, and snapshots, rollbacks and forks are first-class, billed at $1.00 an hour by the second.",
+    logo: "FL",
+    logoBg: "#06121F",
+    logoTextColor: "#38BDF8",
+    website: "https://fluid.sh/",
+    documentation: "https://fluid.sh/docs/sandboxes",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Code Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One NVIDIA T4 with 16 GB of GPU memory, 8 vCPUs, 16 GB of RAM and 20 GB of disk per sandbox; the machine is never shared and serves one workspace for its whole life",
+        "You are root inside, but there is no Docker and no privileged mode; images must be public and glibc-based, with a linux/amd64 variant",
+        "Outbound is open except SMTP ports 25, 465 and 587 and IRC port 6667; the cloud metadata service and private address ranges are unreachable, and nothing reaches a sandbox from outside except through Fluid's exec, shell, SSH, copy and port channels",
+        "Pause saves processes with their memory, the GPU's memory and the files; snapshots and forks freeze the sandbox briefly and leave it running",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: null,
+      mobile: false,
+      browser: null,
+      egressControl: false,
+      autoSleep: true,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "memory",
+      resumeTime:
+        "1.8 s for 8 GB of state and 4.2 s for a full T4 when the machine was kept; about two minutes for a cold start when no warm machine is free (vendor measurements, 13 December 2026)",
+      sessionLimit:
+        "No fixed lifetime and nothing deletes a sandbox for its age; 15 minutes of no use pauses it, and stop deletes its state and snapshots",
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://fluid.sh/pricing",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "A T4 sandbox (8 vCPU, 16 GB RAM, 20 GB disk, one 16 GB GPU) costs $1.00 an hour while it runs, counted by the second with a 60-second minimum per machine allocation, paid from the workspace's prepaid compute credit. The first 120 seconds of each pause are free; after that the same $1.00 an hour applies until Fluid releases the machine, at most 10 minutes. Storage is $0.10 per GB per month above the first 50 GB. Only T4 sandboxes run in AWS us-west-2 at launch.",
+      billingUnit: "per second while running, plus storage",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "8 vCPU, fixed",
+      maxRam: "16 GB, fixed",
+      storageLimit: "20 GB default disk, expandable up to 2,000 GB",
+      bootTime:
+        "A couple of seconds on a warm machine; about two minutes when a new machine must be allocated",
+      networkIsolation:
+        "Each sandbox is a machine of its own. Outbound traffic is open except SMTP ports 25, 465 and 587 and IRC port 6667; the cloud metadata service, private address ranges and other machines cannot be reached from inside, and inbound access exists only through Fluid's own exec, shell, SSH, copy and port channels. The machine holds no cloud credentials, and checkpoints are encrypted with a per-job key before storage.",
+      operatingSystems: [
+        "Ubuntu 24.04 (PyTorch and CUDA starters)",
+        "Debian 13 and Debian 12 starters",
+        "Any public linux/amd64 image built on glibc 2.17 or newer",
+      ],
+    },
+    overview:
+      "Fluid Sandboxes is the GPU-shaped member of the persistent-sandbox family: the unit is a whole T4 machine with root and SSH rather than a container, and the feature that matters is that a pause carries GPU memory. A training loop, a fine-tune or a model server can be frozen with its CUDA allocations intact, resumed on the same machine in under two seconds for a small footprint, or brought back onto a different free machine from storage when the kept machine has been released. Snapshots, rollback and fork are built on the same mechanism: a fork copies a running sandbox, giving each copy its own machine and its own 60-second minimum, and the vendor measured a fork of 8 GB of state at 12.1 seconds until the copy answered. The launch is deliberately narrow. T4 is the only GPU, one per sandbox, 8 vCPU and 16 GB of RAM are fixed, only AWS us-west-2 is served, and there are no volumes, no outbound rules, no public port URLs and no HTTP API or Python SDK for sandboxes yet; the CLI, its --json output and the MCP server are the programmatic surface, while the REST API covers jobs. There is also a hard workspace ceiling of 10 T4 sandboxes and 10 starts a minute. Read the limits page before designing around it: processes using CUDA unified memory or inter-process GPU memory cannot be carried through a pause and are explicitly left behind and named. Use it when the workload is an agent that needs a real NVIDIA GPU and a shell on the same machine for hours at a time, and use Fluid Jobs, the separate spot-GPU job product, when the work is a batch Python run instead.",
+    keyFeatures: [
+      "A dedicated NVIDIA T4 with 16 GB of GPU memory, never shared",
+      "Root and SSH on an Ubuntu or Debian machine, or any public glibc image",
+      "Pause keeps processes, GPU memory and files; resume in seconds on a kept machine",
+      "Snapshot, roll back and fork a running sandbox into independent copies",
+      "1.8 s resume and 12.1 s fork for 8 GB of state (vendor measurement, 13 December 2026)",
+      "Idle pause after 15 minutes, with an adjustable idle timeout",
+      "CLI, sandbox MCP tools and a REST API for jobs, all with JSON output",
+      "Coding agents can create and drive sandboxes through Fluid's MCP server",
+      "Outbound internet open except SMTP; metadata and private ranges blocked",
+      "Per-second billing at $1.00 an hour with a 60-second minimum per allocation",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "fluid-sandbox.sh",
+      code: `curl -fsSL https://api.fluid.sh/install.sh | sh
+fluid login
+fluid sandbox create --name lab
+fluid sandbox exec lab -- nvidia-smi
+fluid sandbox snapshot lab --name warm
+fluid sandbox fork lab --name lab-copy
+fluid sandbox pause lab`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["modal", "runpod", "e2b"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide"],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "blazebox",
+    slug: "blazebox",
+    name: "BlazeBox",
+    description:
+      "E2E Networks' agent sandboxes: one independent microVM with its own kernel per sandbox, started warm from a memory snapshot, speaking OpenSandbox's own SDKs, CLI and MCP server, with outbound blocked by default and keys kept out of the sandbox.",
+    logo: "BB",
+    logoBg: "#1A0B05",
+    logoTextColor: "#FB923C",
+    website: "https://blazebox.ai/",
+    documentation: "https://blazebox.ai/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Sandbox"],
+    compliance: ["ISO 27001", "SOC 2"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Each sandbox is an independent microVM with its own kernel; the docs do not name the underlying VMM",
+        "Sandboxes start warm from a template's memory snapshot, and pausing keeps memory and disk",
+        "BlazeBox serves OpenSandbox's published API, so the Python, TypeScript, Java/Kotlin, C# and Go SDKs, the osb CLI and the MCP server are OpenSandbox's own",
+        "Every port inside a sandbox gets its own BlazeBox URL for HTTP, server-sent events and WebSockets",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "memory",
+      resumeTime:
+        "359 ms from resume request to running commands, and 108 ms to start, measured through the public API",
+      sessionLimit:
+        "Each sandbox is created with a timeout; when it runs out the sandbox is deleted",
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://blazebox.ai/pricing",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Billed per second with no monthly fee. Running rates in USD: Extra small (1 vCPU, 1 GiB RAM, 1 GiB disk) $0.05994/hour, Small (1 vCPU, 2 GiB, 2 GiB) $0.07466/hour, Medium (2 vCPU, 4 GiB, 2 GiB) $0.1492/hour and Large (4 vCPU, 8 GiB, 2 GiB) $0.2982/hour. A paused sandbox pays only for its disk, $0.000144/hour, and the first 1 GiB of disk is free, with $0.1051 per GiB-month above that. INR prices are also listed and exclude 18% GST.",
+      billingUnit: "per second while running, plus disk while paused",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU on the Large size",
+      maxRam: "8 GiB on the Large size",
+      storageLimit: "2 GiB per sandbox on the Small, Medium and Large sizes; first 1 GiB free",
+      bootTime: "108 ms to start and 359 ms to resume, measured through the public API",
+      networkIsolation:
+        "Every sandbox is its own microVM with its own kernel and no public IP. Outbound traffic is blocked by default and can be allowed by domain, wildcard domain or IP address, with rules changeable while the sandbox runs. OpenSandbox's Credential Vault adds API keys to approved outbound requests, so sandbox code never holds them. A deleted sandbox is removed within a second or two and cannot be restored.",
+      operatingSystems: ["Linux microVM (OpenSandbox templates)"],
+    },
+    overview:
+      "BlazeBox is a hosted implementation of the OpenSandbox API rather than a new SDK: you point OpenSandbox's Python, TypeScript, Java/Kotlin, C# or Go client, the osb command line or its MCP server at api-in.blazebox.ai with a project key, and the same code moves to another OpenSandbox server, including one you run, by changing the address, the key and the template IDs. That is an unusually clean exit story for a proprietary sandbox cloud. Underneath, each sandbox is an independent microVM with its own kernel and no public IP, started warm from a template's memory snapshot; pausing keeps memory and disk and drops compute billing to disk only, and resuming carries on with running processes intact. The network defaults suit untrusted agent code: outbound is closed until you allow destinations, and the Credential Vault injects keys into approved requests outside the sandbox. The vendor measured 108 ms to start and 359 ms to resume through the public API. The constraints are geographic and product-shaped: sandboxes run in India on E2E Networks' own servers, sizes top out at 4 vCPU and 8 GiB with a 2 GiB disk, there is no GPU, no user-facing snapshot or fork, and a sandbox is deleted when its timeout expires. E2E holds ISO 27001 certification and a SOC 2 report, and states that staff do not open customer sandboxes.",
+    keyFeatures: [
+      "One independent microVM with its own kernel per sandbox",
+      "No public IP; outbound blocked by default, allowed by domain, wildcard or IP",
+      "Credential Vault keeps API keys outside the sandbox",
+      "Warm starts from a memory snapshot: 108 ms start, 359 ms resume",
+      "Pause keeps memory and disk and bills only the disk",
+      "OpenSandbox SDKs for Python, TypeScript, Java/Kotlin, C# and Go, plus osb CLI and MCP",
+      "A per-port URL for HTTP, server-sent events and WebSockets",
+      "Per-second billing with the first GiB of disk free",
+      "Runs on E2E Networks' own servers in India",
+      "E2E holds ISO 27001 certification and a SOC 2 report",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "blazebox-quickstart.sh",
+      code: `pip install opensandbox-cli
+osb config init
+osb config set connection.api_key bbin_...
+osb config set connection.domain api-in.blazebox.ai
+osb config set connection.protocol https
+osb sandbox create --template btpl_... -t 10m --ready-timeout 2m
+osb command run '<sandbox id>' -- python3 -c 'print(6 * 7)'
+osb sandbox kill '<sandbox id>'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4.2,
+    status: "active",
+    alternatives: ["e2b", "opensandbox", "daytona"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "firecracker-vs-docker-vs-gvisor",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "testmu-embody",
+    slug: "testmu-embody",
+    name: "TestMu Embody",
+    description:
+      "TestMu AI's agent sandbox: Linux and macOS desktops, real iPhones and Android phones, the iOS Simulator and an Android emulator behind one hosted MCP server, leased by the minute and wiped after every lease.",
+    logo: "TE",
+    logoBg: "#0B1020",
+    logoTextColor: "#A78BFA",
+    website: "https://www.testmuai.com/embody/",
+    documentation: "https://github.com/LambdaTest/embody#readme",
+    github: "https://github.com/LambdaTest/embody",
+    githubStars: 111,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Mobile", "Cloud Desktop"],
+    compliance: ["SOC 2 Type II", "ISO 27001"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Six machine templates: a Linux desktop VM, a macOS VM with Xcode, the iOS Simulator inside a macOS VM, an Android emulator, a real iPhone and a real Android phone",
+        "One hosted MCP server over Streamable HTTP exposes the same five-tool loop (lease, look, act, wait, release) on every machine type",
+        "Each lease gets its own machine, and the machine is wiped before the next agent gets it",
+        "A separate browser skill connects Playwright or Puppeteer to cloud Chrome over CDP without the MCP server",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: null,
+      desktop: true,
+      mobile: true,
+      browser: true,
+      egressControl: null,
+      autoSleep: null,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "none",
+      resumeTime:
+        "Leases are created rather than resumed; the emulator and simulator are ready in seconds, and lease creation waits up to 45 seconds",
+      sessionLimit:
+        "Lease TTL is 30 minutes by default and 60 seconds to 6 hours; the idle timeout is 10 minutes by default; free accounts cap leases at 30 minutes and paid plans at 2, 4 or 6 hours",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://www.testmuai.com/embody/",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Priced in credits per leased minute. Free: 500 credits once with no card, 1 parallel session, 30-minute sessions, older Macs plus simulator, emulator and Linux. Starter $9 a month ($7 billed annually) for 1,000 credits, 2 parallel sessions and 2-hour sessions; Builder $49 ($39) for 5,500 credits, 5 parallel and 4 hours; Team $149 ($119) for 20,000 credits, 20 parallel and 6 hours; Enterprise is quote-only. Top-ups are allowed on every paid plan, and releasing a machine stops its credits. The marketing page and the repository's trial guide disagree on the no-account trial allowance, stating 500 and 100 credits respectively for a 60-minute capped trial, so treat the trial size as provisional.",
+      billingUnit: "per minute of a leased machine, prepaid in credits",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Emulator and simulator are ready in seconds; lease creation and polling wait up to 45 seconds per call",
+      networkIsolation:
+        "Each lease gets its own machine behind a per-lease token, and another user's lease reads as not found on every tool and resource. Release ends access and a phone is wiped or a VM replaced. Each lease has a network rate limit and an internet quota set by the plan, and acceptable-use rules block shell or root access on phones, device-management changes, internal hosts and network scanning. Screenshots, UI trees and file content are not logged or stored by the MCP server.",
+      operatingSystems: [
+        "Ubuntu Linux desktop VM",
+        "macOS VM with Xcode and the iOS Simulator",
+        "Android emulator",
+        "real iPhone",
+        "real Android phone",
+      ],
+    },
+    overview:
+      "TestMu Embody is the answer to a specific gap in the agent-sandbox market: most sandboxes are a Linux shell, and some jobs need a Mac, a real iPhone or a real Android phone. Embody leases all of them through one hosted MCP server, so Claude Code, Cursor, Codex, VS Code or any Streamable HTTP client can ask for the machine the task needs, see the screen, tap and type, run commands on desktops and emulators, install builds, read device logs and release the lease. The loop is consistent across machine types, which is the real product: an agent does not need different integrations for a simulator and a physical phone. The phones come from TestMu AI's shared device pool and can queue, while the emulator and simulator start fastest; every lease is wiped before reuse, and a lease is billed per minute from ready, including idle time, with a 10-minute idle timeout as an orphan guard. The repository is Apache-2.0 for documentation and skill files only; the service is proprietary and billed in credits. It is a separate product from the existing Testmu AI Browser Cloud listing in this catalog: Browser Cloud sells a real Chrome session and does not run code the agent writes, while Embody sells whole desktops, phones, simulators and emulators plus an optional cloud Chrome skill. Pricing and access are documented per plan, with free accounts capped at 30-minute leases.",
+    keyFeatures: [
+      "Linux and macOS desktops, real iPhones and Android phones in one sandbox product",
+      "iOS Simulator and Android emulator templates for fast iteration",
+      "One hosted MCP server over Streamable HTTP for every machine type",
+      "Same five-tool lease, look, act, wait and release loop everywhere",
+      "Agents can start a 60-minute trial without an account, after asking the user",
+      "Machines wiped after every lease",
+      "Real phones taken from TestMu AI's shared pool, with queueing",
+      "Exec, file transfer, app upload and control, device logs and screen recording",
+      "Credits per minute, with $9, $49 and $149 monthly plans",
+      "Docs and skill files Apache-2.0 on GitHub",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "embody-mcp.sh",
+      code: `claude mcp add --transport http embody https://embody-mcp.lambdatest.com/mcp
+# then in Claude Code: /mcp -> embody -> Authenticate
+# tools: lease_create, lease_get, look, act, wait_for, exec,
+# file_transfer, app_upload, app_control, device_logs, lease_release`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4,
+    status: "active",
+    alternatives: ["orgo", "e2b", "testmu-ai-browser-cloud"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "desktop-environments-guide"],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "house-dev",
+    slug: "house-dev",
+    name: "house.dev",
+    description:
+      "A cloud VM per AI agent, driven entirely from a JSON-capable CLI: Ubuntu 24.04 with nine coding agents, Docker, Chrome and a desktop preinstalled, per-second billing from $0.018 an hour, free while stopped, with snapshots, forks and an AI key proxy.",
+    logo: "HD",
+    logoBg: "#111827",
+    logoTextColor: "#FBBF24",
+    website: "https://house.dev/",
+    documentation: "https://docs.house.dev",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Desktop Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: true,
+      gvisor: null,
+      other: [
+        "Each house is its own VM with its own kernel, disk, private IP address and hostname; the hypervisor is not named in the docs",
+        "tuned-ubuntu-v5 image: Ubuntu 24.04.5 LTS, Linux 6.8, Docker 29.10.1 with BuildKit, Chrome 158 and nine coding agents",
+        "Up to 4,096 processes per house, whatever its size",
+        "A desktop and Chrome are viewable in the browser through expiring links",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime: "Not published; the homepage says a house starts in about a second",
+      sessionLimit:
+        "Auto-stop one hour after start or resume by default, with --ttl up to 30 days or --no-auto-stop; a stopped house keeps its disk for at least 14 days",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://house.dev/pricing",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "A running house bills by the second at its size's price: small (2 vCPU, 4 GiB, 55 GB) $0.018/hour, default (4 vCPU, 8 GiB, 55 GB) $0.036/hour, large (8 vCPU, 16 GiB, 115 GB) $0.072/hour and xlarge (16 vCPU, 32 GiB, 255 GB) $0.20/hour. A stopped house costs nothing and its disk is kept for at least 14 days. Every account gets 2 free hours on a small house without a card; adding a card starts a one-time 7-day trial with 25 hours on any size. Plans Street $20 (10 houses at once), Village $100 (100) and Town $500 (500) are returned in full as monthly credit, which rolls over once; usage past the credit comes from a prepaid wallet. Each start past a plan's included allowance costs one hour of the house's size, extra snapshots cost $0.04 per GB per month after 24 hours, and the AI key proxy costs $1.00 per UTC day plus $1.00 per 1,000 requests.",
+      billingUnit: "per second while running; stopped houses are free",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "16 vCPU on the xlarge size",
+      maxRam: "32 GiB on the xlarge size",
+      storageLimit: "255 GB on the xlarge size; 55 GB on small and default",
+      bootTime: "About a second, as stated on the homepage",
+      networkIsolation:
+        "Each house is its own VM with its own kernel, private IP address and hostname. Ports are private by default: a share link carries a token and a browser without it gets 401. The site states that egress is restricted to an allowlist of hosts the account allows. The AI key proxy gives each house an Anthropic or OpenAI placeholder that works only while it runs, keeping the real keys out of the VM.",
+      operatingSystems: ["Ubuntu 24.04.5 LTS (tuned-ubuntu-v5)"],
+    },
+    overview:
+      "house.dev is built around a single agent-friendly primitive: a house is a whole Ubuntu VM that an agent can create, exec in, share a port from, snapshot, fork and stop, entirely through a CLI that prints JSON when a program reads its output. The image is unusually complete for a sandbox: Ubuntu 24.04.5 with Docker and BuildKit, Chrome, nine coding agents including Codex, OpenCode, Hermes and Kimi Code, and most common language toolchains, so an agent can start working without a provisioning step. The design choices all point at unattended work. Auto-stop fires an hour after start unless a TTL is set, the AI key proxy keeps real provider keys on house.dev's side, ports are private by default with tokenized links, and every command is recorded in house history. Sizes run from 2 vCPU and 4 GiB at $0.018 an hour to 16 vCPU and 32 GiB at $0.20, billed by the second, and a stopped house is free with its disk kept for at least 14 days. Snapshots and disk forks cover parallel runs, and the docs are candid that some sizes do not run yet. Note what is not claimed: the hypervisor is not named, the site says SOC 2 Type I compliance rather than a Type II report, and the egress allowlist is stated on the marketing site rather than documented as a configurable API in the CLI reference. It is young software with a fast-moving CLI surface, but the per-second economics and the depth of the image make it a strong fit for agents running long, parallel jobs.",
+    keyFeatures: [
+      "One VM per agent with its own kernel, disk, private IP and hostname",
+      "Ubuntu 24.04.5 image with Docker, Chrome, a desktop and nine coding agents",
+      "Everything drivable from the house CLI, with JSON output for programs",
+      "Per-second billing from $0.018 an hour; stopped houses cost nothing",
+      "Snapshots and disk forks for parallel runs, with a family history",
+      "Auto-stop after one hour by default, TTL up to 30 days",
+      "AI key proxy keeps real Anthropic and OpenAI keys out of the VM",
+      "Private ports with tokenized links and onhouse.dev HTTPS URLs",
+      "Signed webhooks for house, command, agent and snapshot events",
+      "2 free hours without a card and a 7-day, 25-hour trial with a card",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "house-quickstart.sh",
+      code: `curl -fsSL https://house.dev/install | sh
+house login
+house start --size default
+house exec 247-maple-st 'uname -a'
+house prompt 247-maple-st --cwd first-task "Make node --test pass."
+house host 247-maple-st 3000
+house stop 247-maple-st`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4.2,
+    status: "active",
+    alternatives: ["e2b", "exe-dev", "coder"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide", "desktop-environments-guide"],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "virtax",
+    slug: "virtax",
+    name: "virtax",
+    description:
+      "boxd's source-available virtualization platform: its own Rust VMM on KVM, machines from OCI images or UEFI boot, memory snapshots as composable 'points', live migration, and clustered storage and networking under one API.",
+    logo: "VX",
+    logoBg: "#0B1418",
+    logoTextColor: "#67E8F9",
+    website: "https://virtax.dev/",
+    documentation: "https://docs.virtax.dev",
+    github: "https://github.com/boxd-sh/virtax",
+    githubStars: 323,
+    productType: "source_available",
+    categories: ["MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Its own VMM written in Rust on KVM; a machine starts from an OCI image like a container or boots its own operating system through UEFI",
+        "A point captures a running machine's memory, processors, devices and disks; new machines start from a point in under 0.1 s",
+        "Clustered control plane with Raft, NVMe over TCP shared storage, live migration, hibernate and wake, and eBPF networks with per-device egress rules",
+        "Four primitives: machine, disk, network and point, composed through the vx CLI, TypeScript and Rust SDKs, or the gRPC control API",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: null,
+      mobile: false,
+      browser: null,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Pause and resume 5.4 ms; wake from hibernation 0.093 s for a 2 GiB machine and 0.637 s for 8 GiB; start from a point 0.087 s (vendor benchmarks, December 2026)",
+      sessionLimit: "No fixed lifetime; hibernate and wake or move machines between workers",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://virtax.dev/pricing",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Source-available with no per-VM fee. The Community license costs $0 per worker vCPU per month for individuals, homelabs, research, non-profits, schools, government institutions and companies under 25 people and $10M revenue, and a cluster runs without a key. Commercial licenses start at $25 per worker vCPU per month and fall per vCPU as the cluster grows; Custom covers large fleets. A vCPU is one CPU thread on a worker, not a vCPU assigned to a machine. Any company may evaluate it for 30 days, not in production, and you pay for your own servers and support separately.",
+      billingUnit: "per worker vCPU per month, or free under the Community terms",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "Set per machine; the docs publish no ceiling",
+      maxRam: "Bounded by worker memory and overcommit policy",
+      storageLimit: "Disks live in the cluster's NVMe over TCP pool; no published quota",
+      bootTime:
+        "Cold boot from an OCI image 0.685 s; start from a point 0.087 s; EFI boot of Debian 12 11.6 s (vendor benchmarks)",
+      networkIsolation:
+        "A network is a set of machines that reach each other and nothing else. Egress rules act as an outbound firewall per net device, public ports and hosts admit only what you allow, and a node guard keeps VMs from reaching cluster workers, ingress and control nodes while the nodes can still reach the VMs. Live migration keeps addresses and open connections.",
+      operatingSystems: [
+        "Linux (OCI images or cloud images)",
+        "Any OS booted through UEFI, including Windows",
+      ],
+    },
+    overview:
+      "virtax is boxd's lower-level bet: a virtualization platform you install on your own Debian-based servers, built around four primitives and one API. A machine is a VM with its own kernel; a disk is block storage that outlives machines and can be copied instantly with copy-on-write; a network is an isolated segment with an egress firewall; and a point is a snapshot that includes memory, from which any number of warm clones start. That last primitive is the interesting one for agent infrastructure: prepare a machine with the agent's tools, capture a point, and give each task a clone that resumes in about 0.1 seconds with the parent's memory. The cluster side is more than a single-node runtime. A Raft control plane places machines across workers, disks and memory live in an NVMe over TCP pool, machines hibernate and wake on another worker or migrate live with a pause in the tens of milliseconds, and eBPF carries networking and ingress. The vx CLI, TypeScript and Rust SDKs and the gRPC API all drive the same operations, and OpenTelemetry, backups and worker-drain runbooks are documented. Licensing is the part to read carefully: the core is PolyForm Noncommercial with a small-company exception, the edge and SDKs are Apache-2.0, and the kernel module is GPL-2.0-only. It is a separate platform from the existing boxd self-host listing rather than an update to it: boxd installs a managed sandbox product into your cloud, while virtax is a general virtualization substrate you compose yourself.",
+    keyFeatures: [
+      "Own Rust VMM on KVM, with OCI-image and UEFI boot",
+      "Points: snapshots that include memory, cloned in under 0.1 s",
+      "Fork running machines, roll back and template from points",
+      "Live migration and hibernate/wake across workers",
+      "Raft control plane with NVMe over TCP shared storage",
+      "eBPF networks, ingress and per-device egress rules",
+      "vx CLI, TypeScript and Rust SDKs, gRPC control API",
+      "OpenTelemetry metrics, traces and logs, plus backup and drain runbooks",
+      "Community license free for small companies, homelabs and research",
+      "Source-available core with Apache-2.0 edge and SDKs",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "virtax-agent-sandbox.ts",
+      code: `import { connect } from "virtax";
+
+const client = await connect();
+const tools = await client.machine.create({
+  name: "agent tools",
+  from: await client.image.oci("registry.example.com/agent:1.4"),
+});
+const point = await client.machine.capture(tools, { name: "warm" });
+const sandbox = await client.machine.create({
+  name: "task 42",
+  from: await client.image.point(point),
+});`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4.3,
+    status: "active",
+    alternatives: ["firecracker", "cloud-hypervisor", "boxd"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "lyngvi",
+    slug: "lyngvi",
+    name: "Lyngvi",
+    description:
+      "MIT-licensed, host-run sandbox for autonomous coding agents: one unprivileged Podman container per conversation with no default route, a blocklist-first allowlisting proxy, a fresh .git in an isolated volume, a secrets gateway and human-approved patch delivery.",
+    logo: "LY",
+    logoBg: "#101418",
+    logoTextColor: "#4ADE80",
+    website: "https://lyngvi.skaperiet.no/",
+    documentation: "https://github.com/joachimhs/lyngvi#readme",
+    github: "https://github.com/joachimhs/lyngvi",
+    githubStars: 2,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "One Podman container per conversation on an internal network with no default route; every outbound connection goes through a Squid proxy",
+        "The proxy evaluates an explicit blocklist of known exfiltration endpoints before an allowlist you own",
+        "The session container runs with cap_drop ALL, no-new-privileges and your UID, with memory, CPU and PID limits",
+        "A fresh .git lives in an isolated Podman volume; only the attachments directory is mounted from the host, read-only",
+        "A read-only gateway sidecar holds internal-system tokens, so the agent sees a hostname and never a secret",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      sessionLimit:
+        "No vendor limit; a container exists per conversation and lives on the host you run",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/joachimhs/lyngvi/blob/main/LICENSE",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "MIT and free to self-host. You pay for the macOS or Linux host, its Podman runtime and whatever agent subscription, API key or local model you use. There is no hosted plan, licence fee or usage meter.",
+      billingUnit: "your own infrastructure",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime: "Not published",
+      networkIsolation:
+        "The session container has no default route: unknown hosts fail at the Squid proxy, not at a firewall. The proxy denies a bundled blocklist of request-capture and exfiltration services before consulting the allowlist, and anything matching neither is denied. The container drops all capabilities, sets no-new-privileges, runs as your UID rather than root and has memory, CPU and PID limits. Host git history, hooks, config, remotes and credential helpers are never mounted; the agent works in a copy with a fresh .git in its own volume. Internal-system credentials live in a read-only gateway sidecar, and changes return as patches classified per file and reviewed before commit.",
+      operatingSystems: ["macOS (JavaFX desktop app)", "Linux"],
+    },
+    overview:
+      "Lyngvi is a security-first local sandbox for coding agents, and its four premises are unusually explicit: no direct network access, no access to your .git, secrets behind a gateway, and human-approved delivery. The agent works in a Podman container on an internal network with no default route, so egress is decided by a Squid proxy that checks a blocklist of known exfiltration endpoints before an allowlist you own. The container is locked down in the ways that matter on a shared host: all capabilities dropped, no-new-privileges, your UID, and memory, CPU and PID limits. The git attack surface is removed structurally rather than by policy, because the host repository is never mounted. When the agent finishes, changes come back as a patch, are classified per file on the host into apply, hold or reject, and are committed to a working branch; a push happens from your machine with your own credentials and never to main. The same core runs behind a JavaFX desktop app and a CLI, with built-in adapters for Claude Code, OpenCode and Antigravity and a config-file route for others, including local models through an OpenAI-compatible server. Nothing leaves the host: there is no hosted service and no account. The caveats are maturity and reach: the current release is 2.0.0-pre.3, the project has a single-digit star count, it needs Podman and a Squid/gateway stack on the host, and the isolation boundary is a hardened container rather than a VM. It is a strong fit for a developer who wants to run an agent unattended on a repository they care about without giving it their machine.",
+    keyFeatures: [
+      "One unprivileged Podman container per conversation",
+      "No default route; egress only through a Squid allowlist with a blocklist checked first",
+      "Host .git is never mounted; the agent gets a fresh .git in an isolated volume",
+      "cap_drop ALL, no-new-privileges, your UID, and memory, CPU and PID limits",
+      "Read-only gateway sidecar keeps internal-system tokens out of the container",
+      "Per-file apply, hold or reject review before anything is committed",
+      "Push from the host with your own credentials, never to main",
+      "Built-in adapters for Claude Code, OpenCode and Antigravity",
+      "JavaFX desktop app and a CLI over the same core",
+      "MIT licensed; every component runs on your own machine",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "lyngvi-first-run.sh",
+      code: `./setup.sh --sandbox ~/sandboxes/shop init --repo ~/src/shop
+./setup.sh build && ./setup.sh up
+./setup.sh session new --title "Fix the login redirect" --preset dev
+echo "Find and fix the login redirect bug" | ./setup.sh session ask 7f3a2c
+./setup.sh session review 7f3a2c
+./setup.sh session apply 7f3a2c --branch agent/fix-login`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    alternatives: ["agent-box", "docker-sandboxes", "openborg"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "prison",
+    slug: "prison",
+    name: "Prison",
+    description:
+      "Apache-2.0 CLI that runs coding agents in isolated per-project micro-VMs, using Apple Virtualization.framework on macOS and Firecracker on Linux, with a secrets proxy, per-project egress rules, checkpoints and bundled agent adapters.",
+    logo: "PR",
+    logoBg: "#15121C",
+    logoTextColor: "#C4B5FD",
+    website: "https://github.com/gjazali/prison",
+    documentation: "https://github.com/gjazali/prison#readme",
+    github: "https://github.com/gjazali/prison",
+    githubStars: 2,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "MicroVM"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Apple Virtualization.framework on macOS through the prison-vz helper, with virtiofs for mounts and virtio-vsock for the broker and port forwarding",
+        "Firecracker on Linux with KVM, plus a BuildKit builder for on-demand guest images",
+        "One micro-VM per project rather than per conversation",
+        "Bundled Inmates for Claude Code, Codex, Antigravity, Cursor, GitHub Copilot, Kiro and OpenCode, with a plugin system for others",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "No published limit; a box runs until prison down, and its state directory is kept until prison rm --state",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/gjazali/prison/blob/main/LICENSE",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Apache-2.0 and free to self-host. You pay for the macOS or Linux host and for your agent subscription or API key. There is no hosted service, licence fee or usage meter.",
+      billingUnit: "your own infrastructure",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime: "Not published",
+      networkIsolation:
+        "Each project gets its own micro-VM, with Apple Virtualization.framework on macOS and Firecracker on Linux. Egress is an explicit per-project host allowlist in prison.toml, and the file must be re-trusted with prison trust after every edit because it is also mounted into the box. A dedicated secrets manager terminates TLS with per-host certificates restricted by X.509 name constraints and injects credentials into approved requests, so processes inside never read them. sudo is off by default, and .git/hooks and .git/config are mounted read-only.",
+      operatingSystems: ["macOS on Apple silicon", "Linux x86_64 and arm64"],
+    },
+    overview:
+      "Prison takes the local-agent-sandbox idea and makes the boundary a real VM on both desktop platforms: Apple Virtualization.framework on Apple silicon, Firecracker on Linux, one micro-VM per project. That matters because the thing being contained is an interactive coding agent with a shell, and a VM boundary is stronger than a container sharing the host kernel. The ergonomics are deliberately terminal-first. prison up builds and starts a box, prison shell opens it, prison claude (or codex, agy, cursor, copilot, kiro, opencode) runs an agent inside it, and prison list, down and rm manage boxes and their state directories. A per-project prison.toml controls which Inmates are installed, published ports, shadowed directories, setup commands, checkpoint ignores, egress hostnames and required secrets; because the file is mounted into the box, Prison ignores it until prison trust re-approves the current contents. The security details are thoughtful: the secrets manager issues per-host certificates with X.509 name constraints rather than one broad MITM root, .git/hooks and .git/config are read-only, sudo is disabled by default, and checkpoints protect against destructive edits and history rewrites with a host-side backup of referenced commits. The caveats are maturity and reach: the project is weeks old with a single-digit star count, the architecture and Inmate-writing documentation are still to be published, Linux needs KVM, Firecracker, BuildKit and nfs-kernel-server, and it is macOS or Linux only. It is the closest open-source analogue to Docker Sandboxes for developers who want micro-VM isolation with their existing agent subscriptions.",
+    keyFeatures: [
+      "One micro-VM per project, not per container",
+      "Apple Virtualization.framework on macOS and Firecracker on Linux",
+      "Bundled agents: Claude Code, Codex, Antigravity, Cursor, Copilot, Kiro and OpenCode",
+      "Per-project egress allowlist with a re-trust step after edits",
+      "Secrets manager with per-host CAs and TLS injection",
+      "sudo disabled by default; .git hooks and config mounted read-only",
+      "Automatic and manual checkpoints with diff, restore and back/forward",
+      "Ecosystem detector proposes setup, shadow and egress rules",
+      "Homebrew, APT or source installs",
+      "Apache-2.0, fully local, no sign-in or telemetry",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "prison-quickstart.sh",
+      code: `brew install gjazali/tap/prison
+cd ~/src/my-project
+prison config init
+prison up
+prison claude
+prison shell
+prison checkpoint take --label before-refactor
+prison down`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "active",
+    alternatives: ["docker-sandboxes", "agent-box", "lyngvi"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "shedix",
+    slug: "shedix",
+    name: "shedix",
+    description:
+      "Cloud Linux machines for coding agents, sold in hours: a whole Ubuntu 24.04 machine with root, Docker, Claude Code and Codex per machine, an isolated network with only SSH inbound, and sleep that is free and keeps every file.",
+    logo: "SX",
+    logoBg: "#0A0F14",
+    logoTextColor: "#5EEAD4",
+    website: "https://shedix.dev/",
+    documentation: "https://shedix.dev/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Code Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Every machine is its own VM with its own disk, not a container sharing a kernel",
+        "Ubuntu 24.04 with root, Docker, Claude Code and Codex, VS Code in the browser and a web terminal",
+        "Machines sit on an isolated network: traffic between machines is dropped in both directions, only SSH is inbound, and outbound is open",
+        "Machines sleep after an hour without use; sleep is free and keeps every file",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: false,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Started within an hour of sleeping, a machine picks up exactly where it left off, running programs included; later starts restore files and restart servers and agent conversations, with no latency published",
+      sessionLimit:
+        "A machine sleeps after an hour without use; a machine left asleep for 30 days is deleted after two emails",
+    },
+    pricing: {
+      model: ["Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://shedix.dev/pricing",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Sold in hours, counted by the second while a machine runs. Starter is $7 a month for 75 hours, Builder $21 for 250 hours and Pro $39 for 480 hours; extra hours cost $0.105, $0.096 and $0.09. Without a plan, hours are $0.105 each. The first 12 hours are free. An S machine (2 vCPU, 4 GB RAM, 30 GB disk) uses one hour per hour it runs, M (4 vCPU, 8 GB, 45 GB) two, L (8 vCPU, 16 GB, 60 GB) four and XL (16 vCPU, 32 GB, 75 GB) eight, with a one-minute minimum per start. Sleep is free; extra disk uses two minutes of hours per hour asleep, and egress beyond the first 10 GB a month uses one hour per GB.",
+      billingUnit: "hours of machine time, by the second",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "16 vCPU on XL",
+      maxRam: "32 GB on XL",
+      storageLimit: "75 GB on XL; custom machines from 30 to 500 GB",
+      bootTime: "Not published",
+      networkIsolation:
+        "Each machine is its own VM with its own disk and an isolated network. Traffic between machines is dropped in both directions, including within one account. Inbound is SSH only, with keys rather than passwords; outbound is open so agents can install packages and call APIs. Web terminal and VS Code links are encrypted and at random addresses, preview links are public on purpose, and API tokens are stored as SHA-256 hashes. Agent sign-ins stay in the machine's home folder and are never read, stored or proxied.",
+      operatingSystems: [
+        "Ubuntu 24.04",
+        "Other free Linux images on plain machines (Debian, Rocky, AlmaLinux, CentOS, openSUSE)",
+      ],
+    },
+    overview:
+      "shedix sells a simple shape: one whole Ubuntu VM per coding agent, priced in hours rather than by the second, with sleep as the cost control. Each machine has root through sudo, Docker, Claude Code and Codex, VS Code in the browser and a web terminal, and the agent can drive it over curl and SSH through a published SKILL.md, so no client library is needed. The security model is spelled out in first-party docs: a VM rather than a container, an isolated network where machines cannot reach each other, SSH-only inbound, hashed tokens, and agent sign-ins left on the machine. The billing model is the most distinctive part. Plans bundle hours that reset monthly, bought hours never expire, only running time counts, and a machine that sleeps uses nothing while keeping its files; within an hour a resume even brings back running programs, and after that servers and agent conversations restart. Sizes scale linearly in hours rather than dollars: an M uses two hours per running hour and an XL eight, with a one-minute minimum per start. The caveats are access and maturity: shedix is in beta and letting people in from a waitlist, machines run in the United States, the product is a proprietary service with no public repository for the platform itself, and its capacity is meant for one agent per machine rather than large fleets. It fits developers who want an always-available, VM-isolated box for Claude Code or Codex and would rather pay a predictable monthly hours bundle than a per-second cloud bill.",
+    keyFeatures: [
+      "A whole Ubuntu 24.04 VM with root, Docker, Claude Code and Codex per machine",
+      "Sleep after an hour without use; sleeping machines are free and keep every file",
+      "Resume within an hour restores running programs, not just files",
+      "Isolated network: machines cannot reach each other, only SSH is inbound",
+      "VS Code in the browser, a web terminal and phone access",
+      "API, CLI and agent skill over plain curl and SSH",
+      "Plans from $7 a month for 75 hours, with bought hours that never expire",
+      "Sizes from 2 vCPU and 4 GB to 16 vCPU and 32 GB, plus custom",
+      "Copy or fork a machine, sign-ins included",
+      "12 free hours without a card",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "shedix-create.sh",
+      code: `curl -fsSL https://shedix.dev/api/machines -X POST \\
+  -H "Authorization: Bearer $SHEDIX_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d "{\\"size\\": \\"m\\", \\"stack\\": \\"web\\", \\"project\\": \\"acme/web\\"}"
+# then: ssh into the returned IP, or run a coding agent there
+# agents: teach them with https://shedix.dev/SKILL.md`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["exe-dev", "boxd", "coder"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide", "self-hosted-vs-cloud"],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
   },
 ];
