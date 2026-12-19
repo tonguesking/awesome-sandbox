@@ -153,6 +153,7 @@ export const REPO_LICENSES: Record<string, string> = {
   fleet: "Apache-2.0",
   flintlock: "MPL-2.0",
   flue: "Apache-2.0",
+  "flux159-nebula": "MIT",
   forgerun: "Apache-2.0",
   forevervm: "MIT",
   "fuse-microvm": "MIT",

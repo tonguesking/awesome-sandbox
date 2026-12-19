@@ -2108,4 +2108,126 @@ hostside stop sw-dev-1 && hostside resume sw-dev-1`,
     createdAt: "2026-12-19",
     updatedAt: "2026-12-19",
   },
+  {
+    id: "flux159-nebula",
+    slug: "flux159-nebula",
+    name: "Nebula (Flux159)",
+    description:
+      "MIT Rust engine that boots a Linux microVM on the host's own hypervisor and exposes a working Docker API, kubectl and REST surface, so containers and Kubernetes can be embedded in a desktop app on macOS, Linux or Windows.",
+    logo: "NB",
+    logoBg: "#141026",
+    logoTextColor: "#C4B5FD",
+    website: "https://flux159.github.io/nebula/",
+    documentation: "https://github.com/Flux159/nebula/blob/main/docs/httpapi.md",
+    github: "https://github.com/Flux159/nebula",
+    githubStars: 11,
+    productType: "runtime_engine",
+    categories: ["MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "A vendored libkrun fork boots a Linux guest on Virtualization.framework (macOS Apple silicon), KVM (Linux x86_64) or Hyper-V/WHP (Windows x86_64), with no WSL2",
+        "Real dockerd/containerd and k3s run in the guest in the full build; Nebula-slim swaps in a Rust reimplementation, slimd, with an apiserver-lite",
+        "Published ports appear on localhost and containers resolve through the host's resolver plus a *.nebula.local zone",
+        "A balloon controller returns unused guest RAM; a 32 GiB engine idles at roughly 1 to 2 GiB",
+        "nebula sandbox run boots an isolated microVM, runs a command and tears it down in about 250 ms",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: null,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Live memory snapshots take about 360 ms without stopping the VM, and a restore that resumes mid-execution takes about 850 ms",
+      sessionLimit:
+        "nebulad is a daemon that keeps containers running after the UI or terminal closes; autostart restarts it at login",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/Flux159/nebula",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "MIT and free, with no hosted service, licence fee or usage meter. You pay for the machine it runs on; the first nebula up downloads a guest kernel of about 16 MB and a root filesystem of about 160 MB.",
+      billingUnit: "your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Not published as a VM ceiling; macOS caps the system at 128 concurrent VMs, and 124 were reached in the project's benchmark",
+      maxRam:
+        "Set a guest ceiling and the balloon controller returns unused memory; a 32 GiB engine idles at about 1 to 2 GiB",
+      storageLimit:
+        "Container and image data live in the guest's root filesystem on the host; the guest image is about 160 MB at install",
+      bootTime:
+        "About 0.6 s from nebula up to a healthy engine, and about 250 ms for a sandbox boot, run and teardown",
+      networkIsolation:
+        "Each sandbox and VM has its own guest kernel under a hardware hypervisor, and the document scope is container workloads rather than hostile code: the project publishes no egress allowlist, so a guest that needs the internet reaches whatever the host network allows. Containers resolve DNS through the host's resolver, including VPN and split-horizon zones, and published ports are proxied to localhost.",
+      operatingSystems: [
+        "macOS on Apple silicon (Virtualization.framework)",
+        "Linux x86_64 (KVM)",
+        "Windows x86_64 (Hyper-V/WHP, no WSL2)",
+      ],
+    },
+    overview:
+      "Nebula, by Flux159, takes the engine a developer already depends on, Docker and kubectl, and puts it inside a product. It boots a Linux VM on the platform's own hypervisor, a vendored libkrun fork running under Virtualization.framework, KVM or Hyper-V, then makes the inside look local: docker CLI and client libraries reach a real socket, kubectl reaches k3s, published ports appear on localhost and DNS goes through the host's resolver. The full build runs genuine dockerd/containerd and k3s in about 140 MB; Nebula-slim replaces them with a Rust daemon at roughly 32 MB for embedding. Beyond the embedding story the engine is a capable local sandbox: nebula sandbox run boots an isolated microVM and tears it down in about 250 ms, live memory snapshots take roughly 360 ms without stopping the VM, and branches resume from a snapshot mid-execution. A REST daemon on 127.0.0.1:7440, versioned v1alpha1, exposes status, exec, stats and vessel operations with TypeScript and Python SDKs. Two caveats: the name collides with the unrelated nebula.gg listing in this catalog, hence the parenthetical, and the release is beta with interfaces changing between 0.x versions, so pin one if you embed it. There is no documented egress policy, so treat it as a containment boundary for your own code rather than a firewall for hostile workloads.",
+    keyFeatures: [
+      "Linux VM on Virtualization.framework, KVM or Hyper-V/WHP with no WSL2",
+      "docker CLI and Docker API work unchanged, as do kubectl and k3s",
+      "Published ports on localhost and host DNS resolution inside containers",
+      "Nebula-slim embed kit around 32 MB and no Go runtime",
+      "nebula sandbox run boots, runs and tears down an isolated microVM in about 250 ms",
+      "Live memory snapshots around 360 ms without stopping the VM",
+      "Snapshot branches that resume mid-execution",
+      "Balloon controller returns idle guest RAM to the host",
+      "REST API v1alpha1 with TypeScript and Python SDKs",
+      "Guest GPU through --gpu with virtio-gpu",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "nebula-quickstart.sh",
+      code: `curl -fsSL https://flux159.github.io/nebula/install.sh | bash
+nebula up                      # boots the VM, ~0.6s to a healthy engine
+nebula setup docker            # point the docker CLI at Nebula
+docker run -d -p 8080:80 nginx
+nebula sandbox run -- uname -a # isolated microVM, ~250 ms
+nebula vessels snapshot`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4,
+    status: "beta",
+    alternatives: ["smol-machines", "boxlite", "microsandbox", "libkrun"],
+    builtOn: ["libkrun"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+      "ai-agent-sandbox-guide",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
 ];
