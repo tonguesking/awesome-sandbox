@@ -2,7 +2,7 @@ import type { Sandbox } from "../types/sandbox";
 
 /**
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
- * (2026-12-19) and issue #102 (2026-12-19).
+ * (2026-12-19), issue #102 (2026-12-19) and issue #104 (2026-12-19).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -1879,6 +1879,575 @@ python -c 'from e2b import Sandbox; print(Sandbox.create().commands.run("uname -
       "ai-agent-sandbox-guide",
       "idle-bill-guide",
       "desktop-environments-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "vertal-run",
+    slug: "vertal-run",
+    name: "Vertal Run",
+    description:
+      "Hosted code-execution API that runs each submission in its own network-isolated Firecracker microVM built on a self-hosted open-source E2B runtime, reachable over HTTP or a remote MCP server.",
+    logo: "VR",
+    logoBg: "#12121C",
+    logoTextColor: "#A5B4FC",
+    website: "https://vertalrun.com",
+    documentation: "https://vertalrun.com/docs/",
+    productType: "commercial_saas",
+    categories: ["Code Execution", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Every execution gets a Firecracker microVM built from a clean template and destroyed when the run ends",
+        "Vertal operates the open-source E2B runtime on its own servers instead of forwarding code to a third-party sandbox API",
+        "The program runs as uid 1000 with no supplementary groups and no_new_privs inside a cgroup with the plan's memory limit and a process cap",
+        "The remote MCP server at vertalrun.com/mcp exposes run_code, get_execution, list_languages and get_usage",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "none",
+      resumeTime: "A run typically takes 1 to 4 seconds end to end, including starting its sandbox",
+      sessionLimit:
+        "Run time is capped by plan at 10 s on Free, 60 s on Pro and 300 s on Enterprise; the microVM is destroyed at the end, code is not stored and output is kept 30 days",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://vertalrun.com/#pricing",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Free is 100 executions a day, 10 requests a minute, 10-second runs and 256 MB of memory. Pro is $29 a month for 10,000 executions a day, 120 requests a minute, 60-second runs and 512 MB. Enterprise is custom: 1,000,000 executions a day, 1,200 requests a minute, 300-second runs and custom memory and CPU. Every plan gets 1 vCPU and 64 processes per sandbox. The Python SDK, CLI and packaged MCP server are listed as coming soon, so today you call the HTTP API or connect an agent to the hosted MCP endpoint.",
+      billingUnit: "per execution against a daily quota, billed by monthly plan",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "1 vCPU per sandbox on every plan",
+      maxRam:
+        "256 MB on Free, 512 MB on Pro, custom on Enterprise; memory is a hard limit, so a program that exceeds it is killed with exit code 137",
+      storageLimit:
+        "Source up to 128 KB per request; each sandbox gets a private writable home directory that is destroyed with it",
+      bootTime: "A run typically takes 1 to 4 seconds end to end, including starting its sandbox",
+      networkIsolation:
+        "The guest has no network access at all. The program runs as an unprivileged uid 1000 with no supplementary groups and no_new_privs, cannot become root and has no sudo, sits in its own cgroup with the plan's memory limit and a process limit, and is killed under a hard timeout. Traffic to the API is served at the Cloudflare edge.",
+      operatingSystems: ["Linux (Firecracker microVM)"],
+    },
+    overview:
+      "Vertal Run is a narrow, hosted code-execution service: one program in, stdout, stderr, exit code and timing out. Each submission boots a Firecracker microVM from a clean template, runs the program as an unprivileged user with no network and a cgroup memory cap, returns the result and destroys the machine, which the vendor says typically takes 1 to 4 seconds end to end. The runtime underneath is the open-source E2B runtime operated on Vertal's own servers, so the caller is not handing source code to a third-party sandbox provider. The surface is deliberately small: an HTTP API at POST /api/v1/executions with an OpenAPI 3.1 description, idempotency keys for safe retries, per-key quotas and usage counters, a playground, and a remote MCP server so an agent can call run_code as a tool without a client library. Python 3.11, Node.js 20, Bash 5.2, Go 1.24 and stable Rust are accepted, and output is truncated at 64 KB per stream. The limits matter more than the feature list: there is no persistent filesystem, no snapshots, no forks, no package installation between runs and no egress, so it fits untrusted analysis, grading and one-shot agent tools rather than a development environment. The project also says the packaged Python SDK, CLI and MCP package are coming soon, so the published clients are not yet on an index; use the HTTP API until they ship.",
+    keyFeatures: [
+      "Firecracker microVM per execution, rebuilt from a clean template and destroyed afterwards",
+      "No network access inside the sandbox",
+      "Unprivileged uid 1000 with no_new_privs, no supplementary groups and no sudo",
+      "cgroup memory hard limit and process cap, plus a hard per-plan timeout",
+      "HTTP API with OpenAPI 3.1, idempotency keys and per-key quotas",
+      "Remote MCP server with run_code, get_execution, list_languages and get_usage",
+      "Python 3.11, Node.js 20, Bash 5.2, Go 1.24 and stable Rust",
+      "Output kept 30 days and deletable with the account; source is not stored",
+      "Free, Pro and Enterprise plans metered by daily execution quota",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "vertal-run.sh",
+      code: `export KUBO_API_KEY="kubo_sk_..."   # create a key in the dashboard
+curl -X POST https://vertalrun.com/api/v1/executions \\
+  -H "Authorization: Bearer $KUBO_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"language": "python", "code": "print(6 * 7)"}'
+# {"id":"exe_...","status":"succeeded","stdout":"42\\n","exit_code":0,...}`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4,
+    status: "active",
+    alternatives: ["e2b", "judge0", "piston", "daytona"],
+    builtOn: ["e2b", "Firecracker"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "hostside",
+    slug: "hostside",
+    name: "Hostside",
+    description:
+      "Self-hosted Apache-2.0 or MIT alpha that gives each agent task its own Firecracker microVM on a Linux KVM host, with no network card by default and a host-side broker that holds the keys, sets egress allowlists and grants capabilities.",
+    logo: "HS",
+    logoBg: "#0B1210",
+    logoTextColor: "#5EEAD4",
+    website: "https://hostside.dev",
+    documentation: "https://hostside.dev/docs",
+    github: "https://github.com/storkme/hostside",
+    githubStars: 11,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One Firecracker microVM per client, launched through the jailer with its own disk and, by default, no network device",
+        "cgroups v2 caps the default profile at 2 vCPU, 1536 MiB of memory and 16 GiB of disk",
+        "The runner, the broker and the capability gateway are the only paths out of a guest, each a separate host process reading virtual sockets",
+        "hostside-agent runs as PID 1 inside the guest; the CLI uses hostside run, shell, cp, forward, stop and resume",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Guests boot in about 1.8 s and a stopped sandbox resumes with its kept workspace; there are no memory snapshots",
+      sessionLimit:
+        "Commands default to a 600000 ms timeout; sandboxes are kept until stopped and deleted, and the host operator owns the machine",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/storkme/hostside",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Dual-licensed Apache-2.0 or MIT and free to self-host. You pay for a Linux x86-64 host with KVM and for whatever model or API credentials the capability gateway brokers. There is no hosted service, licence fee or usage meter.",
+      billingUnit: "your own infrastructure",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "2 vCPU by default (vcpus_max)",
+      maxRam: "1536 MiB by default (mem_mib_max)",
+      storageLimit: "16 GiB per sandbox by default (disk_mib_max)",
+      bootTime: "About 1.8 s per guest boot, as stated by the project",
+      networkIsolation:
+        "A guest starts with no network card at all. When an operator grants one, it is a per-guest SOCKS5 proxy on the host whose hostname allowlist defaults to deny-all, admits only port 443 and expires in about 15 minutes. A capability gateway is the only holder of upstream credentials: it mints short-lived tokens, confines git.push to bot/ branches, and enforces per-repo and per-branch grants and quotas. The broker refuses commands whose arguments or environment look like a credential, stored secrets never enter the guest, and the serial console is kept in a root-only file on the host.",
+      operatingSystems: ["Linux x86-64 host with KVM", "Linux guests"],
+    },
+    overview:
+      "Hostside inverts the usual agent-sandbox arrangement. The guest is treated as hostile, so it gets a Firecracker microVM with a disk, a toolchain and root, but no network card and no credentials; everything worth stealing stays in a broker process on the Linux host. Three host processes form the only path out of a guest: a runner that starts and supervises VMs through the jailer, a broker that answers control calls on a Unix-socket HTTP API, and a capability gateway that holds upstream credentials and enforces what a call may do. Egress, when granted, is a per-guest SOCKS5 proxy with a hostname allowlist that starts at deny-all, admits only 443 and expires after about 15 minutes; git pushes are confined to bot/ branches and model or MCP calls are brokered per grant with quotas. The CLI covers the day-to-day loop: run a command, list sandboxes, open a shell, copy files, forward a port, stop and resume. The limits are those of an alpha: there are no releases yet, the docs say the API, config and docs still change and nothing has had an outside security review; memory snapshots are absent, so resume keeps the workspace but not the running process tree; and the default profile is deliberately small at 2 vCPU, 1536 MiB and 16 GiB. It suits a team that already runs KVM hosts and wants agent containment without a vendor in the data path, not a managed service.",
+    keyFeatures: [
+      "One Firecracker microVM per client, launched through the jailer",
+      "No network device in the guest by default; no keys either",
+      "Per-guest SOCKS5 egress proxy with deny-all hostname allowlists on port 443",
+      "Capability gateway holds credentials and mints short-lived tokens",
+      "git.push confined to bot/ branches, with per-repo and per-branch grants",
+      "Brokered model and MCP tool calls with quotas and an audit trail",
+      "CLI for run, ls, shell, cp, forward, stop and resume",
+      "cgroups v2 memory, CPU and disk caps, plus a command timeout",
+      "Dual-licensed Apache-2.0 or MIT and installed from a checkout",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "hostside-quickstart.sh",
+      code: `# on a Linux host with KVM, from a checkout
+scripts/install.sh
+hostside run sw-dev-1 -- cargo test
+hostside shell sw-dev-1
+hostside cp ./src sw-dev-1:/work/sandbox/
+id=$(hostside run sw-dev-1 --detach -- make -j2)
+hostside logs sw-dev-1 "$id" --tail 4K
+hostside stop sw-dev-1 && hostside resume sw-dev-1`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4,
+    status: "beta",
+    alternatives: ["prison", "microsandbox", "e2b", "agent-safehouse"],
+    builtOn: ["Firecracker"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "flux159-nebula",
+    slug: "flux159-nebula",
+    name: "Nebula (Flux159)",
+    description:
+      "MIT Rust engine that boots a Linux microVM on the host's own hypervisor and exposes a working Docker API, kubectl and REST surface, so containers and Kubernetes can be embedded in a desktop app on macOS, Linux or Windows.",
+    logo: "NB",
+    logoBg: "#141026",
+    logoTextColor: "#C4B5FD",
+    website: "https://flux159.github.io/nebula/",
+    documentation: "https://github.com/Flux159/nebula/blob/main/docs/httpapi.md",
+    github: "https://github.com/Flux159/nebula",
+    githubStars: 11,
+    productType: "runtime_engine",
+    categories: ["MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "A vendored libkrun fork boots a Linux guest on Virtualization.framework (macOS Apple silicon), KVM (Linux x86_64) or Hyper-V/WHP (Windows x86_64), with no WSL2",
+        "Real dockerd/containerd and k3s run in the guest in the full build; Nebula-slim swaps in a Rust reimplementation, slimd, with an apiserver-lite",
+        "Published ports appear on localhost and containers resolve through the host's resolver plus a *.nebula.local zone",
+        "A balloon controller returns unused guest RAM; a 32 GiB engine idles at roughly 1 to 2 GiB",
+        "nebula sandbox run boots an isolated microVM, runs a command and tears it down in about 250 ms",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: null,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Live memory snapshots take about 360 ms without stopping the VM, and a restore that resumes mid-execution takes about 850 ms",
+      sessionLimit:
+        "nebulad is a daemon that keeps containers running after the UI or terminal closes; autostart restarts it at login",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/Flux159/nebula",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "MIT and free, with no hosted service, licence fee or usage meter. You pay for the machine it runs on; the first nebula up downloads a guest kernel of about 16 MB and a root filesystem of about 160 MB.",
+      billingUnit: "your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Not published as a VM ceiling; macOS caps the system at 128 concurrent VMs, and 124 were reached in the project's benchmark",
+      maxRam:
+        "Set a guest ceiling and the balloon controller returns unused memory; a 32 GiB engine idles at about 1 to 2 GiB",
+      storageLimit:
+        "Container and image data live in the guest's root filesystem on the host; the guest image is about 160 MB at install",
+      bootTime:
+        "About 0.6 s from nebula up to a healthy engine, and about 250 ms for a sandbox boot, run and teardown",
+      networkIsolation:
+        "Each sandbox and VM has its own guest kernel under a hardware hypervisor, and the document scope is container workloads rather than hostile code: the project publishes no egress allowlist, so a guest that needs the internet reaches whatever the host network allows. Containers resolve DNS through the host's resolver, including VPN and split-horizon zones, and published ports are proxied to localhost.",
+      operatingSystems: [
+        "macOS on Apple silicon (Virtualization.framework)",
+        "Linux x86_64 (KVM)",
+        "Windows x86_64 (Hyper-V/WHP, no WSL2)",
+      ],
+    },
+    overview:
+      "Nebula, by Flux159, takes the engine a developer already depends on, Docker and kubectl, and puts it inside a product. It boots a Linux VM on the platform's own hypervisor, a vendored libkrun fork running under Virtualization.framework, KVM or Hyper-V, then makes the inside look local: docker CLI and client libraries reach a real socket, kubectl reaches k3s, published ports appear on localhost and DNS goes through the host's resolver. The full build runs genuine dockerd/containerd and k3s in about 140 MB; Nebula-slim replaces them with a Rust daemon at roughly 32 MB for embedding. Beyond the embedding story the engine is a capable local sandbox: nebula sandbox run boots an isolated microVM and tears it down in about 250 ms, live memory snapshots take roughly 360 ms without stopping the VM, and branches resume from a snapshot mid-execution. A REST daemon on 127.0.0.1:7440, versioned v1alpha1, exposes status, exec, stats and vessel operations with TypeScript and Python SDKs. Two caveats: the name collides with the unrelated nebula.gg listing in this catalog, hence the parenthetical, and the release is beta with interfaces changing between 0.x versions, so pin one if you embed it. There is no documented egress policy, so treat it as a containment boundary for your own code rather than a firewall for hostile workloads.",
+    keyFeatures: [
+      "Linux VM on Virtualization.framework, KVM or Hyper-V/WHP with no WSL2",
+      "docker CLI and Docker API work unchanged, as do kubectl and k3s",
+      "Published ports on localhost and host DNS resolution inside containers",
+      "Nebula-slim embed kit around 32 MB and no Go runtime",
+      "nebula sandbox run boots, runs and tears down an isolated microVM in about 250 ms",
+      "Live memory snapshots around 360 ms without stopping the VM",
+      "Snapshot branches that resume mid-execution",
+      "Balloon controller returns idle guest RAM to the host",
+      "REST API v1alpha1 with TypeScript and Python SDKs",
+      "Guest GPU through --gpu with virtio-gpu",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "nebula-quickstart.sh",
+      code: `curl -fsSL https://flux159.github.io/nebula/install.sh | bash
+nebula up                      # boots the VM, ~0.6s to a healthy engine
+nebula setup docker            # point the docker CLI at Nebula
+docker run -d -p 8080:80 nginx
+nebula sandbox run -- uname -a # isolated microVM, ~250 ms
+nebula vessels snapshot`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4,
+    status: "beta",
+    alternatives: ["smol-machines", "boxlite", "microsandbox", "libkrun"],
+    builtOn: ["libkrun"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+      "ai-agent-sandbox-guide",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "pataka",
+    slug: "pataka",
+    name: "Pataka",
+    description:
+      "Source-available local agent sandbox that saves a whole Linux microVM after every turn, including its memory and running servers, so an agent can rewind, fork live worlds and hold outbound writes for approval.",
+    logo: "PT",
+    logoBg: "#1A1024",
+    logoTextColor: "#F0ABFC",
+    website: "https://2090.tech/projects/pataka",
+    documentation: "https://github.com/2090-labs/pataka#readme",
+    github: "https://github.com/2090-labs/pataka",
+    githubStars: 0,
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One VM per world on Apple's Hypervisor.framework (Apple silicon) or Linux KVM (x86-64)",
+        "A locked-down helper process per VM, confined by the macOS sandbox or Linux seccomp, asks the main process for files and network",
+        "An Alpine guest; saved worlds hold the guest's memory, files and running servers",
+        "pataka build turns a Docker image or Dockerfile into a snapshot without Docker, with --prewarm to start a server before saving",
+        "MCP server over stdio and HTTP, plus a REST API at /v1 and previews at *.pataka.localhost",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "A new world takes 3 to 4 ms on an M2 and 39 ms on an AWS c8i.xlarge; the first turn after a rewind takes 50 to 53 ms locally",
+      sessionLimit:
+        "Worlds stay alive while the process runs, and --state persists them to disk; there is no hosted service or idle meter",
+    },
+    pricing: {
+      model: ["Free", "Source-available"],
+      freeTier: true,
+      pricingUrl: "https://github.com/2090-labs/pataka/blob/main/LICENSE",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "No licence fee, but Pataka uses the Functional Source License 1.1 with an Apache-2.0 future licence, not an OSI licence: each release converts to Apache-2.0 two years after it ships. It runs on an Apple silicon Mac or an x86-64 Linux host with KVM, needs about 2.5 GB of free disk, and nothing runs as root. There is no hosted service or usage meter.",
+      billingUnit: "your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "Not published",
+      maxRam:
+        "Not published; --vms keeps eight worlds running at once by default and saved worlds grow by about 175 KB a turn",
+      storageLimit:
+        "About 2.5 GB of free disk to install; saved worlds only grow and open only on the guest they began on",
+      bootTime:
+        "A new world 3 to 4 ms on an M2 and 39 ms on an AWS c8i.xlarge; a one-shot command in a fresh machine 5 ms and 44 ms",
+      networkIsolation:
+        "Each world runs in its own VM started by a locked-down helper process that can open no file or socket of its own and asks the main process for what its world may reach. --allow-net defaults to none and takes an explicit host list or *; private addresses are refused; --shadow-net holds POST, PUT, PATCH and DELETE until replayed; --secret attaches a key to one host from the host side, so the guest never holds it. The project notes that a guest escaping its VM still holds that VM's handle to the kernel, and that there has been no outside security review or fuzzing.",
+      operatingSystems: ["macOS on Apple silicon", "Linux x86_64 with KVM"],
+    },
+    overview:
+      "Pataka, from 2090 Labs, asks a different question from most agent sandboxes: not only where the code runs, but how an agent can try several fixes without leaving a mess. Each world is a Linux microVM on Apple's Hypervisor.framework or Linux KVM, and the whole machine, memory and running servers included, is saved after every turn as a checkpoint. An agent can rewind to any checkpoint, fork a live world with its servers and race fixes against the same test, each branch with its own localhost:3000, and preview a diff before any file on the host changes. Writes can be held with --shadow-net so a POST or DELETE waits for replay, and --secret attaches a credential to requests for one host from outside the guest. The surface is an MCP server for Claude Code, Cursor and other agents, plus a REST API and preview URLs when run with pataka serve. Performance is the pitch: a new world in 3 to 4 ms on an M2, 39 ms on a cloud x86 instance, and turns around 1 ms over the command. The limits are stated plainly by the project: it is a beta with no outside security review, built to contain your own agent's mistakes rather than hostile code, tested on little hardware, with saved worlds that only grow and only open on their original guest, and databases exercised against stand-ins rather than real Postgres. The licence is FSL-1.1-ALv2, which becomes Apache-2.0 two years after each release.",
+    keyFeatures: [
+      "One Linux microVM per world on Hypervisor.framework or KVM",
+      "State kept between turns: Python variables, files and background servers",
+      "Every turn is a checkpoint; rewind to any of them, and inspect a crashed world's frames",
+      "Fork a running world with its servers, or race several fixes against one test",
+      "--shadow-net holds POST, PUT, PATCH and DELETE until replayed",
+      "--allow-net defaults to none, with explicit host lists and private addresses refused",
+      "--secret injects a key into requests for one host without the guest seeing it",
+      "Diff preview before any host file changes, with a refusal to overwrite concurrent edits",
+      "MCP tools over stdio and HTTP, plus REST /v1 and *.pataka.localhost previews",
+      "pataka build turns Docker images or Dockerfiles into snapshots without Docker",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "pataka-quickstart.sh",
+      code: `curl -fsSL https://raw.githubusercontent.com/2090-labs/pataka/main/install.sh | sh
+claude mcp add pataka -- ~/.local/bin/pataka mcp ~/.local/share/pataka/snap "$PWD"
+# then ask the agent to fork the world, try three fixes and show the diff`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["prison", "microsandbox", "agent-safehouse", "smol-machines"],
+    builtOn: ["Hypervisor.framework", "KVM"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "boxface",
+    slug: "boxface",
+    name: "Boxface",
+    description:
+      "Apache-2.0 self-hosted server that runs persistent development environments as Firecracker microVMs on one Linux KVM host, each with a read-only system, a private data disk, rootless Docker and nftables that keep guests off the host and LAN.",
+    logo: "BF",
+    logoBg: "#0E1A1E",
+    logoTextColor: "#67E8F9",
+    website: "https://github.com/onatm/boxface",
+    documentation: "https://github.com/onatm/boxface/tree/main/docs",
+    github: "https://github.com/onatm/boxface",
+    githubStars: 2,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: true,
+      docker: true,
+      gvisor: false,
+      other: [
+        "One Firecracker VM per environment, in a transient systemd unit that has no jailer and runs as boxface-vm in the kvm group",
+        "A read-only system disk plus a per-environment data disk holding home, repositories and anything an agent keeps",
+        "Nix profiles build the tools a profile lists once into a separate drive",
+        "Rootless Docker runs as a user service of dev, with the system Docker masked",
+        "boxface-worker is the only privileged process; the API, database and secrets live in a separate unprivileged server",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime: "Not published",
+      sessionLimit:
+        "An environment keeps its data disk until deleted; stopping loses only tmpfs paths and the in-memory journal, and the host operator owns the machine",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/onatm/boxface",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Apache-2.0 and free to self-host on one Linux x86_64 host with KVM and systemd. You pay for the hardware and for whatever model credentials the agent's own app holds. There is no hosted service, licence fee or usage meter.",
+      billingUnit: "your own infrastructure",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "At least 1 vCPU per environment (Vcpus), with no documented maximum",
+      maxRam: "At least 128 MiB per environment (MemoryMib), with no documented maximum",
+      storageLimit: "At least 1 GiB of data disk per environment (DiskGib)",
+      bootTime: "Not published",
+      networkIsolation:
+        "Each VM has its own tap and a /30 from the worker's pool. Host nftables drops guest connections to the host and its services, traffic between guests, and traffic to private ranges, Tailscale's range and link-local, so a guest cannot reach the LAN, the tailnet or a cloud metadata service; nothing outside opens a connection into a guest, and only masqueraded internet egress is allowed. Terminals, port forwards and ssh go through the API, which checks the caller first, and every route has CSRF protection. Secrets are sealed at rest, bound to an owner and variable, and reach a running guest only in memory; model keys an app holds stay outside the VM.",
+      operatingSystems: ["Linux x86_64 host with KVM and systemd", "Debian guest"],
+    },
+    overview:
+      "Boxface gives a person or a small team a private fleet of development machines on hardware they already own. Install the server on one Linux x86_64 host with KVM and systemd, and every environment is a Firecracker microVM with a read-only system disk, a data disk of its own and the tools its profile lists from nixpkgs. Because the system image is immutable and the data disk is separate, an environment keeps its home, repositories and an agent's own state across reboots, while nothing the guest does can rewrite the base system. The guest user is dev, uid 1000, with no sudo, and Docker runs rootless as that user. Access is deliberately conservative: the host's nftables drops guest-to-host, guest-to-guest and private-range traffic, guests get only masqueraded internet egress, and terminals, port forwards and ssh all pass through the API, which authenticates and enforces CSRF on every route. Secrets are encrypted at rest and delivered in memory, and the project is explicit that the host administrator is trusted while the guest is not. The trade-offs are maturity and scope: this is a 0.x project released on 2026-12-19, its own README warns that releases may change the API and store, Firecracker runs without the jailer, there are no snapshots or forks, and it targets a trusted operator's own machines rather than hostile multi-tenant code. There is no vendor website at boxface.dev, so the repository is the canonical source.",
+    keyFeatures: [
+      "Persistent environments as Firecracker microVMs on one Linux KVM host",
+      "Read-only system disk plus a per-environment data disk that survives restarts",
+      "Nix profiles built once into a separate drive, so tools are not installed per boot",
+      "Rootless Docker as a user service of dev, with no sudo",
+      "Terminals that keep running, port forwards and ssh through the API",
+      "Encrypted secrets bound to an owner and variable, given at run time in memory",
+      "nftables blocks guest-to-host, guest-to-guest, private-range, tailnet and metadata traffic",
+      "Local socket, TCP with TLS or Tailscale identity as ways in",
+      "Web app for environments, profiles, secrets and the host",
+      "Library crates and thin binaries that can be composed into another app",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "boxface-quickstart.sh",
+      code: `boxfacectl profile save agents --package git --package claude-code --unfree
+boxfacectl create dev --profile agents
+boxfacectl connect dev --forward 3000
+boxfacectl ssh-config --user dev > ~/.ssh/boxface`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["e2b", "prison", "microsandbox", "ent"],
+    builtOn: ["Firecracker"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
       "egress-and-credential-isolation",
     ],
     createdAt: "2026-12-19",
