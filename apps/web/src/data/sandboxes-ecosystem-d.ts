@@ -2230,4 +2230,117 @@ nebula vessels snapshot`,
     createdAt: "2026-12-19",
     updatedAt: "2026-12-19",
   },
+  {
+    id: "pataka",
+    slug: "pataka",
+    name: "Pataka",
+    description:
+      "Source-available local agent sandbox that saves a whole Linux microVM after every turn, including its memory and running servers, so an agent can rewind, fork live worlds and hold outbound writes for approval.",
+    logo: "PT",
+    logoBg: "#1A1024",
+    logoTextColor: "#F0ABFC",
+    website: "https://2090.tech/projects/pataka",
+    documentation: "https://github.com/2090-labs/pataka#readme",
+    github: "https://github.com/2090-labs/pataka",
+    githubStars: 0,
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One VM per world on Apple's Hypervisor.framework (Apple silicon) or Linux KVM (x86-64)",
+        "A locked-down helper process per VM, confined by the macOS sandbox or Linux seccomp, asks the main process for files and network",
+        "An Alpine guest; saved worlds hold the guest's memory, files and running servers",
+        "pataka build turns a Docker image or Dockerfile into a snapshot without Docker, with --prewarm to start a server before saving",
+        "MCP server over stdio and HTTP, plus a REST API at /v1 and previews at *.pataka.localhost",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "A new world takes 3 to 4 ms on an M2 and 39 ms on an AWS c8i.xlarge; the first turn after a rewind takes 50 to 53 ms locally",
+      sessionLimit:
+        "Worlds stay alive while the process runs, and --state persists them to disk; there is no hosted service or idle meter",
+    },
+    pricing: {
+      model: ["Free", "Source-available"],
+      freeTier: true,
+      pricingUrl: "https://github.com/2090-labs/pataka/blob/main/LICENSE",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "No licence fee, but Pataka uses the Functional Source License 1.1 with an Apache-2.0 future licence, not an OSI licence: each release converts to Apache-2.0 two years after it ships. It runs on an Apple silicon Mac or an x86-64 Linux host with KVM, needs about 2.5 GB of free disk, and nothing runs as root. There is no hosted service or usage meter.",
+      billingUnit: "your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "Not published",
+      maxRam:
+        "Not published; --vms keeps eight worlds running at once by default and saved worlds grow by about 175 KB a turn",
+      storageLimit:
+        "About 2.5 GB of free disk to install; saved worlds only grow and open only on the guest they began on",
+      bootTime:
+        "A new world 3 to 4 ms on an M2 and 39 ms on an AWS c8i.xlarge; a one-shot command in a fresh machine 5 ms and 44 ms",
+      networkIsolation:
+        "Each world runs in its own VM started by a locked-down helper process that can open no file or socket of its own and asks the main process for what its world may reach. --allow-net defaults to none and takes an explicit host list or *; private addresses are refused; --shadow-net holds POST, PUT, PATCH and DELETE until replayed; --secret attaches a key to one host from the host side, so the guest never holds it. The project notes that a guest escaping its VM still holds that VM's handle to the kernel, and that there has been no outside security review or fuzzing.",
+      operatingSystems: ["macOS on Apple silicon", "Linux x86_64 with KVM"],
+    },
+    overview:
+      "Pataka, from 2090 Labs, asks a different question from most agent sandboxes: not only where the code runs, but how an agent can try several fixes without leaving a mess. Each world is a Linux microVM on Apple's Hypervisor.framework or Linux KVM, and the whole machine, memory and running servers included, is saved after every turn as a checkpoint. An agent can rewind to any checkpoint, fork a live world with its servers and race fixes against the same test, each branch with its own localhost:3000, and preview a diff before any file on the host changes. Writes can be held with --shadow-net so a POST or DELETE waits for replay, and --secret attaches a credential to requests for one host from outside the guest. The surface is an MCP server for Claude Code, Cursor and other agents, plus a REST API and preview URLs when run with pataka serve. Performance is the pitch: a new world in 3 to 4 ms on an M2, 39 ms on a cloud x86 instance, and turns around 1 ms over the command. The limits are stated plainly by the project: it is a beta with no outside security review, built to contain your own agent's mistakes rather than hostile code, tested on little hardware, with saved worlds that only grow and only open on their original guest, and databases exercised against stand-ins rather than real Postgres. The licence is FSL-1.1-ALv2, which becomes Apache-2.0 two years after each release.",
+    keyFeatures: [
+      "One Linux microVM per world on Hypervisor.framework or KVM",
+      "State kept between turns: Python variables, files and background servers",
+      "Every turn is a checkpoint; rewind to any of them, and inspect a crashed world's frames",
+      "Fork a running world with its servers, or race several fixes against one test",
+      "--shadow-net holds POST, PUT, PATCH and DELETE until replayed",
+      "--allow-net defaults to none, with explicit host lists and private addresses refused",
+      "--secret injects a key into requests for one host without the guest seeing it",
+      "Diff preview before any host file changes, with a refusal to overwrite concurrent edits",
+      "MCP tools over stdio and HTTP, plus REST /v1 and *.pataka.localhost previews",
+      "pataka build turns Docker images or Dockerfiles into snapshots without Docker",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "pataka-quickstart.sh",
+      code: `curl -fsSL https://raw.githubusercontent.com/2090-labs/pataka/main/install.sh | sh
+claude mcp add pataka -- ~/.local/bin/pataka mcp ~/.local/share/pataka/snap "$PWD"
+# then ask the agent to fork the world, try three fixes and show the diff`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["prison", "microsandbox", "agent-safehouse", "smol-machines"],
+    builtOn: ["Hypervisor.framework", "KVM"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
 ];

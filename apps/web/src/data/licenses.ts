@@ -288,6 +288,7 @@ export const REPO_LICENSES: Record<string, string> = {
   osmates: "MIT",
   paddock: "MIT",
   pandastack: "Apache-2.0",
+  pataka: "NOASSERTION",
   pctx: "MIT",
   peerd: "Apache-2.0",
   "perplexity-space": "Apache-2.0",
