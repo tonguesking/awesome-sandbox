@@ -1,8 +1,8 @@
 import type { Sandbox } from "../types/sandbox";
 
 /**
- * Catalog entries verified from issue #99 (2026-12-18) and issue #95
- * (2026-12-19).
+ * Catalog entries verified from issue #99 (2026-12-18), issue #95
+ * (2026-12-19) and issue #102 (2026-12-19).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -1764,6 +1764,123 @@ prison down`,
     status: "beta",
     alternatives: ["exe-dev", "boxd", "coder"],
     relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide", "self-hosted-vs-cloud"],
+    createdAt: "2026-12-19",
+    updatedAt: "2026-12-19",
+  },
+  {
+    id: "pc-place",
+    slug: "pc-place",
+    name: "PC Place",
+    description:
+      "Always-on Linux computers for AI agents: one KVM virtual machine per PC with its own kernel, root, systemd, Docker, an XFCE desktop and Google Chrome, E2B's and Daytona's SDKs answering unchanged, and per-PC internet controls, billed by the minute up to a monthly cap from $2.",
+    logo: "PP",
+    logoBg: "#0B1220",
+    logoTextColor: "#93C5FD",
+    website: "https://pc.place/",
+    documentation: "https://pc.place/docs/agents.md",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Desktop Sandbox", "Browser Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Each PC is a KVM virtual machine with its own kernel, memory, disk and network card, run by Incus with QEMU and fenced with an unprivileged user, an AppArmor profile and a seccomp filter",
+        "Ubuntu 24.04 with root through passwordless sudo, systemd and Docker; each PC gets fixed memory, CPU, disk and network limits",
+        "XFCE desktop with Google Chrome and a terminal on DISPLAY=:1, streamed over HTTPS and served at https://<name>.on.pc.place",
+        "The host answers E2B's sandbox API (envd inside each sandbox) and Daytona's sandbox API, so their open-source SDKs run against it unchanged",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "memory",
+      resumeTime:
+        "Pause and resume keep memory and running programs: under a second for the first two hours of a pause (0.86 s median to the first command answered in the vendor's benchmark), then memory is saved to disk and resume takes about 8 s",
+      sessionLimit:
+        "No session limit: a PC runs until it is paused. A free starter PC pauses after 30 minutes and is deleted a day after it was made if it is not paid for; a paid PC can also be woken on a cron schedule",
+    },
+    pricing: {
+      model: ["Pay as you go", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://pc.place/#pricing",
+      verifiedAt: "2026-12-19",
+      costSummary:
+        "Billed by the minute while a PC runs, never more than its monthly price. Linux sizes: 1 GB RAM, 1 vCPU and 10 GB disk $2 a month ($0.004/hour), 2 GB $4 ($0.008), 4 GB and 2 vCPU $8 ($0.016), 8 GB and 2 vCPU with 50 GB disk $15 ($0.03), 16 GB and 4 vCPU $29 ($0.058), 32 GB and 8 vCPU $55 ($0.11), 64 GB and 8 vCPU $119 ($0.24), 128 GB and 16 vCPU $249 ($0.50) and 256 GB and 32 vCPU with 1 TB disk $499 ($1.00). A paused PC pays only for storage, from $0.30 a month at 1 GB to $30 at 256 GB. Extra disk is $0.03 per GB a month and 2 more vCPU $4 a month; the first 500 GB of outbound traffic a month is included, then the PC is slowed to 5 Mbit/s. A free starter PC (1 GB, 1 vCPU, 10 GB) runs 30 minutes with no card or signup, and the homepage offers a 10-minute free try. Windows and macOS sizes are listed as coming later, not sold.",
+      billingUnit:
+        "per minute while running, capped at the monthly price; paused PCs pay for disk only",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "32 vCPU on the 256 GB size",
+      maxRam: "256 GB on the largest size",
+      storageLimit: "1 TB on the 256 GB size; extra disk $0.03 per GB a month",
+      bootTime:
+        "A PC is ready in about a minute; one from a warm pool answers in about a second, and the vendor's benchmark measured 1.50 s median from create to first command",
+      networkIsolation:
+        "Each PC is its own KVM VM with its own kernel, and other PCs cannot reach it over the network or share its memory; core scheduling keeps two PCs off the two hyperthreads of one core, KSM is off, and each node's QEMU process runs unprivileged under AppArmor and seccomp. Inbound is SSH with a per-PC password or key, the password-protected desktop, public web ports at https://<port>-<name>.on.pc.place, or Tailscale-only with public access off. Outbound can be left on, turned off, or limited to an allowlist of hosts, IPv4 addresses and networks; mail on port 25 is blocked. Secrets can be stored on the host with the hosts they are for, so programs on the PC use a placeholder and never hold the value. Disks are mirrored with ZFS, encrypted since December 19, 2026, and snapshotted daily for 7 days.",
+      operatingSystems: ["Ubuntu 24.04"],
+    },
+    overview:
+      "PC Place takes the opposite bet to the session sandbox: instead of a machine that runs one job and disappears, it sells a whole Linux computer that stays on for an agent, priced as a cheap monthly server rather than a per-second cloud VM. Each PC is a KVM virtual machine managed by Incus with QEMU, with its own kernel, root through passwordless sudo, systemd, Docker, any port and a persistent disk, so ordinary server software behaves as it would on a VPS. What makes it agent-shaped is the surface around that VM. Every PC has an XFCE desktop with Google Chrome that a person can watch live and take over for logins or CAPTCHAs, and the host answers E2B's sandbox API and Daytona's sandbox API, so code written for either vendor's open-source SDK runs after changing two environment variables; E2B's Desktop SDK drives the same desktop, and the code interpreter, templates, files, ports and pause all work. An agent can also get a PC by itself: one unauthenticated API call returns a free 1 GB starter PC for 30 minutes, with a payable link to keep it. The cost control is pause. There is no idle timeout or session cap, and a paused PC keeps memory and disk while paying only for storage, resuming in under a second for the first two hours and about 8 seconds after memory is spilled to disk. Network controls are per PC: internet on, off or an allowlist; Tailscale in one call; and a secrets relay that swaps host-side placeholders for real API keys only for the hosts named, so a leaked environment cannot leak the key. The caveats are that it is a small, single-region proprietary service in Vint Hill, Virginia, with no public repository, no Windows or macOS yet, GPU machines only on a wish list, and fork and snapshot taking seconds to tens of seconds rather than being instant. For an agent that must run for days, that trade is the point: an 8 GB PC left on all month costs $15 against per-second vendors' four- and five-figure monthly bills, in the vendor's own comparison.",
+    keyFeatures: [
+      "A whole Ubuntu 24.04 KVM VM per PC with its own kernel, root, systemd, Docker and any port",
+      "An XFCE desktop with Google Chrome that a person can watch and take over live",
+      "E2B's Python and TypeScript SDKs, code interpreter and Desktop SDK run unchanged via E2B_DOMAIN",
+      "Daytona's Python and TypeScript SDKs run unchanged via DAYTONA_API_URL",
+      "No session limit; a PC runs until it is paused",
+      "Pause keeps memory and disk, costs storage only and resumes in under a second for the first two hours",
+      "Wake on a cron schedule, run a command and pause again",
+      "Internet on, off or an allowlist of hosts, addresses and networks per PC",
+      "API keys stay on the host and reach only named hosts, so the PC never holds the value",
+      "pc CLI, REST API with OpenAPI 3.1, remote and local MCP servers and an agent skill",
+      "Fork a running PC into up to 5 copies with memory and disk, or build images from a PC or Dockerfile",
+      "Sizes from 1 GB RAM and $2 a month to 256 GB and $499, billed by the minute up to the monthly cap",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "pc-place-create.sh",
+      code: `export PCP_TOKEN=pcp_...   # from checkout or the free starter
+curl -fsS https://api.pc.place/v1/pcs -X POST \\
+  -H "Authorization: Bearer $PCP_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{"size": "8gb", "name": "my-agent"}'
+# then, from the SDKs the agent already uses:
+export E2B_DOMAIN=on.pc.place E2B_API_KEY=$PCP_TOKEN
+python -c 'from e2b import Sandbox; print(Sandbox.create().commands.run("uname -a").stdout)'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4,
+    status: "active",
+    alternatives: ["e2b", "daytona", "house-dev", "disposable-computer"],
+    builtOn: ["KVM", "Incus", "QEMU"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "idle-bill-guide",
+      "desktop-environments-guide",
+      "egress-and-credential-isolation",
+    ],
     createdAt: "2026-12-19",
     updatedAt: "2026-12-19",
   },
