@@ -2,7 +2,8 @@ import type { Sandbox } from "../types/sandbox";
 
 /**
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
- * (2026-12-19), issue #102 (2026-12-19) and issue #104 (2026-12-19).
+ * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19) and issue
+ * #106 (2026-12-20).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -2452,5 +2453,367 @@ boxfacectl ssh-config --user dev > ~/.ssh/boxface`,
     ],
     createdAt: "2026-12-19",
     updatedAt: "2026-12-19",
+  },
+  {
+    id: "crateum",
+    slug: "crateum",
+    name: "Crateum",
+    description:
+      "Apache-2.0 Rust CLI and SDK that boots any OCI image in a fresh Firecracker microVM with its own kernel, no network card by default and a host-side allowlist proxy; Python and TypeScript SDKs plus an MCP server, with a managed cloud announced for later.",
+    logo: "CR",
+    logoBg: "#1B1230",
+    logoTextColor: "#C4B5FD",
+    website: "https://crateum.run",
+    documentation: "https://github.com/crateum/crateum/tree/main/docs",
+    github: "https://github.com/crateum/crateum",
+    githubStars: 1,
+    productType: "runtime_engine",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One Firecracker microVM per run behind KVM, with its own Linux guest kernel and a private copy of the disk that is discarded afterwards",
+        "OCI images from Docker Hub, GHCR or any registry, verified by sha256 and converted into a block device the guest mounts directly",
+        "No network card by default; --net or --allow sends traffic through an HTTP(S) proxy on the host over vsock that only dials allow-listed hosts and blocks private, loopback, link-local and metadata addresses",
+        "The project's own roadmap still lists the Firecracker jailer (chroot, cgroups, seccomp per VM) as unshipped",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: null,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime:
+        "Milliseconds; the vendor claims a real microVM boot in milliseconds on a cached image",
+      sessionLimit:
+        "One-shot by default: crateum run tears the VM down when the command exits, with an optional --timeout in seconds",
+    },
+    sdkLanguages: ["Python", "TypeScript"],
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://crateum.run/#/pricing",
+      verifiedAt: "2026-12-20",
+      costSummary:
+        "Running locally is free under Apache-2.0, with no hosted service required and no usage meter. The announced cloud has published rates that match microsandbox's, but no working public endpoint was reachable on the verification date: free gives a $10 one-time credit with up to 2 vCPU / 1 GiB RAM / 32 GiB root disk and one-hour ephemeral sessions, Builder is $20 a month and Teams $200 a month, each returning its price as usage credit that does not roll over. Usage is $0.008 per shared vCPU-hour or $0.050 per performance vCPU-hour, $0.0004 or $0.0032 per GiB-hour of memory, $0.00007 per GiB-hour of root disk, $0.15 per GiB-month for volumes and $0.08 per GiB-month for snapshots. CPU and memory stop billing when a sandbox stops; a retained root disk keeps billing until deleted. Egress is not charged today, subject to fair use.",
+      billingUnit:
+        "per vCPU-hour + GiB-hour + disk in the announced cloud; free on your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Not published as a percentile; the vendor claims a real microVM boot in milliseconds on a cached image, and -v reports the measured time",
+      maxVcpu:
+        "Host-bounded locally; the announced cloud caps 2 vCPU on the trial, 16 on Builder and 32 on Teams",
+      maxRam:
+        "Host-bounded locally; the announced cloud caps 1 GiB on the trial, 16 GiB on Builder and 32 GiB on Teams",
+      storageLimit:
+        "Per-run free disk is set with --disk in MiB (512 by default) on top of the image; the announced cloud caps root disks at 32 GiB on the trial and 64 GiB on Builder and Teams",
+      networkIsolation:
+        "Sandboxes get no network card. Opting in with --net or --allow routes traffic through an HTTP(S) proxy that runs on the host and is reached over vsock; it only dials hosts on the allowlist and refuses private, loopback and link-local addresses unless --allow-private is set. The guest therefore reaches the internet only through a process the host controls, and tools that honour HTTPS_PROXY work unchanged without root, TAP devices or iptables. The announced cloud docs describe public egress with private ranges, link-local and cloud metadata blocked by default.",
+      operatingSystems: [
+        "Linux x86_64 or arm64 with KVM (local runtime)",
+        "Linux guests from any OCI image",
+      ],
+    },
+    overview:
+      "Crateum is a small, legible Firecracker runtime rather than a hosted product. The shipped artifact is a single Rust binary that takes an OCI image, boots it in a microVM with its own Linux kernel and a private disk that is thrown away afterwards, and returns the command's exit code as its own. The network model is the part worth reading: a sandbox has no network card at all, and --net or --allow attaches it to an HTTP(S) proxy the host runs and the guest reaches over vsock, which dials only the hosts on the allowlist and refuses private, loopback and link-local addresses unless --allow-private is passed. That gives a default-deny boundary that does not depend on the guest cooperating, and pip, npm, apk, apt and curl work through HTTPS_PROXY without root or TAP devices. Python and TypeScript SDKs and an MCP server with run_code and run_command shipped in v0.3.0 alongside static Linux x86_64 and arm64 binaries, and every push boots real microVMs in CI. The caveats are maturity and the cloud. The repository was created and released on 2026-12-20, it has one star, snapshots, named long-lived sandboxes and the Firecracker jailer are all still on the roadmap, macOS is unsupported, and the cloud is announced rather than verifiable: api.crateum.run failed the TLS handshake and the documented REST base URL returned nothing on the verification date, while the site's FAQ and a second docs bundle disagree about which OSes and SDKs exist. The project also carries a $CRATEUM token, and paying for cloud sandboxes with it is a roadmap item, not a shipped discount. Treat the local runtime as the product, and the published cloud rates as a stated intention.",
+    keyFeatures: [
+      "One Firecracker microVM per run, each with its own Linux guest kernel",
+      "Any OCI image from Docker Hub, GHCR or a private registry, verified by sha256",
+      "No network card by default; --net or --allow opts in through a host proxy over vsock",
+      "The allowlist proxy refuses private, loopback, link-local and metadata addresses",
+      "CPU, memory, disk and a hard timeout set per sandbox",
+      "Fresh private disk per run, discarded afterwards",
+      "Python and TypeScript SDKs with run, runCode and a Sandbox class",
+      "crateum-mcp exposes run_code and run_command to Claude Code and Codex",
+      "Single Rust binary for Linux x86_64 and arm64, plus an install script",
+      "CI boots real microVMs on every push, including the SDK tests",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "crateum-quickstart.sh",
+      code: `curl -fsSL https://crateum.run/install.sh | sh
+crateum doctor                       # checks KVM, mkfs.ext4 and the assets
+
+# A fresh microVM, 2 vCPU / 1 GiB / 2 GiB disk, killed after 30s
+crateum run --cpus 2 --memory 1024 --disk 2048 --timeout 30 ubuntu:24.04 -- nproc
+
+# No network unless you ask for it; this allowlists two hosts
+crateum run --allow pypi.org,files.pythonhosted.org python:3.12-alpine -- \\
+  pip install requests
+
+# Give Claude Code or Codex a sandbox over MCP
+claude mcp add crateum -- crateum-mcp`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    alternatives: ["microsandbox", "prison", "boxface", "ent"],
+    builtOn: ["Firecracker"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-20",
+    updatedAt: "2026-12-20",
+  },
+  {
+    id: "k8e",
+    slug: "k8e",
+    name: "K8e Sandbox",
+    description:
+      "Apache-2.0 single-binary agent sandbox matrix: a Kubernetes distribution or a standalone containerd mode that runs each agent session in gVisor, Kata or Firecracker, with warm-pool claim under 500 ms, persistent PVC workspaces, CAS snapshots, Cilium eBPF egress and an E2B-compatible SDK surface.",
+    logo: "K8",
+    logoBg: "#0B1B2B",
+    logoTextColor: "#67E8F9",
+    website: "https://k8e.sh",
+    documentation: "https://k8e.sh/guide/what-is-k8e.html",
+    github: "https://github.com/xiaods/k8e",
+    githubStars: 522,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Execution", "Code Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: true,
+      other: [
+        "gVisor (runsc) is the default runtime, registered as a RuntimeClass and auto-detected on startup",
+        "Kata Containers and Firecracker are selectable per session through their own RuntimeClass; the docs list them as alternatives, not defaults",
+        "Standalone mode drives gVisor through containerd with local SQLite; cluster mode installs on an upstream Kubernetes cluster",
+        "Cilium eBPF enforces per-session toFQDNs egress without a proxy process, and a Cilium Gateway API fronts sandbox ports",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Warm-pool pods are claimed in under 500 ms; a paused session releases its pod and wakes on the next call, with no published resume figure",
+      sessionLimit:
+        "Sessions take a timeout in the SDK, where -1 is NEVER_TIMEOUT; pausing releases the pod and CPU/memory while the workspace PVC and its files survive",
+    },
+    sdkLanguages: ["Python", "TypeScript"],
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/xiaods/k8e",
+      verifiedAt: "2026-12-20",
+      costSummary:
+        "Apache-2.0 and free to self-host: one binary under 100 MB, no licence server, no per-session meter and no call-home, with the README describing local-first and offline operation. You pay for the Linux hosts, their storage and whatever model credentials the agents hold. There is no hosted tier or published rate card.",
+      billingUnit: "your own infrastructure",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "The docs list about 10 ms for a gVisor sandbox to start, against roughly 500 ms for Kata and 125 ms for Firecracker; warm-pool claims are under 500 ms",
+      maxVcpu:
+        "Not published as a per-session ceiling; CPU and memory caps are set per agent session through resource quotas",
+      maxRam:
+        "Not published as a per-session ceiling; CPU and memory caps are set per agent session through resource quotas",
+      storageLimit:
+        "Every session carries a PersistentVolumeClaim workspace, 1 GiB on local-path storage by default",
+      networkIsolation:
+        "Cilium eBPF enforces egress per session down to fully qualified domain names, so the policy lives outside the workload and needs no proxy process; the same gateway fronts exposed sandbox ports over HTTP and gRPC with mTLS passthrough. The sandbox gRPC gateway listens on 50051 under a private CA, and API keys are issued per client with a default 30-day TTL.",
+      operatingSystems: ["Linux x86_64", "Linux ARM64"],
+    },
+    overview:
+      "K8e Sandbox is the most Kubernetes-native option in this pass, and the scope of the entry is deliberately the shipped 1.x line rather than the 2.0 redesign its README leads with. In 1.x it is a single binary under 100 MB that turns a Linux host into an agent execution platform in about a minute: gVisor is the default sandbox runtime and needs no KVM, while Kata Containers and Firecracker are selectable through their own RuntimeClass. Sessions come from a warm pool and are claimed in under 500 ms, each carrying a PersistentVolumeClaim workspace that starts at 1 GiB, with content-addressed snapshots you can restore or extend incrementally. Egress is enforced by Cilium eBPF on destination domain names, so filtering sits outside the workload instead of in a proxy the sandbox could ignore. E2B compatibility is real and documented rather than implied: the official Python and JavaScript SDKs run unmodified against the embedded server on port 3676, with pause, resume and NEVER_TIMEOUT semantics, and the guide says it was verified against v1.37.0. A CLI ships for Linux, macOS and Windows, plus an MCP server through k8e-sandbox-cli mcp-serve and a SKILL for Claude Code, Codex and pi. The caveats are stated by the project itself. The README opens with a warning that everything on the page describes where 2.0 is going, not what ships, and that it must not be deployed in production or trusted for security-sensitive isolation. The 2.0 roadmap, a draft, removes the E2B protocol and SDK entirely, drops RISC-V, moves the core service to Zig and targets gVisor memory snapshot and restore with a same-node resume P95 under 500–800 ms. None of that is in a release: plan for the 1.x capabilities above, and expect the E2B surface to disappear if 2.0 ships as drafted.",
+    keyFeatures: [
+      "Single binary under 100 MB, no external control plane or licence server",
+      "gVisor by default, with Kata Containers and Firecracker selectable per RuntimeClass",
+      "Warm-pool pod claim in under 500 ms",
+      "Persistent PVC workspace per session, 1 GiB local-path by default",
+      "Content-addressed snapshots with incremental restore and a server-side registry",
+      "Cilium eBPF per-session egress control by fully qualified domain name",
+      "Official e2b Python and JavaScript SDKs work unmodified against port 3676",
+      "Native MCP server through k8e-sandbox-cli mcp-serve, plus a SKILL for coding agents",
+      "Exec transcripts, NDJSON events and Prometheus metrics for audit",
+      "Standalone mode without Kubernetes, or cluster mode on an upstream cluster",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "k8e-sandbox.sh",
+      code: `curl -sfL https://k8e.sh/install.sh | sh     # one binary, ~60s to ready
+
+k8e sandbox-apikey create my-agent           # returns an e2b_-prefixed key
+k8e-sandbox-cli run "print('hello')" --lang python
+
+# Pause releases the pod but keeps the workspace PVC
+k8e-sandbox-cli snapshot save <sid> before-refactor
+
+# Any MCP client can drive it over the gateway
+k8e-sandbox-cli mcp-serve`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["k8s-agent-sandbox", "microsandbox", "prison"],
+    builtOn: ["Kubernetes", "gVisor", "Cilium"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-20",
+    updatedAt: "2026-12-20",
+  },
+  {
+    id: "stashbase",
+    slug: "stashbase",
+    name: "Stashbase",
+    description:
+      "Cloud sandboxes for coding agents, in preview: each is its own microVM with a separate kernel that clones a repository in seconds, plus a local agent proxy that hands Claude Code and Codex placeholders instead of secrets and enforces per-profile filesystem, egress and MCP rules.",
+    logo: "SB",
+    logoBg: "#101828",
+    logoTextColor: "#7DD3FC",
+    website: "https://stashbase.dev",
+    documentation: "https://docs.stashbase.dev/platform/sandboxes/overview",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Each cloud sandbox is a separate microVM with its own kernel; the hypervisor is not named",
+        "The local backend runs the agent as a host process under Seatbelt on macOS or systemd-run/bubblewrap on Linux, or in a Docker container behind an iptables default-DROP firewall",
+        "Cloud sandboxes are reached through a browser terminal, tmux, or SSH with short-lived certificates",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime: "Seconds; paused sandboxes resume with processes and terminal sessions intact",
+      sessionLimit:
+        "A sandbox pauses itself after 15 minutes with no terminal connected and no work running, or when its hours run out. Paused sandboxes do not use hours; on the free plan one paused for 30 days is deleted with its files, while paid plans keep it until deleted.",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://stashbase.dev/pricing",
+      verifiedAt: "2026-12-20",
+      costSummary:
+        "Free covers local agent sandboxing forever plus a one-time cloud trial of 25 hours, 10 GB outbound traffic and 3 sandboxes per member, started with a Stripe card check that is not charged and is removed afterwards. Pro is $25 per member a month with 50 hours, 25 GB and 5 sandboxes; Scale is $35 with 100 hours, 50 GB and 10 sandboxes. A 2 vCPU / 4 GB sandbox uses hours twice as fast. Extra usage is opt-in behind a dollar cap of at least $10 a period: $0.10 an hour ($0.20 for 2 vCPU) and $0.20 per GB of outbound traffic. Paused sandboxes and inbound traffic are free, and downloads do not count as traffic. A sandbox's uploads are capped at 50 Mbit/s and throttled to 1 Mbit/s past 5 GB a day.",
+      billingUnit: "sandbox-hours per member, plus outbound GB on opt-in overage",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Seconds; the dashboard reports a waiting-for-capacity state when every server is busy",
+      maxVcpu: "2 vCPU (sizes are 1 vCPU / 2 GB or 2 vCPU / 4 GB)",
+      maxRam: "4 GB (sizes are 1 vCPU / 2 GB or 2 vCPU / 4 GB)",
+      storageLimit: "15 GB disk per sandbox",
+      networkIsolation:
+        "Cloud sandboxes reach the internet but not your laptop or each other, because each is a separate microVM. Agent profiles add scoped HTTP credential rules: the agent sees placeholders and the Agent Proxy swaps in the real value only for approved hosts, methods and paths, so a key is not sitting in the VM. Outbound traffic is metered per workspace and uploads are rate-limited per sandbox. On the local Docker backend a firewall in the container's network namespace drops packets from an agent that ignores its proxy variables.",
+      operatingSystems: ["Linux guest in cloud sandboxes"],
+    },
+    overview:
+      "Stashbase is two products that share one idea: an agent should run with placeholders instead of credentials. The older half is a local proxy and profile system. A profile declares which secrets exist, which filesystem paths are readable or writable, which HTTP hosts and methods a credential may be used for, and which MCP tools the agent can discover; the agent then runs under Seatbelt on macOS, under bubblewrap or systemd-run on Linux, or inside a Docker container whose network namespace carries an iptables default-DROP rule. The newer half, still in preview, is the cloud sandbox: each sandbox is a separate microVM with its own kernel, cloning a repository and opening a terminal in seconds, sized at 1 vCPU / 2 GB or 2 vCPU / 4 GB with a 15 GB disk. Pause keeps memory and files, so tmux, shells and a thinking agent survive the pause and resume in place, and a sandbox pauses itself after 15 minutes without a connected terminal or work. Access is unusually complete for a preview: a browser terminal, SSH, scp, rsync, git over SSH and editors such as VS Code or Cursor, all through one ssh-config line that resumes the sandbox and issues short-lived certificates, with no keys to copy or rotate. The economics are clear too: 25 trial hours once, then Pro at $25 per member with 50 hours, Scale at $35 with 100 hours, a 2 vCPU sandbox counting double, and opt-in overage at $0.10 an hour behind a cap you set. The caveats are scope and maturity. It is explicitly in preview, limits and included hours may change, only two sizes exist, and the published SDKs cover secrets and environments rather than sandbox lifecycle, which is the CLI's job. The security claims worth respecting are about credentials rather than containment: the platform's own documentation is careful that the Agent Proxy is not a general network sandbox and that an agent with a key handed to it directly gains nothing from the profile.",
+    keyFeatures: [
+      "Cloud sandboxes in preview, one microVM with its own kernel per sandbox",
+      "Repository cloned and a terminal ready in seconds",
+      "Pause keeps memory and files; agents and tmux sessions continue after resume",
+      "Idle auto-pause after 15 minutes without a terminal or work",
+      "Agent profiles hand out placeholders and inject secrets only for approved hosts",
+      "Filesystem allow-lists, egress rules and MCP tool allow/deny per profile",
+      "Docker backend with an iptables default-DROP firewall in the container namespace",
+      "SSH, scp, rsync and VS Code through one ssh-config line with short-lived certificates",
+      "Browser terminal and a tmux session named main per sandbox",
+      "25 trial hours once, then Pro at $25 and Scale at $35 per member a month",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "stashbase-cloud-sandbox.sh",
+      code: `# One-time: route ssh stashbase-<name> at your sandboxes
+stashbase sandboxes ssh-config
+
+stashbase sandboxes create --name myproject --repo github.com/owner/repo --size 4gb
+stashbase sandboxes list
+
+ssh stashbase-myproject        # resumes the sandbox if it is paused
+tmux attach -t main            # the agent's session
+
+stashbase sandboxes pause myproject   # keeps memory and files, stops using hours`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    alternatives: ["e2b", "daytona", "flockvm", "flyio-sprites"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "idle-bill-guide",
+    ],
+    createdAt: "2026-12-20",
+    updatedAt: "2026-12-20",
   },
 ];
