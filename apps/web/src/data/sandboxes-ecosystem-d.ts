@@ -2936,4 +2936,124 @@ with Sandbox.create() as sbx:
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "b3iq-sandboxes",
+    slug: "b3iq-sandboxes",
+    name: "B3IQ Sandboxes",
+    description:
+      "Firecracker sandboxes with a kernel, disk and network boundary each, memory-and-disk snapshots kept seven days, forks of a running sandbox in under 35 ms, E2B SDK 2.62 compatibility and a hosted MCP toolset, billed per second of CPU used plus memory held.",
+    logo: "B3",
+    logoBg: "#111827",
+    logoTextColor: "#22D3EE",
+    website: "https://b3iq.org/platform/sandboxes",
+    documentation: "https://docs.b3iq.org/platform/sandboxes",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Firecracker microVM per sandbox with its own kernel and its own copy of the disk",
+        "Fork a sandbox created with forkable: true, memory and processes included; each copy counts toward the concurrent sandbox limit",
+        "E2B SDK 2.62 compatibility through three environment variables, with the E2B TypeScript and Python quickstarts passing against production",
+        "CLI at npm i -g b3iq, REST on api.b3iq.org/v1/sandboxes, and an MCP toolset at api.b3iq.org/mcp?toolsets=sandboxes",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "memory",
+      resumeTime:
+        "Resumes exactly where it stopped; a paused sandbox resumes on demand and keeps its timeout",
+      sessionLimit:
+        "300 seconds by default, up to one hour in the beta, extendable as often as needed. Snapshot and fork survive the session within a 7-day snapshot retention; a paused sandbox still expires at its timeout.",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://b3iq.org/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "$0.07 per vCPU-hour actually used, metered per second including image import, plus $0.03 per GiB-hour held while the sandbox runs; a paused sandbox bills no CPU and no memory. A worked example puts 40 minutes of agent work at 11 cents: 12 minutes of work $0.05, 28 minutes waiting on a model $0.06, 20 minutes paused $0. No plan or seat fee, one prepaid balance, top-ups from $10, and $2 of trial credit with no card for 14 days. Failed browser captures and document parses bill $0.",
+      billingUnit: "per second: $0.07 per vCPU-hour used plus $0.03 per GiB-hour held",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "50.6 ms median from a new sandbox to its first output, called from AWS in Oregon; a fork of a running 128 MiB sandbox takes under 35 ms median",
+      maxVcpu: "2 vCPU in the beta",
+      maxRam: "4,096 MiB in the beta",
+      storageLimit:
+        "Up to 20 snapshots and 40 GiB per organization and machine, kept 7 days in the beta",
+      networkIsolation:
+        "Each sandbox reaches the public internet by default but never the machine's network; outbound access can be denied or narrowed to a list of hosts. Nothing enters except through up to eight declared ports, each with its own b3iq.app host or a signed preview URL. Sandboxes on one machine share CPU cores and caches but not kernels.",
+      operatingSystems: ["Linux guest"],
+    },
+    overview:
+      "B3IQ Sandboxes is the compute half of B3IQ Platform, a US provider that also sells inference, browser automation and owned NVIDIA machines. The sandbox is a Firecracker microVM with its own kernel and disk, and the two claims it leads with are latency and state: 50.6 ms median to first output, and a fork of a running sandbox in under 35 ms that carries memory and processes, not just the disk. Snapshots of memory and disk are kept seven days, a sandbox that passed can keep running behind its own HTTPS host, and up to eight ports can each get a hostname or signed preview URL. Compatibility is a deliberate feature: E2B SDK 2.62 code moves over by changing three environment variables, with B3IQ stating the upstream TypeScript and Python quickstarts pass against production. Access is broader than a typical beta: CLI, REST, TypeScript and Python SDKs, and an MCP toolset that exposes create, exec, file read/write and delete, with snapshots and forks behind a toolsets flag. Code inside a sandbox calls only the B3IQ scopes it is granted under a spend cap, so it does not hold your API key. The limits are honest and current: core sandboxes are GA in public beta, sizes cap at 2 vCPU and 4 GiB, default lifetime is 300 seconds and an hour at most, ten concurrent sandboxes to start, and the one-hour ceiling has to be extended. Compliance is a work in progress rather than a claim: the security page says the SOC 2 Type II audit is underway with A-LIGN and the report is expected in 2027, so no attestation is listed here.",
+    keyFeatures: [
+      "Firecracker microVM per sandbox with its own kernel and disk",
+      "50.6 ms median to first output from AWS Oregon",
+      "Fork a running sandbox, memory and processes included, in under 35 ms",
+      "Memory-and-disk snapshots kept seven days, up to 20 snapshots and 40 GiB per organization",
+      "E2B SDK 2.62 compatibility through three environment variables",
+      "CLI, REST, TypeScript and Python SDKs, and an MCP toolset",
+      "A grant with a spend cap instead of your API key inside the sandbox",
+      "Up to eight ports, each with its own b3iq.app host or signed preview URL",
+      "Paused sandboxes bill nothing and resume where they stopped",
+      "Outbound internet denyable or narrowed to a host list",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "b3iq_sandbox.sh",
+      code: `npm i -g b3iq
+
+b3iq sandbox create --template base --vcpu 2 --memory 2048 --name ci-check --json
+b3iq sandbox exec sbx_01... -- python3 -m pytest -q
+b3iq sandbox list --json
+b3iq sandbox delete sbx_01...
+
+# REST equivalent
+curl -s https://api.b3iq.org/v1/sandboxes \\
+  -H "Authorization: Bearer $B3IQ_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -d '{"template": "base"}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    sdkLanguages: ["TypeScript", "Python"],
+    alternatives: ["e2b", "getrollouts", "blazebox", "flyio-sprites"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "e2b-vs-daytona",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];
