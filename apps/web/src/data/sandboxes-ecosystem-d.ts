@@ -3149,4 +3149,114 @@ curl -s https://api.b3iq.org/v1/vision/scrape \\
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "cyberdesk",
+    slug: "cyberdesk",
+    name: "Cyberdesk",
+    description:
+      "Apache-2.0 virtual-desktop infrastructure for computer-use agents: a Kubernetes operator that starts KubeVirt virtual machines, a gateway in front of them, and a managed Windows agent that drives physical or virtual desktops through a driver, with TypeScript and Python SDKs.",
+    logo: "CD",
+    logoBg: "#0B1220",
+    logoTextColor: "#60A5FA",
+    website: "https://cyberdesk.io",
+    documentation: "https://docs.cyberdesk.io",
+    github: "https://github.com/cyberdesk-hq/cyberdesk",
+    githubStars: 317,
+    productType: "commercial_saas",
+    categories: ["Cloud Desktop", "Desktop Sandbox", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Self-hosted: Kubernetes operator that creates and starts KubeVirt virtual machines, with a gateway proxying requests to the KubeVirt API and routing them to the right VM",
+        "Managed: Cyberdriver installed on a physical or virtual Windows machine, controlled from the Cyberdesk API without firewall rules, VPNs or proxies",
+        "Official TypeScript and Python SDKs for launching desktops, screenshots, mouse and keyboard actions, and workflow runs",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: false,
+      fork: false,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: null,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: null,
+      mcp: null,
+      webhook: true,
+    },
+    lifecycle: {
+      sessionLimit:
+        "Launched desktops take a timeout in milliseconds, for example timeout_ms=10000 on launch",
+    },
+    pricing: {
+      model: ["Subscription"],
+      freeTier: null,
+      pricingUrl: "https://cyberdesk.io/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Not published. The site says Cyberdesk requires an active subscription, offers a demo or a self-serve waitlist, and the pricing page renders no rate card, so a plan price is Pending audit. The Apache-2.0 repository can be self-hosted at the cost of an AKS cluster and its KubeVirt VMs.",
+      billingUnit: "subscription; rate not published",
+      transparency: "quote_only",
+    },
+    techSpecs: {
+      operatingSystems: ["Windows guest and host"],
+    },
+    overview:
+      "Cyberdesk is two products under one name, and the split matters when reading it as sandbox infrastructure. The open half is a Kubernetes control plane for virtual desktops: an operator manages Cyberdesk custom resources and starts KubeVirt virtual machines, a gateway proxies requests into the KubeVirt API and routes them to the right VM, and an AKS deployment path with Terraform is published. The hosted half is a computer-use agent for Windows: install Cyberdriver on a physical or virtual Windows machine, describe a workflow in plain English, and trigger it over an API, with the company's caching layer making repeated desktop tasks deterministic, and run logs and machine management in a dashboard. The TypeScript and Python SDKs expose desktops directly, so an agent can launch one, take a screenshot and click at a coordinate without the workflow layer. The honest limits are scope and maturity. The company positions it for EHR, ERP and legacy desktop automation in healthcare, finance and logistics, not as general untrusted-code containment, and the self-hosting guide says the additional self-hosting steps are still being fleshed out, pointing readers to a call rather than a finished runbook. Pricing is not published at all: the site offers a demo or a waitlist and the pricing page carries no rate card. The public repository was last pushed in July 2025 while the hosted product continues, so the open infrastructure is a starting point rather than the deployed service.",
+    keyFeatures: [
+      "Kubernetes operator that starts KubeVirt virtual machines for desktops",
+      "Gateway that proxies requests to the KubeVirt API and routes them per VM",
+      "AKS deployment path with Terraform and published Kubernetes resources",
+      "Cyberdriver installed on any physical or virtual Windows machine",
+      "Plain-English workflow prompts run through the hosted computer-use engine",
+      "TypeScript and Python SDKs for desktop launch, screenshots and input",
+      "Run logs, machine management and scheduling with retries",
+      "Deterministic caching for repeated desktop tasks",
+      "Webhooks for run and machine events",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "cyberdesk_desktop.ts",
+      code: `import { createCyberdeskClient } from "cyberdesk";
+
+const cyberdesk = createCyberdeskClient({ apiKey: "YOUR_API_KEY" });
+
+const launch = await cyberdesk.launchDesktop({ body: { timeout_ms: 10_000 } });
+const desktopId = launch.id;
+
+await cyberdesk.executeComputerAction({
+  path: { id: desktopId },
+  body: { type: "screenshot" },
+});
+
+await cyberdesk.executeComputerAction({
+  path: { id: desktopId },
+  body: { type: "click_mouse", x: 100, y: 150, button: "left" },
+});`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    sdkLanguages: ["TypeScript", "Python"],
+    alternatives: ["cua", "kasm", "testmu-embody", "pc-place"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];

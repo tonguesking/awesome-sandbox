@@ -114,6 +114,7 @@ export const REPO_LICENSES: Record<string, string> = {
   cubepod: "Apache-2.0",
   cupcake: "Apache-2.0",
   cuttlefish: "NOASSERTION",
+  cyberdesk: "Apache-2.0",
   dagger: "Apache-2.0",
   davit: "MIT",
   "deltabox-lite": "Apache-2.0",
