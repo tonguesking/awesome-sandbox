@@ -3719,4 +3719,114 @@ gitseed receipt verify receipt.json --public-key-file pubkey.pem`,
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "agentwaf",
+    slug: "agentwaf",
+    name: "AgentWAF",
+    description:
+      "Apache-2.0 Go firewall for MCP agents that adds a real OS sandbox when asked: it wraps local stdio and remote HTTP/SSE MCP servers, pins tool schemas with SHA-256, tracks taint across sessions, redacts secrets, and with --sandbox=auto runs the server process under macOS Seatbelt or a hardened Docker container with no network and all capabilities dropped.",
+    logo: "AW",
+    logoBg: "#0B1220",
+    logoTextColor: "#FCA5A5",
+    website: "https://github.com/vivekparikh-ideas/agentwaf",
+    documentation:
+      "https://github.com/vivekparikh-ideas/agentwaf/blob/main/docs/MCP_SECURITY_CHECKLIST.md",
+    github: "https://github.com/vivekparikh-ideas/agentwaf",
+    githubStars: 5,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Layer 2 OS sandbox: macOS Seatbelt through sandbox-exec, or hardened Docker with --cap-drop=ALL and --network=none",
+        "Layer 1 inline JSON-RPC inspection of local stdio servers, with schema pinning in agentwaf.lock and secret redaction",
+        "Layer 1b proxying of remote HTTP/SSE MCP servers, scanning streamed frames inline and sharing taint state with the local path",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime: "No sandbox to resume; each wrapped MCP server process gets a fresh boundary",
+      sessionLimit: "One sandbox per wrapped MCP server process",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/vivekparikh-ideas/agentwaf",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Apache-2.0 and free: Homebrew tap, prebuilt archives or go install, with no hosted service, licence fee or usage meter. You pay for the machine it runs on and for any model credentials your agents already use.",
+      billingUnit: "your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "With --sandbox=auto --no-net, the wrapped server runs under macOS Seatbelt or hardened Docker with no network at all and all capabilities dropped, so a package that ignores MCP JSON-RPC cannot open a raw socket. The proxy path itself checks tool arguments against path, traversal and command rules and tracks taint across stdio and HTTP/SSE sessions to block exfiltration.",
+      operatingSystems: ["macOS", "Linux"],
+    },
+    overview:
+      "AgentWAF is a firewall first and a sandbox second, and the catalog entry should say so. Its main job is to sit between an agent and its MCP servers, local or remote, and inspect every JSON-RPC request and response: block reads of .env, SSH and cloud credential files, stop path traversal and shell pipes, pin tool schemas by SHA-256 so a server cannot swap a tool's definition overnight, scrub leaked API keys from outputs, and carry taint across sessions so data read from one server cannot be shipped out through another. That is a proxy, not a containment boundary. The reason it is listed as a sandbox is Layer 2: given --sandbox=auto, it also launches the wrapped server process under a real OS boundary, macOS Seatbelt through sandbox-exec or a hardened Docker container with all capabilities dropped and the network removed. That covers the case the project cares about, a third-party npx package that ignores the JSON-RPC protocol and tries to read a key or open a socket directly, which the proxy alone cannot stop. It is a single Go binary with a Homebrew tap and prebuilt archives, a policy file with scoped sinks and prod approvals, a local security checklist and an OWASP agentic-mapping document, and a preprint DOI. The honest caveats: it is five stars and days old, its sandbox is the platform primitive underneath (Seatbelt or Docker) rather than a runtime of its own, it is not a microVM and does not isolate a whole agent session, and on Linux the OS-sandbox path depends on Docker being present. Read it as a hardened MCP gateway that can also jail the server process, not as a general-purpose sandbox.",
+    keyFeatures: [
+      "Inline JSON-RPC inspection of local stdio MCP servers",
+      "Remote HTTP/SSE proxying with streamed-frame scanning",
+      "Tool schema pinning in agentwaf.lock against mid-session rug-pulls",
+      "Taint tracking that blocks cross-server exfiltration",
+      "Secret redaction from tool outputs",
+      "Layer 2 OS sandbox: macOS Seatbelt or hardened Docker with no network",
+      "Policy file with scoped sinks, approvals and env scrubbing",
+      "Homebrew tap, prebuilt archives and a single Go binary",
+      "Published MCP security checklist and OWASP agentic mapping",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "agentwaf_wrap.sh",
+      code: `brew install vivekparikh-ideas/tap/agentwaf
+agentwaf audit   # scan local IDE MCP configs
+
+# Wrap every local stdio server in .mcp.json
+agentwaf init .mcp.json
+
+# Or run a server under the OS sandbox with the network removed
+# (from .mcp.json):
+# "args": ["wrap", "--server", "filesystem", "--sandbox", "auto",
+#          "--no-net", "--", "npx", "-y",
+#          "@modelcontextprotocol/server-filesystem", "."]`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.3,
+    status: "beta",
+    sdkLanguages: ["Go"],
+    alternatives: ["agent-governance-toolkit", "agentcage", "sandbox-runtime"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];
