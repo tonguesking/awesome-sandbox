@@ -3259,4 +3259,125 @@ await cyberdesk.executeComputerAction({
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "floo",
+    slug: "floo",
+    name: "Floo Agent Computers",
+    description:
+      "Firecracker sandboxes inside a hosting platform for agent-built apps: filesystem calls run while the VM is off, commands attach a microVM with its own kernel on Google Cloud for a 5-second warm window, persistent sandboxes hold memory then resume from disk in under a second, and the Python SDK takes Modal's Sandbox calls.",
+    logo: "FL",
+    logoBg: "#171717",
+    logoTextColor: "#F5D0A9",
+    website: "https://getfloo.com",
+    documentation: "https://getfloo.com/docs/guides/sandboxes",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Sandbox"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Firecracker microVM per sandbox with its own guest kernel, hosted on Google Cloud; no two organizations share memory pages because each boots from its own snapshots",
+        "A diskless Lite worker edits workspace files while the VM is off, and a command attaches the VM on the same files",
+        "Python SDK is Modal-compatible (one changed import), with a Node SDK on npm as floo-sandbox and a floo CLI",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "disk",
+      resumeTime:
+        "Within milliseconds while the machine is on standby in memory; after it pauses to disk, under a second",
+      sessionLimit:
+        "Persistent sandboxes last until terminated or their limit: one hour on Starter and 24 hours on other plans. An idle sandbox is on standby for 10 minutes after last use (or keep_warm, up to 86,400 seconds), then pauses to disk.",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://getfloo.com/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Plans include monthly usage credits at one credit per dollar: Starter $4 a month with 4 credits and one small Agent Computer at a time for up to an hour, Pro $25 with 25 credits and up to 16 at once, Team $250 with 250 credits and up to 64, Enterprise custom with self-hosted early access. A 7-day Pro trial gives 5 credits with up to 4 Agent Computers. Sandbox CPU is 0.045 credits per vCPU-hour and memory 0.015 per GiB-hour; a running sandbox bills CPU and memory by the second, a paused one only memory, and an idle one on standby is held in memory and billed likewise. Extra credits are $1 each.",
+      billingUnit:
+        "Floo credits: 0.045 per vCPU-hour and 0.015 per GiB-hour, one credit per dollar",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "A sandbox on standby resumes within milliseconds and one paused to disk in under a second; cold boot time is not published",
+      maxVcpu: "8 vCPU (xlarge)",
+      maxRam: "16 GiB (xlarge)",
+      storageLimit:
+        "4 GiB on small, 8 GiB medium, 16 GiB large and 32 GiB xlarge; unlimited lifetime on persistent sandboxes, one hour on Starter",
+      networkIsolation:
+        "A sandbox reaches the public internet and nothing of Floo's or another sandbox's; access can be narrowed to a list of domains or CIDRs or blocked. Secrets are added to a request as it leaves the sandbox, so the process never holds the value. Public port URLs are reachable by anyone who learns them.",
+      operatingSystems: ["Linux guest"],
+    },
+    overview:
+      "Floo is a hosting platform for agent-written web apps that also sells the sandbox those agents work in, and the sandbox design follows from the app-hosting business: file work should not require a running machine. An agent runs on a diskless Lite worker that edits workspace files with sb.filesystem while the project VM is off; the first command attaches a Firecracker microVM on the same files, with its own guest kernel, and releases it after a 5-second warm window once the last command exits. A persistent sandbox is the other mode: processes keep running across idle time, the machine is held on standby in memory for 10 minutes after last use, then pauses to disk and resumes in under a second. Sizes are small (1 vCPU, 512 MiB, 4 GiB disk) through xlarge (8 vCPU, 16 GiB, 32 GiB disk), and the Python SDK takes Modal's Sandbox calls with one changed import, which matters for anyone with existing Modal code; a Node SDK and a floo CLI exist, and agents can get their own API key through a device sign-in flow. The commercial shape is a subscription with credits that buy compute at published per-second rates, so a paused sandbox costs only its memory and the idle standby window is visible on the bill; Enterprise adds self-hosted early access and an SLA. The caveats: the public repositories are the CLI and the docs, not the platform, so isolation claims rest on the vendor's blog and docs rather than on reviewable source; the product is broader than sandboxes, and the sandbox limits are tied to plan tiers (one small machine at a time on Starter, one hour per sandbox there); and public port URLs are explicitly not secret.",
+    keyFeatures: [
+      "Firecracker microVM with its own guest kernel, hosted on Google Cloud",
+      "Filesystem calls run on a diskless Lite worker while the VM is off",
+      "5-second default warm window, adjustable with keep_warm up to 86,400 seconds",
+      "Persistent sandboxes keep processes, pause to disk and resume in under a second",
+      "Modal-compatible Python SDK, plus a Node SDK and floo CLI",
+      "Sizes from 1 vCPU / 512 MiB to 8 vCPU / 16 GiB with 4 to 32 GiB disks",
+      "Per-second billing on CPU and memory, with only memory billed while paused",
+      "Egress narrowing to domains or CIDRs, or blocking it entirely",
+      "Secrets injected into outbound requests instead of held by the process",
+      "MCP integration and agent self-sign-up through a device code",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "floo_agent_computer.py",
+      code: `import floo_sandbox as floo
+
+app = floo.App.lookup("agent-demo", create_if_missing=True)
+sb = floo.Sandbox.create(app=app, timeout=600)
+
+fs = sb.filesystem  # no machine attached yet
+fs.write_text("def add(a, b):\\n    return a + b\\n", "/work/calc.py")
+fs.write_text(
+    "from calc import add\\nassert add(2, 3) == 5\\nprint('ok')\\n", "/work/test_calc.py"
+)
+
+test = sb.exec("python3", "test_calc.py", workdir="/work")
+print(test.stdout.read(), test.wait())  # the first exec starts the VM
+
+sb.terminate()`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    sdkLanguages: ["Python", "TypeScript"],
+    alternatives: ["modal", "e2b", "daytona", "b3iq-sandboxes"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];
