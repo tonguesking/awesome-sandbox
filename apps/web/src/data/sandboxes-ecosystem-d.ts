@@ -3380,4 +3380,109 @@ sb.terminate()`,
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "emuly",
+    slug: "emuly",
+    name: "Emuly",
+    description:
+      "MIT-licensed Android 16 emulator for coding agents that runs in the user's own GitHub Codespace on included Codespaces hours, driven by an agent skill, an HTTP API and the emuly CLI, with adb and scrcpy access to the phone.",
+    logo: "EM",
+    logoBg: "#101828",
+    logoTextColor: "#4ADE80",
+    website: "https://emuly.xyz",
+    documentation: "https://emuly.xyz/faq",
+    github: "https://github.com/codewarnab/emuly",
+    githubStars: 71,
+    productType: "open_source_tool",
+    categories: ["Mobile", "AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Android 16 emulator with KVM hardware acceleration inside a GitHub Codespace on the user's own GitHub account",
+        "Self-hosted mode runs one Node process in a Docker container, or locally without Docker, and still starts phones in that account's codespaces",
+        "Agents connect through a skill that calls an HTTP API or the emuly CLI; an adb-based MCP server such as mobile-mcp can be pointed at the phone instead",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: true,
+      browser: false,
+      egressControl: false,
+      autoSleep: true,
+      api: true,
+      sdk: null,
+      cli: true,
+      mcp: false,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "A stopped phone uses no compute hours; when GitHub stops or deletes the stopped codespace the phone is gone",
+      sessionLimit:
+        "Bounded by the account's Codespaces hours, about 30 a month on GitHub Free and 45 on Pro on a 4-core machine. A stopped codespace is deleted after 30 days by default, taking the phone's data with it.",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://emuly.xyz/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Emuly itself is free, with no plan, paid tier or card: each phone runs in the user's own GitHub Codespace on the hours the GitHub plan already includes, about 30 hours a month on GitHub Free and 45 on Pro on a 4-core machine, and raising that means setting a Codespaces spending limit that GitHub bills. Self-hosting is free under MIT and still spends the same Codespaces hours.",
+      billingUnit: "GitHub Codespaces hours on your own account; no vendor charge",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Bounded by GitHub Codespace start; the phone comes up with KVM hardware acceleration rather than software emulation",
+      maxVcpu: "4-core Codespace (the plan default)",
+      operatingSystems: ["Android 16 guest"],
+    },
+    overview:
+      "Emuly is a mobile sandbox with an unusual billing model: there is no vendor bill at all. The Android 16 emulator runs inside a GitHub Codespace created in the user's own GitHub account, so it consumes the Codespaces hours the account already has, about 30 a month on GitHub Free and 45 on Pro on a 4-core machine, and Emuly only starts the codespace, boots the phone and streams the screen. That keeps it free and keeps the phone's data in infrastructure the user already trusts, but it makes GitHub the limit: when the hours run out GitHub stops the codespace, an account-wide spending limit is the only way to extend it, and a codespace stopped for 30 days is deleted with the phone's data. The agent interface is deliberately minimal. Rather than an MCP server with a dozen tool schemas loaded into every session, Emuly ships a skill that the agent reads only when it needs a phone, then calls an HTTP API or the emuly CLI from the shell it already has; projects that want MCP can forward the phone's adb port and point an adb-based server such as mobile-mcp at it. For app work, emuly dev makes the cloud phone visible to local adb, so React Native or Expo tooling sees it as a device on a cable, and scrcpy streams the display. The isolation story is what the catalog should be careful about: the phone is a Codespace container running an emulator with KVM, which is a reasonable place to test an app but is not a hardened boundary against hostile code, and the self-hosted mode explicitly publishes its API without authentication on loopback only. It is also young, with the repository created in November 2026 and the README warning that Emuly is not Emulo.",
+    keyFeatures: [
+      "Free Android 16 emulator with KVM acceleration in the user's own GitHub Codespace",
+      "No vendor bill: it spends Codespaces hours already included in the GitHub plan",
+      "Agent skill plus HTTP API and emuly CLI, instead of an always-loaded MCP schema",
+      "emuly dev exposes the phone to local adb for React Native and Expo tooling",
+      "adb and scrcpy access; adb-based MCP servers can attach over a forwarded port",
+      "Self-hosted with Docker Compose or without Docker, under MIT",
+      "One prompt installs the skill and starts a phone from Claude Code, Codex, Cursor or OpenCode",
+      "Stopped phones use no compute hours",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "emuly_phone.sh",
+      code: `# The agent installs the skill and starts a phone; you only approve the GitHub sign-in.
+# Then, from a terminal on your machine:
+emuly dev <phone>                 # local adb sees the cloud phone
+
+# Or forward adb yourself and attach an adb-based MCP server:
+gh codespace ports forward 15555:5555 -c <codespace-name>
+adb connect localhost:15555
+adb devices
+
+npx expo run:android              # or: npx react-native run-android`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.4,
+    status: "beta",
+    alternatives: ["redroid", "mobilebox", "testmu-embody"],
+    relatedGuideIds: ["mobile-sandboxes-guide", "self-hosted-vs-cloud"],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];

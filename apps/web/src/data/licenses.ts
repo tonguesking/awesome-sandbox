@@ -136,6 +136,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "eclipse-che": "EPL-2.0",
   edgebox: "GPL-3.0",
   emberbox: "MIT OR Apache-2.0",
+  emuly: "MIT",
   enclo: "MIT",
   ent: "Apache-2.0",
   "env-rl": "Apache-2.0",
