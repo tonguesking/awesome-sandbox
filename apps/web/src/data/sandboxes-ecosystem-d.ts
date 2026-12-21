@@ -2,8 +2,8 @@ import type { Sandbox } from "../types/sandbox";
 
 /**
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
- * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19) and issue
- * #106 (2026-12-20).
+ * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19), issue
+ * #106 (2026-12-20) and issue #108 (2026-12-21).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -337,7 +337,7 @@ with SandboxFleet(config) as fleet:
     openSource: true,
     featured: false,
     rating: 3.4,
-    status: "beta",
+    status: "active",
     builtOn: ["agent-substrate"],
     alternatives: ["agent-substrate", "e2b", "microsandbox"],
     relatedGuideIds: [
@@ -993,7 +993,7 @@ fluid sandbox pause lab`,
     openSource: false,
     featured: false,
     rating: 3.8,
-    status: "beta",
+    status: "active",
     alternatives: ["modal", "runpod", "e2b"],
     relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide"],
     createdAt: "2026-12-19",
@@ -1762,7 +1762,7 @@ prison down`,
     openSource: false,
     featured: false,
     rating: 3.7,
-    status: "beta",
+    status: "active",
     alternatives: ["exe-dev", "boxd", "coder"],
     relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide", "self-hosted-vs-cloud"],
     createdAt: "2026-12-19",
@@ -3317,7 +3317,7 @@ await cyberdesk.executeComputerAction({
       pricingUrl: "https://getfloo.com/pricing",
       verifiedAt: "2026-12-21",
       costSummary:
-        "Plans include monthly usage credits at one credit per dollar: Starter $4 a month with 4 credits and one small Agent Computer at a time for up to an hour, Pro $25 with 25 credits and up to 16 at once, Team $250 with 250 credits and up to 64, Enterprise custom with self-hosted early access. A 7-day Pro trial gives 5 credits with up to 4 Agent Computers. Sandbox CPU is 0.045 credits per vCPU-hour and memory 0.015 per GiB-hour; a running sandbox bills CPU and memory by the second, a paused one only memory, and an idle one on standby is held in memory and billed likewise. Extra credits are $1 each.",
+        "Plans include monthly usage credits at one credit per dollar: Starter $4 a month with 4 credits and one small Agent Computer at a time for up to an hour, Pro $25 with 25 credits and up to 16 at once, Team $250 with 250 credits and up to 64, Enterprise custom with self-hosted early access. A 7-day Pro trial gives 5 credits with up to 4 Agent Computers. Sandbox CPU is 0.045 credits per vCPU-hour and memory 0.015 per GiB-hour; a running sandbox bills CPU and memory by the second, warm time bills at the running rate, and a paused sandbox bills only its memory. Extra credits are $1 each.",
       billingUnit:
         "Floo credits: 0.045 per vCPU-hour and 0.015 per GiB-hour, one credit per dollar",
       transparency: "official_verified",
@@ -3419,7 +3419,7 @@ sb.terminate()`,
       mobile: true,
       browser: false,
       egressControl: false,
-      autoSleep: true,
+      autoSleep: null,
       api: true,
       sdk: null,
       cli: true,
@@ -3643,9 +3643,9 @@ rsb session fork "$SID" snap1 --branch exp1`,
       snapshot: false,
       fork: false,
       gpu: false,
-      desktop: null,
+      desktop: false,
       mobile: false,
-      browser: true,
+      browser: false,
       egressControl: true,
       autoSleep: false,
       api: true,
