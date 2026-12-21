@@ -3056,4 +3056,97 @@ curl -s https://api.b3iq.org/v1/sandboxes \\
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "b3iq-browsers",
+    slug: "b3iq-browsers",
+    name: "B3IQ Browsers",
+    description:
+      "Managed Chrome for agents: clean page captures as Markdown, HTML or schema-validated JSON, site map and crawl up to 500 pages, live CDP sessions for Playwright or Puppeteer with opt-in VM isolation, Vault-held logins, and a Firecrawl-compatible API.",
+    logo: "B3",
+    logoBg: "#0F172A",
+    logoTextColor: "#A78BFA",
+    website: "https://b3iq.org/platform/browsers",
+    documentation: "https://docs.b3iq.org/platform/browsers",
+    productType: "commercial_saas",
+    categories: ["Browser Sandbox", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Headless Chrome managed by B3IQ, exposed as page captures, map and crawl endpoints and as live CDP sessions for Playwright and Puppeteer",
+        "Opt-in VM isolation for untrusted sites on live sessions; the isolation backend is not named in the public docs",
+        "Firecrawl v1 and v2 compatibility at /compat/firecrawl, so Firecrawl SDKs, its MCP server and LangChain's loader work after changing the base URL and key",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: null,
+      autoSleep: null,
+      api: true,
+      sdk: null,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://b3iq.org/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "$1.00 per 1,000 captured pages and $0.10 per browser-hour for a session an agent drives, with volume tiers of $0.75 per 1,000 pages above 100k a month and $0.50 above 1M, and $0.08 per hour above 7,500 hours. A page that fails or hits a CAPTCHA returns marked as blocked and bills $0, as do failed document parses. $2 of trial credit with no card, top-ups from $10, and no plan or seat fee.",
+      billingUnit: "per 1,000 pages captured, plus per browser-hour of live sessions",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "Live sessions get optional VM isolation for untrusted sites. Logins are held in B3IQ Vault and referenced at request time so cookies stay inside the browser context instead of entering a prompt. CAPTCHAs are not bypassed: a blocked page comes back marked, without content, at no charge.",
+      operatingSystems: ["Chrome on B3IQ-managed hosts"],
+    },
+    overview:
+      "B3IQ Browsers is the web-reading and web-driving half of B3IQ Platform, sold on the same prepaid balance as its sandboxes. There are two ways to use it. The reading path turns a rendered page into Markdown, HTML, a screenshot or JSON validated against your own schema, and extends to mapping and crawling a site up to 500 pages at a time; the driving path opens a live Chrome session that Playwright or Puppeteer attaches to over CDP. The deliberate compatibility layer is Firecrawl's v1 and v2 API at /compat/firecrawl, so existing Firecrawl SDKs, its MCP server and LangChain's loader move by changing a base URL and a key. Four MCP tools (vision_scrape, vision_map, vision_crawl, vision_act) expose the same surface, and a CLI wraps it for shell use. The commercial design is pay-for-results: $1 per 1,000 pages, $0.10 per browser-hour, and $0 for captures that fail or hit a CAPTCHA, with volume tiers above 100k pages and 7,500 hours. Security is handled by keeping credentials out of prompts: logins live in Vault and are referenced per request, so cookies never reach the model, and live sessions can opt into VM isolation for untrusted sites. What it does not do is beat anti-bot systems; a CAPTCHA-blocked page is returned as blocked rather than solved, which the docs state as policy. It is early access, with a $2 trial credit granted when access opens, and the public docs do not name the VM backend behind the optional isolation, so that field stays unclaimed here.",
+    keyFeatures: [
+      "Page capture as Markdown, HTML, screenshots or schema-validated JSON",
+      "Map a domain and crawl up to 500 pages at a time",
+      "Live Chrome sessions over CDP for Playwright and Puppeteer",
+      "Optional VM isolation for untrusted sites on live sessions",
+      "Vault-backed logins so cookies never enter model prompts",
+      "Firecrawl v1 and v2 API compatibility at /compat/firecrawl",
+      "MCP tools: vision_scrape, vision_map, vision_crawl, vision_act",
+      "Failed and CAPTCHA-blocked captures bill $0",
+      "Volume tiers from $0.75 per 1,000 pages and $0.08 per browser-hour",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "b3iq_browsers.sh",
+      code: `b3iq browsers read https://docs.b3iq.org --format markdown
+b3iq browsers sessions --json
+
+# REST: render a page and return Markdown
+curl -s https://api.b3iq.org/v1/vision/scrape \\
+  -H "Authorization: Bearer $B3IQ_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://docs.b3iq.org", "formats": ["markdown"]}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["browserbase", "steel-dev", "browser-use", "b3iq-sandboxes"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "egress-and-credential-isolation"],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];
