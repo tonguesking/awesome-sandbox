@@ -2816,4 +2816,124 @@ stashbase sandboxes pause myproject   # keeps memory and files, stops using hour
     createdAt: "2026-12-20",
     updatedAt: "2026-12-20",
   },
+  {
+    id: "getrollouts",
+    slug: "getrollouts",
+    name: "getrollouts.dev",
+    description:
+      "E2B-compatible sandboxes on Firecracker microVMs hosted in Switzerland: the official E2B SDKs run unchanged after one environment variable, sessions last up to 24 hours, and prepaid per-second billing starts with $2 of trial credit.",
+    logo: "GR",
+    logoBg: "#0B1220",
+    logoTextColor: "#FBBF24",
+    website: "https://getrollouts.dev",
+    documentation: "https://getrollouts.dev/docs",
+    productType: "commercial_saas",
+    categories: ["Code Sandbox", "MicroVM", "AI Agent Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Firecracker microVM per sandbox with its own Linux kernel; sandboxes share no kernel with each other or with the host",
+        "E2B SDK compatibility through E2B_DOMAIN=getrollouts.dev, including the template SDK and the code-interpreter templates",
+        "Qwen3.6 35B A3B and bge-m3 served inside the sandbox network behind an OpenAI-compatible endpoint, billed per token from the same prepaid balance",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: null,
+      mcp: null,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Under a second: the docs say Sandbox.connect resumes in well under a second, and pausing takes about 0.2 s",
+      sessionLimit:
+        "Up to 24 hours per session. A paused sandbox keeps memory and disk for 30 days after its last pause (7 on the trial), and an account can keep 100 paused sandboxes and 200 GB of snapshots (5 and 20 GB on the trial).",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://getrollouts.dev/",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "$0.040 per vCPU-hour plus $0.013 per GiB-hour, billed per second while a sandbox runs, with no monthly fee: the 1 vCPU / 512 MiB minimal size is $0.0465 an hour and the 8 vCPU / 16 GiB large one $0.528, about 20% under E2B's published rates. Paused sandboxes are free for up to 30 days. The trial gives $2 of credit after email confirmation with no card (1-hour sessions, 5 concurrent sandboxes, 2 vCPU). Top-ups start at $10 and billing stops at zero; a first top-up of $20 or more adds $5. Built-in models bill per token: Qwen3.6 35B A3B at $0.06 per 1M input and $0.75 per 1M output tokens, bge-m3 at $0.01 per 1M tokens.",
+      billingUnit: "per second: $0.040 per vCPU-hour plus $0.013 per GiB-hour",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "About 0.5 s to a running sandbox; pause takes about 0.2 s and resume is under a second, memory included",
+      maxVcpu: "8 vCPU",
+      maxRam: "64 GiB",
+      storageLimit:
+        "Not published; paused sandboxes are capped by the 200 GB snapshot allowance per account",
+      networkIsolation:
+        "Outbound internet is open by default while SMTP ports 25, 465, 587 and 2525 and all private or internal ranges are always blocked; access can be turned off entirely or narrowed to an allow-list, and the only way in is the public HTTPS URL of a declared port. Sandboxes cannot reach each other, the host or any internal address, including between sandboxes of the same account.",
+      operatingSystems: ["Linux guest"],
+    },
+    overview:
+      "getrollouts.dev is an independent service that runs the open-source E2B infrastructure, and the pitch is compatibility: E2B's Python and JavaScript SDKs, templates and code-interpreter semantics work unchanged after setting E2B_DOMAIN, so an existing integration moves by changing an environment variable and rebuilding custom templates once. Under that skin are Firecracker microVMs with their own kernel, booting in about half a second, pausing in 0.2 s with memory kept and resuming in under a second, in sessions that reach 24 hours without a paid plan. Sizes run from 1 vCPU / 512 MiB to 8 vCPU / 64 GiB, and the code-interpreter templates ship pandas, matplotlib, DuckDB, pyarrow, cmake, ninja and ccache. Models are part of the product rather than an add-on: Qwen3.6 35B A3B and bge-m3 run inside the sandbox network behind an OpenAI-compatible endpoint with no API key in the sandbox, billed from the same prepaid balance. The economics are unusually legible: per-second rates published to four decimals, a table that prices its sizes against E2B's list rates at roughly 20% below, paused sandboxes free for 30 days, and billing that stops at zero. The caveats are maturity and guarantees. There is no SLA, capacity is a single Swiss region with 736 CPU threads online at verification time, the homepage describes the service as best effort with announced maintenance, and the only public repository is an examples collection rather than the platform source. It is also explicitly not affiliated with E2B, so compatibility is a supported interface rather than a shared roadmap.",
+    keyFeatures: [
+      "Firecracker microVM per sandbox, with its own Linux kernel and no shared kernel",
+      "Drop-in E2B compatibility through E2B_DOMAIN=getrollouts.dev",
+      "About 0.5 s to a running sandbox; pause in about 0.2 s and resume in under a second",
+      "Sessions up to 24 hours with no paid plan required",
+      "Sizes from 1 vCPU / 512 MiB to 8 vCPU / 64 GiB, including 8/16/32/64 GiB code-interpreter templates",
+      "Stateful Python and JavaScript code interpreter with pandas, matplotlib and DuckDB preinstalled",
+      "Qwen3.6 35B A3B and bge-m3 offered inside the sandbox network, OpenAI-compatible",
+      "Public HTTPS URL for every declared port",
+      "Custom templates built with the E2B template SDK",
+      "Outbound SMTP and internal networks always blocked, with allow/deny lists per sandbox",
+      "Prepaid per-second billing with a $2 no-card trial and billing that stops at zero",
+      "Servers and data in Switzerland",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "getrollouts_sandbox.py",
+      code: `# pip install e2b-code-interpreter
+import os
+
+os.environ["E2B_API_KEY"] = "e2b_..."
+os.environ["E2B_DOMAIN"] = "getrollouts.dev"
+
+from e2b_code_interpreter import Sandbox
+
+with Sandbox.create() as sbx:
+    sbx.run_code("import pandas as pd")
+    r = sbx.run_code("pd.Series([1, 2, 3]).sum()")
+    print(r.text)  # 6`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    sdkLanguages: ["Python", "TypeScript"],
+    alternatives: ["e2b", "daytona", "flyio-sprites"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "e2b-vs-daytona",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];
