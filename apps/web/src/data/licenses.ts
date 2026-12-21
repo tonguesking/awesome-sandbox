@@ -30,6 +30,9 @@ export const REPO_LICENSES: Record<string, string> = {
   agentos: "Apache-2.0",
   "agents-sandbox": "GPL-3.0",
   agentshield: "Apache-2.0",
+  // GitHub reports NOASSERTION because the LICENSE file adds a copyright line
+  // after the Apache-2.0 text; the file itself is Apache-2.0.
+  agentwaf: "Apache-2.0",
   "ai-jail": "GPL-3.0",
   ailoy: "Apache-2.0",
   "aio-sandbox": "Apache-2.0",
@@ -114,6 +117,7 @@ export const REPO_LICENSES: Record<string, string> = {
   cubepod: "Apache-2.0",
   cupcake: "Apache-2.0",
   cuttlefish: "NOASSERTION",
+  cyberdesk: "Apache-2.0",
   dagger: "Apache-2.0",
   davit: "MIT",
   "deltabox-lite": "Apache-2.0",
@@ -135,6 +139,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "eclipse-che": "EPL-2.0",
   edgebox: "GPL-3.0",
   emberbox: "MIT OR Apache-2.0",
+  emuly: "MIT",
   enclo: "MIT",
   ent: "Apache-2.0",
   "env-rl": "Apache-2.0",
@@ -162,7 +167,9 @@ export const REPO_LICENSES: Record<string, string> = {
   gcpu: "Apache-2.0",
   gflux: "GPL-2.0",
   "gemini-cli-sandbox": "Apache-2.0",
+  gitseed: "Apache-2.0",
   "gke-sandboxes": "Apache-2.0",
+  goldcage: "NOASSERTION",
   gondolin: "Apache-2.0",
   gr8: "Apache-2.0",
   greywall: "Apache-2.0",
@@ -313,6 +320,9 @@ export const REPO_LICENSES: Record<string, string> = {
   runno: "MIT",
   runseal: "Apache-2.0",
   "rust-nano-vm": "Apache-2.0",
+  // GitHub reports NOASSERTION for this repository, whose LICENSE-MIT and
+  // LICENSE-APACHE files dual-license it under the SPDX expression below.
+  "rust-sandbox": "MIT OR Apache-2.0",
   sablejs: "Apache-2.0",
   "sandbase-harness": "Apache-2.0",
   "sandbox-agent": "Apache-2.0",

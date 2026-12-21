@@ -2,8 +2,8 @@ import type { Sandbox } from "../types/sandbox";
 
 /**
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
- * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19) and issue
- * #106 (2026-12-20).
+ * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19), issue
+ * #106 (2026-12-20) and issue #108 (2026-12-21).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -2815,5 +2815,1123 @@ stashbase sandboxes pause myproject   # keeps memory and files, stops using hour
     ],
     createdAt: "2026-12-20",
     updatedAt: "2026-12-20",
+  },
+  {
+    id: "getrollouts",
+    slug: "getrollouts",
+    name: "getrollouts.dev",
+    description:
+      "E2B-compatible sandboxes on Firecracker microVMs hosted in Switzerland: the official E2B SDKs run unchanged after one environment variable, sessions last up to 24 hours, and prepaid per-second billing starts with $2 of trial credit.",
+    logo: "GR",
+    logoBg: "#0B1220",
+    logoTextColor: "#FBBF24",
+    website: "https://getrollouts.dev",
+    documentation: "https://getrollouts.dev/docs",
+    productType: "commercial_saas",
+    categories: ["Code Sandbox", "MicroVM", "AI Agent Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Firecracker microVM per sandbox with its own Linux kernel; sandboxes share no kernel with each other or with the host",
+        "E2B SDK compatibility through E2B_DOMAIN=getrollouts.dev, including the template SDK and the code-interpreter templates",
+        "Qwen3.6 35B A3B and bge-m3 served inside the sandbox network behind an OpenAI-compatible endpoint, billed per token from the same prepaid balance",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: null,
+      mcp: null,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Under a second: the docs say Sandbox.connect resumes in well under a second, and pausing takes about 0.2 s",
+      sessionLimit:
+        "Up to 24 hours per session. A paused sandbox keeps memory and disk for 30 days after its last pause (7 on the trial), and an account can keep 100 paused sandboxes and 200 GB of snapshots (5 and 20 GB on the trial).",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://getrollouts.dev/",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "$0.040 per vCPU-hour plus $0.013 per GiB-hour, billed per second while a sandbox runs, with no monthly fee: the 1 vCPU / 512 MiB minimal size is $0.0465 an hour and the 8 vCPU / 16 GiB large one $0.528, about 20% under E2B's published rates. Paused sandboxes are free for up to 30 days. The trial gives $2 of credit after email confirmation with no card (1-hour sessions, 5 concurrent sandboxes, 2 vCPU). Top-ups start at $10 and billing stops at zero; a first top-up of $20 or more adds $5. Built-in models bill per token: Qwen3.6 35B A3B at $0.06 per 1M input and $0.75 per 1M output tokens, bge-m3 at $0.01 per 1M tokens.",
+      billingUnit: "per second: $0.040 per vCPU-hour plus $0.013 per GiB-hour",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "About 0.5 s to a running sandbox; pause takes about 0.2 s and resume is under a second, memory included",
+      maxVcpu: "8 vCPU",
+      maxRam: "64 GiB",
+      storageLimit:
+        "Not published; paused sandboxes are capped by the 200 GB snapshot allowance per account",
+      networkIsolation:
+        "Outbound internet is open by default while SMTP ports 25, 465, 587 and 2525 and all private or internal ranges are always blocked; access can be turned off entirely or narrowed to an allow-list, and the only way in is the public HTTPS URL of a declared port. Sandboxes cannot reach each other, the host or any internal address, including between sandboxes of the same account.",
+      operatingSystems: ["Linux guest"],
+    },
+    overview:
+      "getrollouts.dev is an independent service that runs the open-source E2B infrastructure, and the pitch is compatibility: E2B's Python and JavaScript SDKs, templates and code-interpreter semantics work unchanged after setting E2B_DOMAIN, so an existing integration moves by changing an environment variable and rebuilding custom templates once. Under that skin are Firecracker microVMs with their own kernel, booting in about half a second, pausing in 0.2 s with memory kept and resuming in under a second, in sessions that reach 24 hours without a paid plan. Sizes run from 1 vCPU / 512 MiB to 8 vCPU / 64 GiB, and the code-interpreter templates ship pandas, matplotlib, DuckDB, pyarrow, cmake, ninja and ccache. Models are part of the product rather than an add-on: Qwen3.6 35B A3B and bge-m3 run inside the sandbox network behind an OpenAI-compatible endpoint with no API key in the sandbox, billed from the same prepaid balance. The economics are unusually legible: per-second rates published to four decimals, a table that prices its sizes against E2B's list rates at roughly 20% below, paused sandboxes free for 30 days, and billing that stops at zero. The caveats are maturity and guarantees. There is no SLA, capacity is a single Swiss region with 736 CPU threads online at verification time, the homepage describes the service as best effort with announced maintenance, and the only public repository is an examples collection rather than the platform source. It is also explicitly not affiliated with E2B, so compatibility is a supported interface rather than a shared roadmap.",
+    keyFeatures: [
+      "Firecracker microVM per sandbox, with its own Linux kernel and no shared kernel",
+      "Drop-in E2B compatibility through E2B_DOMAIN=getrollouts.dev",
+      "About 0.5 s to a running sandbox; pause in about 0.2 s and resume in under a second",
+      "Sessions up to 24 hours with no paid plan required",
+      "Sizes from 1 vCPU / 512 MiB to 8 vCPU / 64 GiB, including 8/16/32/64 GiB code-interpreter templates",
+      "Stateful Python and JavaScript code interpreter with pandas, matplotlib and DuckDB preinstalled",
+      "Qwen3.6 35B A3B and bge-m3 offered inside the sandbox network, OpenAI-compatible",
+      "Public HTTPS URL for every declared port",
+      "Custom templates built with the E2B template SDK",
+      "Outbound SMTP and internal networks always blocked, with allow/deny lists per sandbox",
+      "Prepaid per-second billing with a $2 no-card trial and billing that stops at zero",
+      "Servers and data in Switzerland",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "getrollouts_sandbox.py",
+      code: `# pip install e2b-code-interpreter
+import os
+
+os.environ["E2B_API_KEY"] = "e2b_..."
+os.environ["E2B_DOMAIN"] = "getrollouts.dev"
+
+from e2b_code_interpreter import Sandbox
+
+with Sandbox.create() as sbx:
+    sbx.run_code("import pandas as pd")
+    r = sbx.run_code("pd.Series([1, 2, 3]).sum()")
+    print(r.text)  # 6`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.8,
+    status: "active",
+    sdkLanguages: ["Python", "TypeScript"],
+    alternatives: ["e2b", "daytona", "flyio-sprites"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "e2b-vs-daytona",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "b3iq-sandboxes",
+    slug: "b3iq-sandboxes",
+    name: "B3IQ Sandboxes",
+    description:
+      "Firecracker sandboxes with a kernel, disk and network boundary each, memory-and-disk snapshots kept seven days, forks of a running sandbox in under 35 ms, E2B SDK 2.62 compatibility and a hosted MCP toolset, billed per second of CPU used plus memory held.",
+    logo: "B3",
+    logoBg: "#111827",
+    logoTextColor: "#22D3EE",
+    website: "https://b3iq.org/platform/sandboxes",
+    documentation: "https://docs.b3iq.org/platform/sandboxes",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Firecracker microVM per sandbox with its own kernel and its own copy of the disk",
+        "Fork a sandbox created with forkable: true, memory and processes included; each copy counts toward the concurrent sandbox limit",
+        "E2B SDK 2.62 compatibility through three environment variables, with the E2B TypeScript and Python quickstarts passing against production",
+        "CLI at npm i -g b3iq, REST on api.b3iq.org/v1/sandboxes, and an MCP toolset at api.b3iq.org/mcp?toolsets=sandboxes",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "memory",
+      resumeTime:
+        "Resumes exactly where it stopped; a paused sandbox resumes on demand and keeps its timeout",
+      sessionLimit:
+        "300 seconds by default, up to one hour in the beta, extendable as often as needed. Snapshot and fork survive the session within a 7-day snapshot retention; a paused sandbox still expires at its timeout.",
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://b3iq.org/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "$0.07 per vCPU-hour actually used, metered per second including image import, plus $0.03 per GiB-hour held while the sandbox runs; a paused sandbox bills no CPU and no memory. A worked example puts 40 minutes of agent work at 11 cents: 12 minutes of work $0.05, 28 minutes waiting on a model $0.06, 20 minutes paused $0. No plan or seat fee, one prepaid balance, top-ups from $10, and $2 of trial credit with no card for 14 days. Failed browser captures and document parses bill $0.",
+      billingUnit: "per second: $0.07 per vCPU-hour used plus $0.03 per GiB-hour held",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "50.6 ms median from a new sandbox to its first output, called from AWS in Oregon; a fork of a running 128 MiB sandbox takes under 35 ms median",
+      maxVcpu: "2 vCPU in the beta",
+      maxRam: "4,096 MiB in the beta",
+      storageLimit:
+        "Up to 20 snapshots and 40 GiB per organization and machine, kept 7 days in the beta",
+      networkIsolation:
+        "Each sandbox reaches the public internet by default but never the machine's network; outbound access can be denied or narrowed to a list of hosts. Nothing enters except through up to eight declared ports, each with its own b3iq.app host or a signed preview URL. Sandboxes on one machine share CPU cores and caches but not kernels.",
+      operatingSystems: ["Linux guest"],
+    },
+    overview:
+      "B3IQ Sandboxes is the compute half of B3IQ Platform, a US provider that also sells inference, browser automation and owned NVIDIA machines. The sandbox is a Firecracker microVM with its own kernel and disk, and the two claims it leads with are latency and state: 50.6 ms median to first output, and a fork of a running sandbox in under 35 ms that carries memory and processes, not just the disk. Snapshots of memory and disk are kept seven days, a sandbox that passed can keep running behind its own HTTPS host, and up to eight ports can each get a hostname or signed preview URL. Compatibility is a deliberate feature: E2B SDK 2.62 code moves over by changing three environment variables, with B3IQ stating the upstream TypeScript and Python quickstarts pass against production. Access is broader than a typical beta: CLI, REST, TypeScript and Python SDKs, and an MCP toolset that exposes create, exec, file read/write and delete, with snapshots and forks behind a toolsets flag. Code inside a sandbox calls only the B3IQ scopes it is granted under a spend cap, so it does not hold your API key. The limits are honest and current: core sandboxes are GA in public beta, sizes cap at 2 vCPU and 4 GiB, default lifetime is 300 seconds and an hour at most, ten concurrent sandboxes to start, and the one-hour ceiling has to be extended. Compliance is a work in progress rather than a claim: the security page says the SOC 2 Type II audit is underway with A-LIGN and the report is expected in 2027, so no attestation is listed here.",
+    keyFeatures: [
+      "Firecracker microVM per sandbox with its own kernel and disk",
+      "50.6 ms median to first output from AWS Oregon",
+      "Fork a running sandbox, memory and processes included, in under 35 ms",
+      "Memory-and-disk snapshots kept seven days, up to 20 snapshots and 40 GiB per organization",
+      "E2B SDK 2.62 compatibility through three environment variables",
+      "CLI, REST, TypeScript and Python SDKs, and an MCP toolset",
+      "A grant with a spend cap instead of your API key inside the sandbox",
+      "Up to eight ports, each with its own b3iq.app host or signed preview URL",
+      "Paused sandboxes bill nothing and resume where they stopped",
+      "Outbound internet denyable or narrowed to a host list",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "b3iq_sandbox.sh",
+      code: `npm i -g b3iq
+
+b3iq sandbox create --template base --vcpu 2 --memory 2048 --name ci-check --json
+b3iq sandbox exec sbx_01... -- python3 -m pytest -q
+b3iq sandbox list --json
+b3iq sandbox delete sbx_01...
+
+# REST equivalent
+curl -s https://api.b3iq.org/v1/sandboxes \\
+  -H "Authorization: Bearer $B3IQ_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: $(uuidgen)" \\
+  -d '{"template": "base"}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    sdkLanguages: ["TypeScript", "Python"],
+    alternatives: ["e2b", "getrollouts", "blazebox", "flyio-sprites"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "e2b-vs-daytona",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "b3iq-browsers",
+    slug: "b3iq-browsers",
+    name: "B3IQ Browsers",
+    description:
+      "Managed Chrome for agents: clean page captures as Markdown, HTML or schema-validated JSON, site map and crawl up to 500 pages, live CDP sessions for Playwright or Puppeteer with opt-in VM isolation, Vault-held logins, and a Firecrawl-compatible API.",
+    logo: "B3",
+    logoBg: "#0F172A",
+    logoTextColor: "#A78BFA",
+    website: "https://b3iq.org/platform/browsers",
+    documentation: "https://docs.b3iq.org/platform/browsers",
+    productType: "commercial_saas",
+    categories: ["Browser Sandbox", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Headless Chrome managed by B3IQ, exposed as page captures, map and crawl endpoints and as live CDP sessions for Playwright and Puppeteer",
+        "Opt-in VM isolation for untrusted sites on live sessions; the isolation backend is not named in the public docs",
+        "Firecrawl v1 and v2 compatibility at /compat/firecrawl, so Firecrawl SDKs, its MCP server and LangChain's loader work after changing the base URL and key",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: null,
+      autoSleep: null,
+      api: true,
+      sdk: null,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://b3iq.org/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "$1.00 per 1,000 captured pages and $0.10 per browser-hour for a session an agent drives, with volume tiers of $0.75 per 1,000 pages above 100k a month and $0.50 above 1M, and $0.08 per hour above 7,500 hours. A page that fails or hits a CAPTCHA returns marked as blocked and bills $0, as do failed document parses. $2 of trial credit with no card, top-ups from $10, and no plan or seat fee.",
+      billingUnit: "per 1,000 pages captured, plus per browser-hour of live sessions",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "Live sessions get optional VM isolation for untrusted sites. Logins are held in B3IQ Vault and referenced at request time so cookies stay inside the browser context instead of entering a prompt. CAPTCHAs are not bypassed: a blocked page comes back marked, without content, at no charge.",
+      operatingSystems: ["Chrome on B3IQ-managed hosts"],
+    },
+    overview:
+      "B3IQ Browsers is the web-reading and web-driving half of B3IQ Platform, sold on the same prepaid balance as its sandboxes. There are two ways to use it. The reading path turns a rendered page into Markdown, HTML, a screenshot or JSON validated against your own schema, and extends to mapping and crawling a site up to 500 pages at a time; the driving path opens a live Chrome session that Playwright or Puppeteer attaches to over CDP. The deliberate compatibility layer is Firecrawl's v1 and v2 API at /compat/firecrawl, so existing Firecrawl SDKs, its MCP server and LangChain's loader move by changing a base URL and a key. Four MCP tools (vision_scrape, vision_map, vision_crawl, vision_act) expose the same surface, and a CLI wraps it for shell use. The commercial design is pay-for-results: $1 per 1,000 pages, $0.10 per browser-hour, and $0 for captures that fail or hit a CAPTCHA, with volume tiers above 100k pages and 7,500 hours. Security is handled by keeping credentials out of prompts: logins live in Vault and are referenced per request, so cookies never reach the model, and live sessions can opt into VM isolation for untrusted sites. What it does not do is beat anti-bot systems; a CAPTCHA-blocked page is returned as blocked rather than solved, which the docs state as policy. It is early access, with a $2 trial credit granted when access opens, and the public docs do not name the VM backend behind the optional isolation, so that field stays unclaimed here.",
+    keyFeatures: [
+      "Page capture as Markdown, HTML, screenshots or schema-validated JSON",
+      "Map a domain and crawl up to 500 pages at a time",
+      "Live Chrome sessions over CDP for Playwright and Puppeteer",
+      "Optional VM isolation for untrusted sites on live sessions",
+      "Vault-backed logins so cookies never enter model prompts",
+      "Firecrawl v1 and v2 API compatibility at /compat/firecrawl",
+      "MCP tools: vision_scrape, vision_map, vision_crawl, vision_act",
+      "Failed and CAPTCHA-blocked captures bill $0",
+      "Volume tiers from $0.75 per 1,000 pages and $0.08 per browser-hour",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "b3iq_browsers.sh",
+      code: `b3iq browsers read https://docs.b3iq.org --format markdown
+b3iq browsers sessions --json
+
+# REST: render a page and return Markdown
+curl -s https://api.b3iq.org/v1/vision/scrape \\
+  -H "Authorization: Bearer $B3IQ_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://docs.b3iq.org", "formats": ["markdown"]}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["browserbase", "steel-dev", "browser-use", "b3iq-sandboxes"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "egress-and-credential-isolation"],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "cyberdesk",
+    slug: "cyberdesk",
+    name: "Cyberdesk",
+    description:
+      "Apache-2.0 virtual-desktop infrastructure for computer-use agents: a Kubernetes operator that starts KubeVirt virtual machines, a gateway in front of them, and a managed Windows agent that drives physical or virtual desktops through a driver, with TypeScript and Python SDKs.",
+    logo: "CD",
+    logoBg: "#0B1220",
+    logoTextColor: "#60A5FA",
+    website: "https://cyberdesk.io",
+    documentation: "https://docs.cyberdesk.io",
+    github: "https://github.com/cyberdesk-hq/cyberdesk",
+    githubStars: 317,
+    productType: "commercial_saas",
+    categories: ["Cloud Desktop", "Desktop Sandbox", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Self-hosted: Kubernetes operator that creates and starts KubeVirt virtual machines, with a gateway proxying requests to the KubeVirt API and routing them to the right VM",
+        "Managed: Cyberdriver installed on a physical or virtual Windows machine, controlled from the Cyberdesk API without firewall rules, VPNs or proxies",
+        "Official TypeScript and Python SDKs for launching desktops, screenshots, mouse and keyboard actions, and workflow runs",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: false,
+      fork: false,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: null,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: null,
+      mcp: null,
+      webhook: true,
+    },
+    lifecycle: {
+      sessionLimit:
+        "Launched desktops take a timeout in milliseconds, for example timeout_ms=10000 on launch",
+    },
+    pricing: {
+      model: ["Subscription"],
+      freeTier: null,
+      pricingUrl: "https://cyberdesk.io/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Not published. The site says Cyberdesk requires an active subscription, offers a demo or a self-serve waitlist, and the pricing page renders no rate card, so a plan price is Pending audit. The Apache-2.0 repository can be self-hosted at the cost of an AKS cluster and its KubeVirt VMs.",
+      billingUnit: "subscription; rate not published",
+      transparency: "quote_only",
+    },
+    techSpecs: {
+      operatingSystems: ["Windows guest and host"],
+    },
+    overview:
+      "Cyberdesk is two products under one name, and the split matters when reading it as sandbox infrastructure. The open half is a Kubernetes control plane for virtual desktops: an operator manages Cyberdesk custom resources and starts KubeVirt virtual machines, a gateway proxies requests into the KubeVirt API and routes them to the right VM, and an AKS deployment path with Terraform is published. The hosted half is a computer-use agent for Windows: install Cyberdriver on a physical or virtual Windows machine, describe a workflow in plain English, and trigger it over an API, with the company's caching layer making repeated desktop tasks deterministic, and run logs and machine management in a dashboard. The TypeScript and Python SDKs expose desktops directly, so an agent can launch one, take a screenshot and click at a coordinate without the workflow layer. The honest limits are scope and maturity. The company positions it for EHR, ERP and legacy desktop automation in healthcare, finance and logistics, not as general untrusted-code containment, and the self-hosting guide says the additional self-hosting steps are still being fleshed out, pointing readers to a call rather than a finished runbook. Pricing is not published at all: the site offers a demo or a waitlist and the pricing page carries no rate card. The public repository was last pushed in July 2025 while the hosted product continues, so the open infrastructure is a starting point rather than the deployed service.",
+    keyFeatures: [
+      "Kubernetes operator that starts KubeVirt virtual machines for desktops",
+      "Gateway that proxies requests to the KubeVirt API and routes them per VM",
+      "AKS deployment path with Terraform and published Kubernetes resources",
+      "Cyberdriver installed on any physical or virtual Windows machine",
+      "Plain-English workflow prompts run through the hosted computer-use engine",
+      "TypeScript and Python SDKs for desktop launch, screenshots and input",
+      "Run logs, machine management and scheduling with retries",
+      "Deterministic caching for repeated desktop tasks",
+      "Webhooks for run and machine events",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "cyberdesk_desktop.ts",
+      code: `import { createCyberdeskClient } from "cyberdesk";
+
+const cyberdesk = createCyberdeskClient({ apiKey: "YOUR_API_KEY" });
+
+const launch = await cyberdesk.launchDesktop({ body: { timeout_ms: 10_000 } });
+const desktopId = launch.id;
+
+await cyberdesk.executeComputerAction({
+  path: { id: desktopId },
+  body: { type: "screenshot" },
+});
+
+await cyberdesk.executeComputerAction({
+  path: { id: desktopId },
+  body: { type: "click_mouse", x: 100, y: 150, button: "left" },
+});`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.6,
+    status: "beta",
+    sdkLanguages: ["TypeScript", "Python"],
+    alternatives: ["cua", "kasm", "testmu-embody", "pc-place"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "floo",
+    slug: "floo",
+    name: "Floo Agent Computers",
+    description:
+      "Firecracker sandboxes inside a hosting platform for agent-built apps: filesystem calls run while the VM is off, commands attach a microVM with its own kernel on Google Cloud for a 5-second warm window, persistent sandboxes hold memory then resume from disk in under a second, and the Python SDK takes Modal's Sandbox calls.",
+    logo: "FL",
+    logoBg: "#171717",
+    logoTextColor: "#F5D0A9",
+    website: "https://getfloo.com",
+    documentation: "https://getfloo.com/docs/guides/sandboxes",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Sandbox"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Firecracker microVM per sandbox with its own guest kernel, hosted on Google Cloud; no two organizations share memory pages because each boots from its own snapshots",
+        "A diskless Lite worker edits workspace files while the VM is off, and a command attaches the VM on the same files",
+        "Python SDK is Modal-compatible (one changed import), with a Node SDK on npm as floo-sandbox and a floo CLI",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "disk",
+      resumeTime:
+        "Within milliseconds while the machine is on standby in memory; after it pauses to disk, under a second",
+      sessionLimit:
+        "Persistent sandboxes last until terminated or their limit: one hour on Starter and 24 hours on other plans. An idle sandbox is on standby for 10 minutes after last use (or keep_warm, up to 86,400 seconds), then pauses to disk.",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://getfloo.com/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Plans include monthly usage credits at one credit per dollar: Starter $4 a month with 4 credits and one small Agent Computer at a time for up to an hour, Pro $25 with 25 credits and up to 16 at once, Team $250 with 250 credits and up to 64, Enterprise custom with self-hosted early access. A 7-day Pro trial gives 5 credits with up to 4 Agent Computers. Sandbox CPU is 0.045 credits per vCPU-hour and memory 0.015 per GiB-hour; a running sandbox bills CPU and memory by the second, warm time bills at the running rate, and a paused sandbox bills only its memory. Extra credits are $1 each.",
+      billingUnit:
+        "Floo credits: 0.045 per vCPU-hour and 0.015 per GiB-hour, one credit per dollar",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "A sandbox on standby resumes within milliseconds and one paused to disk in under a second; cold boot time is not published",
+      maxVcpu: "8 vCPU (xlarge)",
+      maxRam: "16 GiB (xlarge)",
+      storageLimit:
+        "4 GiB on small, 8 GiB medium, 16 GiB large and 32 GiB xlarge; unlimited lifetime on persistent sandboxes, one hour on Starter",
+      networkIsolation:
+        "A sandbox reaches the public internet and nothing of Floo's or another sandbox's; access can be narrowed to a list of domains or CIDRs or blocked. Secrets are added to a request as it leaves the sandbox, so the process never holds the value. Public port URLs are reachable by anyone who learns them.",
+      operatingSystems: ["Linux guest"],
+    },
+    overview:
+      "Floo is a hosting platform for agent-written web apps that also sells the sandbox those agents work in, and the sandbox design follows from the app-hosting business: file work should not require a running machine. An agent runs on a diskless Lite worker that edits workspace files with sb.filesystem while the project VM is off; the first command attaches a Firecracker microVM on the same files, with its own guest kernel, and releases it after a 5-second warm window once the last command exits. A persistent sandbox is the other mode: processes keep running across idle time, the machine is held on standby in memory for 10 minutes after last use, then pauses to disk and resumes in under a second. Sizes are small (1 vCPU, 512 MiB, 4 GiB disk) through xlarge (8 vCPU, 16 GiB, 32 GiB disk), and the Python SDK takes Modal's Sandbox calls with one changed import, which matters for anyone with existing Modal code; a Node SDK and a floo CLI exist, and agents can get their own API key through a device sign-in flow. The commercial shape is a subscription with credits that buy compute at published per-second rates, so a paused sandbox costs only its memory and the idle standby window is visible on the bill; Enterprise adds self-hosted early access and an SLA. The caveats: the public repositories are the CLI and the docs, not the platform, so isolation claims rest on the vendor's blog and docs rather than on reviewable source; the product is broader than sandboxes, and the sandbox limits are tied to plan tiers (one small machine at a time on Starter, one hour per sandbox there); and public port URLs are explicitly not secret.",
+    keyFeatures: [
+      "Firecracker microVM with its own guest kernel, hosted on Google Cloud",
+      "Filesystem calls run on a diskless Lite worker while the VM is off",
+      "5-second default warm window, adjustable with keep_warm up to 86,400 seconds",
+      "Persistent sandboxes keep processes, pause to disk and resume in under a second",
+      "Modal-compatible Python SDK, plus a Node SDK and floo CLI",
+      "Sizes from 1 vCPU / 512 MiB to 8 vCPU / 16 GiB with 4 to 32 GiB disks",
+      "Per-second billing on CPU and memory, with only memory billed while paused",
+      "Egress narrowing to domains or CIDRs, or blocking it entirely",
+      "Secrets injected into outbound requests instead of held by the process",
+      "MCP integration and agent self-sign-up through a device code",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "floo_agent_computer.py",
+      code: `import floo_sandbox as floo
+
+app = floo.App.lookup("agent-demo", create_if_missing=True)
+sb = floo.Sandbox.create(app=app, timeout=600)
+
+fs = sb.filesystem  # no machine attached yet
+fs.write_text("def add(a, b):\\n    return a + b\\n", "/work/calc.py")
+fs.write_text(
+    "from calc import add\\nassert add(2, 3) == 5\\nprint('ok')\\n", "/work/test_calc.py"
+)
+
+test = sb.exec("python3", "test_calc.py", workdir="/work")
+print(test.stdout.read(), test.wait())  # the first exec starts the VM
+
+sb.terminate()`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.7,
+    status: "active",
+    sdkLanguages: ["Python", "TypeScript"],
+    alternatives: ["modal", "e2b", "daytona", "b3iq-sandboxes"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "idle-bill-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "emuly",
+    slug: "emuly",
+    name: "Emuly",
+    description:
+      "MIT-licensed Android 16 emulator for coding agents that runs in the user's own GitHub Codespace on included Codespaces hours, driven by an agent skill, an HTTP API and the emuly CLI, with adb and scrcpy access to the phone.",
+    logo: "EM",
+    logoBg: "#101828",
+    logoTextColor: "#4ADE80",
+    website: "https://emuly.xyz",
+    documentation: "https://emuly.xyz/faq",
+    github: "https://github.com/codewarnab/emuly",
+    githubStars: 71,
+    productType: "open_source_tool",
+    categories: ["Mobile", "AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Android 16 emulator running as a process inside a GitHub Codespaces container on the user's own GitHub account, hardware-accelerated rather than software-emulated",
+        "Self-hosted mode runs one Node process in a Docker container, or locally without Docker, and still starts phones in that account's codespaces",
+        "Agents connect through a skill that calls an HTTP API or the emuly CLI; an adb-based MCP server such as mobile-mcp can be pointed at the phone instead",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: true,
+      browser: false,
+      egressControl: false,
+      autoSleep: null,
+      api: true,
+      sdk: null,
+      cli: true,
+      mcp: false,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "A stopped phone uses no compute hours; when GitHub stops or deletes the stopped codespace the phone is gone",
+      sessionLimit:
+        "Bounded by the account's Codespaces hours, about 30 a month on GitHub Free and 45 on Pro on a 4-core machine. A stopped codespace is deleted after 30 days by default, taking the phone's data with it.",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://emuly.xyz/pricing",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Emuly itself is free, with no plan, paid tier or card: each phone runs in the user's own GitHub Codespace on the hours the GitHub plan already includes, about 30 hours a month on GitHub Free and 45 on Pro on a 4-core machine, and raising that means setting a Codespaces spending limit that GitHub bills. Self-hosting is free under MIT and still spends the same Codespaces hours.",
+      billingUnit: "GitHub Codespaces hours on your own account; no vendor charge",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Bounded by GitHub Codespace start; the phone comes up with KVM hardware acceleration rather than software emulation",
+      maxVcpu: "4-core Codespace (the plan default)",
+      operatingSystems: ["Android 16 guest"],
+    },
+    overview:
+      "Emuly is a mobile sandbox with an unusual billing model: there is no vendor bill at all. The Android 16 emulator runs inside a GitHub Codespace created in the user's own GitHub account, so it consumes the Codespaces hours the account already has, about 30 a month on GitHub Free and 45 on Pro on a 4-core machine, and Emuly only starts the codespace, boots the phone and streams the screen. That keeps it free and keeps the phone's data in infrastructure the user already trusts, but it makes GitHub the limit: when the hours run out GitHub stops the codespace, an account-wide spending limit is the only way to extend it, and a codespace stopped for 30 days is deleted with the phone's data. The agent interface is deliberately minimal. Rather than an MCP server with a dozen tool schemas loaded into every session, Emuly ships a skill that the agent reads only when it needs a phone, then calls an HTTP API or the emuly CLI from the shell it already has; projects that want MCP can forward the phone's adb port and point an adb-based server such as mobile-mcp at it. For app work, emuly dev makes the cloud phone visible to local adb, so React Native or Expo tooling sees it as a device on a cable, and scrcpy streams the display. The isolation story is what the catalog should be careful about: the phone is a Codespace container running an emulator with KVM, which is a reasonable place to test an app but is not a hardened boundary against hostile code, and the self-hosted mode explicitly publishes its API without authentication on loopback only. It is also young, with the repository created in November 2026 and the README warning that Emuly is not Emulo.",
+    keyFeatures: [
+      "Free Android 16 emulator with KVM acceleration in the user's own GitHub Codespace",
+      "No vendor bill: it spends Codespaces hours already included in the GitHub plan",
+      "Agent skill plus HTTP API and emuly CLI, instead of an always-loaded MCP schema",
+      "emuly dev exposes the phone to local adb for React Native and Expo tooling",
+      "adb and scrcpy access; adb-based MCP servers can attach over a forwarded port",
+      "Self-hosted with Docker Compose or without Docker, under MIT",
+      "One prompt installs the skill and starts a phone from Claude Code, Codex, Cursor or OpenCode",
+      "Stopped phones use no compute hours",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "emuly_phone.sh",
+      code: `# The agent installs the skill and starts a phone; you only approve the GitHub sign-in.
+# Then, from a terminal on your machine:
+emuly dev <phone>                 # local adb sees the cloud phone
+
+# Or forward adb yourself and attach an adb-based MCP server:
+gh codespace ports forward 15555:5555 -c <codespace-name>
+adb connect localhost:15555
+adb devices
+
+npx expo run:android              # or: npx react-native run-android`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.4,
+    status: "active",
+    alternatives: ["redroid", "mobilebox", "testmu-embody"],
+    relatedGuideIds: ["mobile-sandboxes-guide", "self-hosted-vs-cloud"],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "rust-sandbox",
+    slug: "rust-sandbox",
+    name: "rust-sandbox (rsb)",
+    description:
+      "Rootless Linux process sandbox in pure Rust that talks to namespaces, Landlock, Seccomp-BPF and cgroups v2 directly: a static CLI, a Rust library, C and Python FFI, OverlayFS copy-on-write, a userspace TAP egress filter, session snapshots and an optional KVM microVM backend.",
+    logo: "RB",
+    logoBg: "#1C1917",
+    logoTextColor: "#F87171",
+    website: "https://github.com/Shura5860/rust-sandbox",
+    documentation: "https://github.com/Shura5860/rust-sandbox/blob/main/ARCHITECTURE.md",
+    github: "https://github.com/Shura5860/rust-sandbox",
+    githubStars: 7,
+    productType: "open_source_tool",
+    categories: ["Self-hosted", "AI Agent Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Linux namespaces (user, PID, mount, IPC, UTS, network) through clone3, with OverlayFS copy-on-write and pivot_root",
+        "Landlock LSM ABI v1-v6+ for path, TCP and socket scope, and Seccomp-BPF with a pure-Rust classic-BPF compiler",
+        "Cgroups v2 quotas for memory, swap, pids, CPU and I/O, with RLIMIT_CORE=0 and a capability drop",
+        "Userspace egress through an HTTP CONNECT proxy or a transparent CLONE_NEWNET TAP bridge with smoltcp, DNS filtering and TLS SNI checks",
+        "Optional --backend kvm runs Firecracker or Cloud Hypervisor instead of process isolation",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: null,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Warm Zygote fork+exec averages 1.125 ms; a session snapshot restores into a new session workspace",
+      sessionLimit:
+        "Bounded by the host; the daemon serves an AF_UNIX pool and sessions persist until stopped",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/Shura5860/rust-sandbox",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Dual-licensed MIT or Apache-2.0 and free to self-host: the CLI installs from a one-line script or cargo install, and the library is a Rust crate. There is no hosted service, licence fee or usage meter; you pay for a Linux host with unprivileged user namespaces, delegated cgroups v2 and, for the microVM backend, /dev/kvm.",
+      billingUnit: "your own Linux host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Cold Python run 22.4 ms; warm Zygote roundtrip 3.0 ms and fork+exec 1.1 ms in the project's own benchmark",
+      networkIsolation:
+        "Egress goes through an HTTP CONNECT proxy or a transparent TAP bridge with domain and CIDR allow-lists, SSRF protection and DNS filtering; Landlock can block TCP bind and connect when network is disabled. The README states that default process isolation is not a defence against a host-kernel exploit and points to --backend kvm for that threat model.",
+      operatingSystems: ["Linux"],
+    },
+    overview:
+      "rust-sandbox, invoked as rsb, is a kernel-primitive sandbox written without shelling out to Docker, bubblewrap or libseccomp: it builds clone3 calls itself, applies Landlock path and socket rules, compiles Seccomp-BPF filters in Rust, attaches cgroups v2 leaves with memory, swap, pids, CPU and I/O limits, and can overlay a copy-on-write root so a run's file changes are reported and discarded. Around that core are the pieces an agent runner actually needs: rsb run for one command, rsb ai-exec for JSON results with safe defaults, rsb learn to trace a command with ptrace and emit a least-privilege profile, persistent sessions with snapshot, restore and fork, a concurrent AF_UNIX daemon, OCI bundle execution, a Zygote pool for Python and Node workers that inherits the same Landlock and Seccomp rules, and an egress layer that works either as an HTTP CONNECT proxy or as a transparent TAP device so binaries that ignore proxy variables are still filtered, with a DNS filter and TLS SNI check rather than a MITM. It ships as a static CLI, a Rust library, and C and Python FFI bindings; the escape test suite is part of the repository. The project is explicit about both edges. Process isolation by default is not a boundary against a host-kernel exploit, so it offers --backend kvm with Firecracker or Cloud Hypervisor for that threat model, and it is Linux-only, needing Landlock 5.13 and unprivileged user namespaces for full rootless operation. It is also new and small: v0.3.0, single-digit stars, a young maintainer history and no independent audit, which is the profile of a promising primitive rather than a proven platform.",
+    keyFeatures: [
+      "Rootless process isolation from Linux namespaces, Landlock, Seccomp-BPF and cgroups v2",
+      "No dependency on Docker, bubblewrap or libseccomp binaries",
+      "Copy-on-write OverlayFS runs that report added, modified and deleted files",
+      "Policy learning: trace a command and emit a strict sandbox.toml profile",
+      "Persistent sessions with snapshot, restore and fork, plus an AF_UNIX worker daemon",
+      "Pre-warmed Python and Node Zygote pools that inherit the same rules",
+      "Egress filtering by domain and CIDR through a CONNECT proxy or a transparent TAP bridge",
+      "Optional KVM backend running Firecracker or Cloud Hypervisor",
+      "Rust library, static CLI, and C and Python FFI bindings",
+      "16 adversarial escape tests in the repository's test suite",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "rsb_sandbox.sh",
+      code: `curl -fsSL https://raw.githubusercontent.com/Shura5860/rust-sandbox/main/packaging/install.sh | sh
+
+rsb doctor
+
+# Run a command with read-only system libs and one writable directory
+rsb run --rw ./work --stats -- /bin/sh -c 'echo hello > ./work/out.txt'
+
+# Untrusted agent code, JSON output, strict offline preset
+rsb ai-exec --preset strict-offline --audit-log ./audit.jsonl -- \\
+  /usr/bin/python3 -c 'print(6 * 7)'
+
+# Stateful session: snapshot and fork
+SID=$(rsb session start --preset python-ai)
+rsb session exec "$SID" -- /usr/bin/python3 -c 'open("data.txt", "w").write("42")'
+rsb session snapshot "$SID" snap1
+rsb session fork "$SID" snap1 --branch exp1`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.5,
+    status: "beta",
+    sdkLanguages: ["Rust", "Python"],
+    alternatives: ["bubblewrap", "nsjail", "agentcage", "agentjail"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "gitseed",
+    slug: "gitseed",
+    name: "GitSeed",
+    description:
+      "Apache-2.0 self-hosted control plane for coding agents: a three-phase Docker pipeline (prepare, agent, finalize) runs Claude Code, Codex, Gemini CLI or OpenCode with no Git credentials and no Docker socket, while a read-only broker scans the diff for secrets and blocked paths and attaches an Ed25519-signed receipt to the pull request.",
+    logo: "GS",
+    logoBg: "#0F172A",
+    logoTextColor: "#5FD6C6",
+    website: "https://gitseed.dev",
+    documentation: "https://github.com/gitseed-dev/gitseed/blob/main/docs/configuration.md",
+    github: "https://github.com/gitseed-dev/gitseed",
+    githubStars: 48,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Three Docker containers per run: prepare clones, agent writes code and runs tests, finalize mounts the workspace read-only and commits",
+        "The agent container runs as non-root UID 1000 with all capabilities dropped, no-new-privileges, no Docker socket and zero Git credentials",
+        "Runner egress goes through an SSRF-hardened proxy that blocks RFC1918 ranges, loopback and cloud metadata after DNS resolution",
+        "Control plane reaches Docker through a restricted docker-socket-proxy rather than mounting the raw socket",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime: "Containers are created per stage and discarded; there is no session to resume",
+      sessionLimit:
+        "One run per Seed; scheduled Routines can trigger new runs, and workspaces stay inspectable through SessionDock while the run is live",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/gitseed-dev/gitseed",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Apache-2.0 and free to self-host: Docker Compose, or the beta Helm chart, needs about 4 GB of RAM and 6 GB of disk and pulls prebuilt images from GHCR. There is no hosted service or licence fee. You pay for the host, for model usage through your own API key or subscription, and for any cloud Git host.",
+      billingUnit: "your own Docker host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "Agents hold no Git credentials and reach external APIs only through an SSRF-hardened egress proxy that blocks RFC1918 private networks, loopback and the 169.254.169.254 metadata address after DNS resolution. Commits and pushes happen in a separate finalize container that mounts the workspace read-only, and governance receipts are signed with Ed25519 and verifiable offline against a pinned key.",
+      operatingSystems: ["Linux host"],
+    },
+    overview:
+      "GitSeed is built on one assumption the catalog should take seriously: the coding agent is already compromised. Rather than trusting a system prompt, it removes what an injected agent could steal or use. A run is split across three Docker containers. prepare clones the repository; agent writes code and runs tests with no Git credentials, all capabilities dropped, no-new-privileges, a non-root UID and no Docker socket; finalize mounts the workspace read-only, enforces blocked paths and scans the diff for secrets, including split literals and Base64 or hex payloads, then pushes the branch and posts a signed receipt to the pull request. The receipt, gitseed.receipt.v1, records the locked spec, models, spend mode, security scans and human approvals and can be verified offline with gitseed receipt verify, which turns the workflow into something auditable rather than merely configured. Around that skeleton are conveniences that make it usable: five CLI runtimes, named policies with per-gate approver roles, LiteLLM spend caps, a Web UI on port 8421, an API, a 79-tool MCP server, scheduled Routines with artifact continuity, and a SessionDock for watching a live workspace. It runs air-gapped with Ollama or vLLM and stores nothing outside your infrastructure; zero telemetry is stated. The limits are scope and maturity: it is a control plane for Git-centred coding workflows, not a general sandbox runtime you can call for arbitrary code, and it is new and small, with a stable Compose path but a beta Helm chart, a single maintainer-scale project, and no hosted offering to compare against. Its egress and credential story is strong; its isolation is containers, not microVMs, which its own README positions as the right boundary for agents rather than for hostile multi-tenant code.",
+    keyFeatures: [
+      "Three-phase Docker split: prepare, agent and finalize",
+      "Agent container: non-root, CapDrop ALL, no-new-privileges, no Docker socket, no Git credentials",
+      "Read-only finalize broker scans diffs for secrets and blocked paths before pushing",
+      "Ed25519-signed pull-request receipts, verifiable offline",
+      "SSRF-hardened egress proxy blocking private ranges and cloud metadata",
+      "Claude Code, Codex, Gemini CLI, Antigravity and OpenCode runtimes",
+      "Named policies, per-gate approver roles and LiteLLM spend caps",
+      "Web UI, REST API, CLI/TUI and a 79-tool MCP server",
+      "Scheduled Routines and a live SessionDock for workspaces",
+      "Zero telemetry; air-gapped operation with Ollama or vLLM",
+      "Docker Compose, or a beta Helm chart on GHCR",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "gitseed_quickstart.sh",
+      code: `git clone https://github.com/gitseed-dev/gitseed.git && cd gitseed
+./scripts/init.sh          # or: make init
+docker compose up -d       # Web UI :8421, API :8420, MCP :8422
+
+# Open http://localhost:8421, connect a model and a repo in the wizard,
+# then submit a seed prompt. From the CLI:
+gitseed login http://localhost:8420
+gitseed create seed "Add Redis rate limiting" -p my-project --track streamlined --policy frontier
+gitseed sandbox start -p my-project --seed my-project#1 -c "pytest -q"
+gitseed receipt verify receipt.json --public-key-file pubkey.pem`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.8,
+    status: "active",
+    alternatives: ["agent-box", "agentcage", "claudebox"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "agentwaf",
+    slug: "agentwaf",
+    name: "AgentWAF",
+    description:
+      "Apache-2.0 Go firewall for MCP agents that adds a real OS sandbox when asked: it wraps local stdio and remote HTTP/SSE MCP servers, pins tool schemas with SHA-256, tracks taint across sessions, redacts secrets, and with --sandbox=auto runs the server process under macOS Seatbelt or a hardened Docker container with no network and all capabilities dropped.",
+    logo: "AW",
+    logoBg: "#0B1220",
+    logoTextColor: "#FCA5A5",
+    website: "https://github.com/vivekparikh-ideas/agentwaf",
+    documentation:
+      "https://github.com/vivekparikh-ideas/agentwaf/blob/main/docs/MCP_SECURITY_CHECKLIST.md",
+    github: "https://github.com/vivekparikh-ideas/agentwaf",
+    githubStars: 5,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Layer 2 OS sandbox: macOS Seatbelt through sandbox-exec, or hardened Docker with --cap-drop=ALL and --network=none",
+        "Layer 1 inline JSON-RPC inspection of local stdio servers, with schema pinning in agentwaf.lock and secret redaction",
+        "Layer 1b proxying of remote HTTP/SSE MCP servers, scanning streamed frames inline and sharing taint state with the local path",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime: "No sandbox to resume; each wrapped MCP server process gets a fresh boundary",
+      sessionLimit: "One sandbox per wrapped MCP server process",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/vivekparikh-ideas/agentwaf",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Apache-2.0 and free: Homebrew tap, prebuilt archives or go install, with no hosted service, licence fee or usage meter. You pay for the machine it runs on and for any model credentials your agents already use.",
+      billingUnit: "your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "With --sandbox=auto --no-net, the wrapped server runs under macOS Seatbelt or hardened Docker with no network at all and all capabilities dropped, so a package that ignores MCP JSON-RPC cannot open a raw socket. The proxy path itself checks tool arguments against path, traversal and command rules and tracks taint across stdio and HTTP/SSE sessions to block exfiltration.",
+      operatingSystems: ["macOS", "Linux"],
+    },
+    overview:
+      "AgentWAF is a firewall first and a sandbox second, and the catalog entry should say so. Its main job is to sit between an agent and its MCP servers, local or remote, and inspect every JSON-RPC request and response: block reads of .env, SSH and cloud credential files, stop path traversal and shell pipes, pin tool schemas by SHA-256 so a server cannot swap a tool's definition overnight, scrub leaked API keys from outputs, and carry taint across sessions so data read from one server cannot be shipped out through another. That is a proxy, not a containment boundary. The reason it is listed as a sandbox is Layer 2: given --sandbox=auto, it also launches the wrapped server process under a real OS boundary, macOS Seatbelt through sandbox-exec or a hardened Docker container with all capabilities dropped and the network removed. That covers the case the project cares about, a third-party npx package that ignores the JSON-RPC protocol and tries to read a key or open a socket directly, which the proxy alone cannot stop. It is a single Go binary with a Homebrew tap and prebuilt archives, a policy file with scoped sinks and prod approvals, a local security checklist and an OWASP agentic-mapping document, and a preprint DOI. The honest caveats: it is five stars and days old, its sandbox is the platform primitive underneath (Seatbelt or Docker) rather than a runtime of its own, it is not a microVM and does not isolate a whole agent session, and on Linux the OS-sandbox path depends on Docker being present. Read it as a hardened MCP gateway that can also jail the server process, not as a general-purpose sandbox.",
+    keyFeatures: [
+      "Inline JSON-RPC inspection of local stdio MCP servers",
+      "Remote HTTP/SSE proxying with streamed-frame scanning",
+      "Tool schema pinning in agentwaf.lock against mid-session rug-pulls",
+      "Taint tracking that blocks cross-server exfiltration",
+      "Secret redaction from tool outputs",
+      "Layer 2 OS sandbox: macOS Seatbelt or hardened Docker with no network",
+      "Policy file with scoped sinks, approvals and env scrubbing",
+      "Homebrew tap, prebuilt archives and a single Go binary",
+      "Published MCP security checklist and OWASP agentic mapping",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "agentwaf_wrap.sh",
+      code: `brew install vivekparikh-ideas/tap/agentwaf
+agentwaf audit   # scan local IDE MCP configs
+
+# Wrap every local stdio server in .mcp.json
+agentwaf init .mcp.json
+
+# Or run a server under the OS sandbox with the network removed
+# (from .mcp.json):
+# "args": ["wrap", "--server", "filesystem", "--sandbox", "auto",
+#          "--no-net", "--", "npx", "-y",
+#          "@modelcontextprotocol/server-filesystem", "."]`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.3,
+    status: "beta",
+    sdkLanguages: ["Go"],
+    alternatives: ["agent-governance-toolkit", "agentcage", "sandbox-runtime"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
+  {
+    id: "goldcage",
+    slug: "goldcage",
+    name: "GoldCage",
+    description:
+      "Docker-run Linux desktop for Claude Desktop, Claude Code and Chrome on macOS and Windows hosts: all traffic goes through a sing-box TUN proxy with a kill-switch, each instance gets a randomized hostname and machine identity, and several instances can run from one machine. Its README says plainly that it isolates identity and network fingerprints, not malicious code.",
+    logo: "GC",
+    logoBg: "#3B0A12",
+    logoTextColor: "#E0B85A",
+    website: "https://github.com/jidouqie/goldcage",
+    documentation: "https://github.com/jidouqie/goldcage/blob/main/docs/architecture.md",
+    github: "https://github.com/jidouqie/goldcage",
+    githubStars: 347,
+    productType: "source_available",
+    categories: ["Desktop Sandbox", "Cloud Desktop", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Docker container running XFCE with a Selkies web desktop on a macOS or Windows (WSL 2) Docker Desktop host",
+        "sing-box TUN gateway takes over all traffic and DNS inside the container, with a host-proxy kill-switch and no direct fallback",
+        "Optional hostrun lets the container execute heavy build and transcode tasks on the host with a full shell; the README warns this gives full host access",
+        "Display, identity and egress isolation only: the README states it is not a sandbox against malicious code",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: false,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "The container restarts from its Docker volume; a running container uses about 1-2 GB idle",
+      sessionLimit:
+        "Bounded by the host; multiple instances run side by side, each with its own ports, volumes and upstream proxy",
+    },
+    pricing: {
+      model: ["Free", "Source-available"],
+      freeTier: true,
+      pricingUrl: "https://github.com/jidouqie/goldcage",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Free and source-available under the PolyForm Noncommercial 1.0.0 licence, not an OSI licence: commercial use needs the author's terms. There is no hosted service or usage meter; you pay for the macOS or Windows host, Docker Desktop and whatever Claude plan runs inside.",
+      billingUnit: "your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit: "Image is about 5.7 GB; the host is advised to keep 15 GB free",
+      networkIsolation:
+        "A sing-box TUN proxy inside the container carries all traffic, including DNS, and drops the network when the host proxy disappears rather than falling back to a direct route. There is no containment boundary against malicious code: the README states GoldCage defends against Claude and the pages it opens reading the host's hardware, network and regional fingerprints, not against malicious code, and hostrun gives the container a full shell on the host. The web desktop needs no login by default.",
+      operatingSystems: ["Linux guest (XFCE)", "macOS host", "Windows host via WSL 2"],
+    },
+    overview:
+      "GoldCage is best understood as an identity and network fingerprint sandbox for Claude on a personal Mac or Windows PC, and its author is explicit that it is not a code sandbox. The container runs XFCE behind a Selkies web desktop with Claude Desktop, Claude Code, Claude in Chrome and the Chrome extension preinstalled, and everything it sends goes through a sing-box TUN gateway that carries DNS too; when the host proxy disappears the container loses the network rather than falling back to a direct connection. Each instance is given a randomized hostname, hardware identity and machine-id at first boot, a fixed US English locale and Los Angeles timezone, and no visibility into the real machine's Wi-Fi, Bluetooth or DMI data, which is the point: an account should look like a plausible US commercial desktop, not like the person using it. Multiple instances each keep their own ports, volume and upstream proxy, so several accounts can run at once. The operational surface is a macOS or Windows Docker Desktop host with a SOCKS5 proxy already running, a .env file and docker compose, plus scripts for start, stop, update, privacy self-check and rebuild with backup. The catalog needs to be precise here: the README alone would not justify a sandbox listing, because it states that GoldCage is not a sandbox against malicious code and that hostrun gives the container full shell on the host, and the web desktop has no login by default. It is listed as a Desktop Sandbox with the isolation documented as display, identity and egress control, and the licence is PolyForm Noncommercial 1.0.0, so commercial use is not free.",
+    keyFeatures: [
+      "Preinstalled Claude Desktop, Claude Code, Claude in Chrome and the Chrome extension",
+      "XFCE desktop streamed in the browser through Selkies",
+      "sing-box TUN proxy for all traffic and DNS, with a kill-switch and no fallback",
+      "Randomized hostname, hardware identity and machine-id per instance",
+      "US English locale, Los Angeles timezone and Chrome locked to English",
+      "Multiple instances with their own ports, volumes and upstream proxy",
+      "macOS and Windows helper scripts for start, stop, update, check and rebuild",
+      "Rebuild with an automatic backup of the data volume",
+      "Optional hostrun for heavy builds, at the cost of full host shell access",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "goldcage_start.sh",
+      code: `git clone https://github.com/jidouqie/goldcage.git && cd goldcage
+cp .env.example .env       # set BOX_HOSTNAME, PROXY_URL and shared dirs
+
+docker volume create desktop_config
+docker compose build
+docker compose up -d
+
+docker compose exec -u root desktop box-check   # egress and identity self-test`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.2,
+    status: "active",
+    alternatives: ["claudebox", "openborg", "house-dev"],
+    relatedGuideIds: ["desktop-environments-guide", "sandbox-escapes-guide"],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
   },
 ];
