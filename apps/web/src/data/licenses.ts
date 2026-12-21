@@ -30,6 +30,8 @@ export const REPO_LICENSES: Record<string, string> = {
   agentos: "Apache-2.0",
   "agents-sandbox": "GPL-3.0",
   agentshield: "Apache-2.0",
+  // GitHub reports NOASSERTION because the LICENSE file adds a copyright line
+  // after the Apache-2.0 text; the file itself is Apache-2.0.
   agentwaf: "Apache-2.0",
   "ai-jail": "GPL-3.0",
   ailoy: "Apache-2.0",
