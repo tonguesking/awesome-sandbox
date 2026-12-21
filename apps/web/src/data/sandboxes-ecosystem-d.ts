@@ -3485,4 +3485,126 @@ npx expo run:android              # or: npx react-native run-android`,
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "rust-sandbox",
+    slug: "rust-sandbox",
+    name: "rust-sandbox (rsb)",
+    description:
+      "Rootless Linux process sandbox in pure Rust that talks to namespaces, Landlock, Seccomp-BPF and cgroups v2 directly: a static CLI, a Rust library, C and Python FFI, OverlayFS copy-on-write, a userspace TAP egress filter, session snapshots and an optional KVM microVM backend.",
+    logo: "RB",
+    logoBg: "#1C1917",
+    logoTextColor: "#F87171",
+    website: "https://github.com/Shura5860/rust-sandbox",
+    documentation: "https://github.com/Shura5860/rust-sandbox/blob/main/ARCHITECTURE.md",
+    github: "https://github.com/Shura5860/rust-sandbox",
+    githubStars: 7,
+    productType: "open_source_tool",
+    categories: ["Self-hosted", "AI Agent Sandbox", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Linux namespaces (user, PID, mount, IPC, UTS, network) through clone3, with OverlayFS copy-on-write and pivot_root",
+        "Landlock LSM ABI v1-v6+ for path, TCP and socket scope, and Seccomp-BPF with a pure-Rust classic-BPF compiler",
+        "Cgroups v2 quotas for memory, swap, pids, CPU and I/O, with RLIMIT_CORE=0 and a capability drop",
+        "Userspace egress through an HTTP CONNECT proxy or a transparent CLONE_NEWNET TAP bridge with smoltcp, DNS filtering and TLS SNI checks",
+        "Optional --backend kvm runs Firecracker or Cloud Hypervisor instead of process isolation",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: null,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Warm Zygote fork+exec averages 1.125 ms; a session snapshot restores into a new session workspace",
+      sessionLimit:
+        "Bounded by the host; the daemon serves an AF_UNIX pool and sessions persist until stopped",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/Shura5860/rust-sandbox",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Dual-licensed MIT or Apache-2.0 and free to self-host: the CLI installs from a one-line script or cargo install, and the library is a Rust crate. There is no hosted service, licence fee or usage meter; you pay for a Linux host with unprivileged user namespaces, delegated cgroups v2 and, for the microVM backend, /dev/kvm.",
+      billingUnit: "your own Linux host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      bootTime:
+        "Cold Python run 22.4 ms; warm Zygote roundtrip 3.0 ms and fork+exec 1.1 ms in the project's own benchmark",
+      networkIsolation:
+        "Egress goes through an HTTP CONNECT proxy or a transparent TAP bridge with domain and CIDR allow-lists, SSRF protection and DNS filtering; Landlock can block TCP bind and connect when network is disabled. The README states that default process isolation is not a defence against a host-kernel exploit and points to --backend kvm for that threat model.",
+      operatingSystems: ["Linux"],
+    },
+    overview:
+      "rust-sandbox, invoked as rsb, is a kernel-primitive sandbox written without shelling out to Docker, bubblewrap or libseccomp: it builds clone3 calls itself, applies Landlock path and socket rules, compiles Seccomp-BPF filters in Rust, attaches cgroups v2 leaves with memory, swap, pids, CPU and I/O limits, and can overlay a copy-on-write root so a run's file changes are reported and discarded. Around that core are the pieces an agent runner actually needs: rsb run for one command, rsb ai-exec for JSON results with safe defaults, rsb learn to trace a command with ptrace and emit a least-privilege profile, persistent sessions with snapshot, restore and fork, a concurrent AF_UNIX daemon, OCI bundle execution, a Zygote pool for Python and Node workers that inherits the same Landlock and Seccomp rules, and an egress layer that works either as an HTTP CONNECT proxy or as a transparent TAP device so binaries that ignore proxy variables are still filtered, with a DNS filter and TLS SNI check rather than a MITM. It ships as a static CLI, a Rust library, and C and Python FFI bindings; the escape test suite is part of the repository. The project is explicit about both edges. Process isolation by default is not a boundary against a host-kernel exploit, so it offers --backend kvm with Firecracker or Cloud Hypervisor for that threat model, and it is Linux-only, needing Landlock 5.13 and unprivileged user namespaces for full rootless operation. It is also new and small: v0.3.0, single-digit stars, a young maintainer history and no independent audit, which is the profile of a promising primitive rather than a proven platform.",
+    keyFeatures: [
+      "Rootless process isolation from Linux namespaces, Landlock, Seccomp-BPF and cgroups v2",
+      "No dependency on Docker, bubblewrap or libseccomp binaries",
+      "Copy-on-write OverlayFS runs that report added, modified and deleted files",
+      "Policy learning: trace a command and emit a strict sandbox.toml profile",
+      "Persistent sessions with snapshot, restore and fork, plus an AF_UNIX worker daemon",
+      "Pre-warmed Python and Node Zygote pools that inherit the same rules",
+      "Egress filtering by domain and CIDR through a CONNECT proxy or a transparent TAP bridge",
+      "Optional KVM backend running Firecracker or Cloud Hypervisor",
+      "Rust library, static CLI, and C and Python FFI bindings",
+      "16 adversarial escape tests in the repository's test suite",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "rsb_sandbox.sh",
+      code: `curl -fsSL https://raw.githubusercontent.com/Shura5860/rust-sandbox/main/packaging/install.sh | sh
+
+rsb doctor
+
+# Run a command with read-only system libs and one writable directory
+rsb run --rw ./work --stats -- /bin/sh -c 'echo hello > ./work/out.txt'
+
+# Untrusted agent code, JSON output, strict offline preset
+rsb ai-exec --preset strict-offline --audit-log ./audit.jsonl -- \\
+  /usr/bin/python3 -c 'print(6 * 7)'
+
+# Stateful session: snapshot and fork
+SID=$(rsb session start --preset python-ai)
+rsb session exec "$SID" -- /usr/bin/python3 -c 'open("data.txt", "w").write("42")'
+rsb session snapshot "$SID" snap1
+rsb session fork "$SID" snap1 --branch exp1`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.5,
+    status: "beta",
+    sdkLanguages: ["Rust", "Python"],
+    alternatives: ["bubblewrap", "nsjail", "agentcage", "agentjail"],
+    relatedGuideIds: [
+      "firecracker-vs-docker-vs-gvisor",
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];

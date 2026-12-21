@@ -315,6 +315,9 @@ export const REPO_LICENSES: Record<string, string> = {
   runno: "MIT",
   runseal: "Apache-2.0",
   "rust-nano-vm": "Apache-2.0",
+  // GitHub reports NOASSERTION for this repository, whose LICENSE-MIT and
+  // LICENSE-APACHE files dual-license it under the SPDX expression below.
+  "rust-sandbox": "MIT OR Apache-2.0",
   sablejs: "Apache-2.0",
   "sandbase-harness": "Apache-2.0",
   "sandbox-agent": "Apache-2.0",
