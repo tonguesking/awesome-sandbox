@@ -167,6 +167,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "gemini-cli-sandbox": "Apache-2.0",
   gitseed: "Apache-2.0",
   "gke-sandboxes": "Apache-2.0",
+  goldcage: "NOASSERTION",
   gondolin: "Apache-2.0",
   gr8: "Apache-2.0",
   greywall: "Apache-2.0",

@@ -3829,4 +3829,108 @@ agentwaf init .mcp.json
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "goldcage",
+    slug: "goldcage",
+    name: "GoldCage",
+    description:
+      "Docker-run Linux desktop for Claude Desktop, Claude Code and Chrome on macOS and Windows hosts: all traffic goes through a sing-box TUN proxy with a kill-switch, each instance gets a randomized hostname and machine identity, and several instances can run from one machine. Its README says plainly that it isolates identity and network fingerprints, not malicious code.",
+    logo: "GC",
+    logoBg: "#3B0A12",
+    logoTextColor: "#E0B85A",
+    website: "https://github.com/jidouqie/goldcage",
+    documentation: "https://github.com/jidouqie/goldcage/blob/main/docs/architecture.md",
+    github: "https://github.com/jidouqie/goldcage",
+    githubStars: 347,
+    productType: "source_available",
+    categories: ["Desktop Sandbox", "Cloud Desktop", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Docker container running XFCE with a Selkies web desktop on a macOS or Windows (WSL 2) Docker Desktop host",
+        "sing-box TUN gateway takes over all traffic and DNS inside the container, with a host-proxy kill-switch and no direct fallback",
+        "Optional hostrun lets the container execute heavy build and transcode tasks on the host with a full shell; the README warns this gives full host access",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: false,
+      api: null,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "The container restarts from its Docker volume; a running container uses about 1-2 GB idle",
+      sessionLimit:
+        "Bounded by the host; multiple instances run side by side, each with its own ports, volumes and upstream proxy",
+    },
+    pricing: {
+      model: ["Free", "Source-available"],
+      freeTier: true,
+      pricingUrl: "https://github.com/jidouqie/goldcage",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Free and source-available under the PolyForm Noncommercial 1.0.0 licence, not an OSI licence: commercial use needs the author's terms. There is no hosted service or usage meter; you pay for the macOS or Windows host, Docker Desktop and whatever Claude plan runs inside.",
+      billingUnit: "your own machine",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit: "Image is about 5.7 GB; the host is advised to keep 15 GB free",
+      networkIsolation:
+        "A sing-box TUN proxy inside the container carries all traffic, including DNS, and drops the network when the host proxy disappears rather than falling back to a direct route. There is no containment boundary against malicious code: the README states GoldCage defends against Claude and the pages it opens reading the host's hardware, network and regional fingerprints, not against malicious code, and hostrun gives the container a full shell on the host. The web desktop needs no login by default.",
+      operatingSystems: ["Linux guest (XFCE)", "macOS host", "Windows host via WSL 2"],
+    },
+    overview:
+      "GoldCage is best understood as an identity and network fingerprint sandbox for Claude on a personal Mac or Windows PC, and its author is explicit that it is not a code sandbox. The container runs XFCE behind a Selkies web desktop with Claude Desktop, Claude Code, Claude in Chrome and the Chrome extension preinstalled, and everything it sends goes through a sing-box TUN gateway that carries DNS too; when the host proxy disappears the container loses the network rather than falling back to a direct connection. Each instance is given a randomized hostname, hardware identity and machine-id at first boot, a fixed US English locale and Los Angeles timezone, and no visibility into the real machine's Wi-Fi, Bluetooth or DMI data, which is the point: an account should look like a plausible US commercial desktop, not like the person using it. Multiple instances each keep their own ports, volume and upstream proxy, so several accounts can run at once. The operational surface is a macOS or Windows Docker Desktop host with a SOCKS5 proxy already running, a .env file and docker compose, plus scripts for start, stop, update, privacy self-check and rebuild with backup. The catalog needs to be precise here: the README alone would not justify a sandbox listing, because it states that GoldCage is not a sandbox against malicious code and that hostrun gives the container full shell on the host, and the web desktop has no login by default. It is listed as a Desktop Sandbox with the isolation documented as display, identity and egress control, and the licence is PolyForm Noncommercial 1.0.0, so commercial use is not free.",
+    keyFeatures: [
+      "Preinstalled Claude Desktop, Claude Code, Claude in Chrome and the Chrome extension",
+      "XFCE desktop streamed in the browser through Selkies",
+      "sing-box TUN proxy for all traffic and DNS, with a kill-switch and no fallback",
+      "Randomized hostname, hardware identity and machine-id per instance",
+      "US English locale, Los Angeles timezone and Chrome locked to English",
+      "Multiple instances with their own ports, volumes and upstream proxy",
+      "macOS and Windows helper scripts for start, stop, update, check and rebuild",
+      "Rebuild with an automatic backup of the data volume",
+      "Optional hostrun for heavy builds, at the cost of full host shell access",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "goldcage_start.sh",
+      code: `git clone https://github.com/jidouqie/goldcage.git && cd goldcage
+cp .env.example .env       # set BOX_HOSTNAME, PROXY_URL and shared dirs
+
+docker volume create desktop_config
+docker compose build
+docker compose up -d
+
+docker compose exec -u root desktop box-check   # egress and identity self-test`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.2,
+    status: "active",
+    alternatives: ["claudebox", "openborg", "house-dev"],
+    relatedGuideIds: ["desktop-environments-guide", "sandbox-escapes-guide"],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];
