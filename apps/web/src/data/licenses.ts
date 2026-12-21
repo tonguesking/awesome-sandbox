@@ -164,6 +164,7 @@ export const REPO_LICENSES: Record<string, string> = {
   gcpu: "Apache-2.0",
   gflux: "GPL-2.0",
   "gemini-cli-sandbox": "Apache-2.0",
+  gitseed: "Apache-2.0",
   "gke-sandboxes": "Apache-2.0",
   gondolin: "Apache-2.0",
   gr8: "Apache-2.0",

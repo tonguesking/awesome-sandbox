@@ -3607,4 +3607,116 @@ rsb session fork "$SID" snap1 --branch exp1`,
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "gitseed",
+    slug: "gitseed",
+    name: "GitSeed",
+    description:
+      "Apache-2.0 self-hosted control plane for coding agents: a three-phase Docker pipeline (prepare, agent, finalize) runs Claude Code, Codex, Gemini CLI or OpenCode with no Git credentials and no Docker socket, while a read-only broker scans the diff for secrets and blocked paths and attaches an Ed25519-signed receipt to the pull request.",
+    logo: "GS",
+    logoBg: "#0F172A",
+    logoTextColor: "#5FD6C6",
+    website: "https://gitseed.dev",
+    documentation: "https://github.com/gitseed-dev/gitseed/blob/main/docs/configuration.md",
+    github: "https://github.com/gitseed-dev/gitseed",
+    githubStars: 48,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Three Docker containers per run: prepare clones, agent writes code and runs tests, finalize mounts the workspace read-only and commits",
+        "The agent container runs as non-root UID 1000 with all capabilities dropped, no-new-privileges, no Docker socket and zero Git credentials",
+        "Runner egress goes through an SSRF-hardened proxy that blocks RFC1918 ranges, loopback and cloud metadata after DNS resolution",
+        "Control plane reaches Docker through a restricted docker-socket-proxy rather than mounting the raw socket",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: null,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: null,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime: "Containers are created per stage and discarded; there is no session to resume",
+      sessionLimit:
+        "One run per Seed; scheduled Routines can trigger new runs, and workspaces stay inspectable through SessionDock while the run is live",
+    },
+    pricing: {
+      model: ["Free"],
+      freeTier: true,
+      pricingUrl: "https://github.com/gitseed-dev/gitseed",
+      verifiedAt: "2026-12-21",
+      costSummary:
+        "Apache-2.0 and free to self-host: Docker Compose, or the beta Helm chart, needs about 4 GB of RAM and 6 GB of disk and pulls prebuilt images from GHCR. There is no hosted service or licence fee. You pay for the host, for model usage through your own API key or subscription, and for any cloud Git host.",
+      billingUnit: "your own Docker host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "Agents hold no Git credentials and reach external APIs only through an SSRF-hardened egress proxy that blocks RFC1918 private networks, loopback and the 169.254.169.254 metadata address after DNS resolution. Commits and pushes happen in a separate finalize container that mounts the workspace read-only, and governance receipts are signed with Ed25519 and verifiable offline against a pinned key.",
+      operatingSystems: ["Linux host"],
+    },
+    overview:
+      "GitSeed is built on one assumption the catalog should take seriously: the coding agent is already compromised. Rather than trusting a system prompt, it removes what an injected agent could steal or use. A run is split across three Docker containers. prepare clones the repository; agent writes code and runs tests with no Git credentials, all capabilities dropped, no-new-privileges, a non-root UID and no Docker socket; finalize mounts the workspace read-only, enforces blocked paths and scans the diff for secrets, including split literals and Base64 or hex payloads, then pushes the branch and posts a signed receipt to the pull request. The receipt, gitseed.receipt.v1, records the locked spec, models, spend mode, security scans and human approvals and can be verified offline with gitseed receipt verify, which turns the workflow into something auditable rather than merely configured. Around that skeleton are conveniences that make it usable: five CLI runtimes, named policies with per-gate approver roles, LiteLLM spend caps, a Web UI on port 8421, an API, a 79-tool MCP server, scheduled Routines with artifact continuity, and a SessionDock for watching a live workspace. It runs air-gapped with Ollama or vLLM and stores nothing outside your infrastructure; zero telemetry is stated. The limits are scope and maturity: it is a control plane for Git-centred coding workflows, not a general sandbox runtime you can call for arbitrary code, and it is new and small, with a stable Compose path but a beta Helm chart, a single maintainer-scale project, and no hosted offering to compare against. Its egress and credential story is strong; its isolation is containers, not microVMs, which its own README positions as the right boundary for agents rather than for hostile multi-tenant code.",
+    keyFeatures: [
+      "Three-phase Docker split: prepare, agent and finalize",
+      "Agent container: non-root, CapDrop ALL, no-new-privileges, no Docker socket, no Git credentials",
+      "Read-only finalize broker scans diffs for secrets and blocked paths before pushing",
+      "Ed25519-signed pull-request receipts, verifiable offline",
+      "SSRF-hardened egress proxy blocking private ranges and cloud metadata",
+      "Claude Code, Codex, Gemini CLI, Antigravity and OpenCode runtimes",
+      "Named policies, per-gate approver roles and LiteLLM spend caps",
+      "Web UI, REST API, CLI/TUI and a 79-tool MCP server",
+      "Scheduled Routines and a live SessionDock for workspaces",
+      "Zero telemetry; air-gapped operation with Ollama or vLLM",
+      "Docker Compose, or a beta Helm chart on GHCR",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "gitseed_quickstart.sh",
+      code: `git clone https://github.com/gitseed-dev/gitseed.git && cd gitseed
+./scripts/init.sh          # or: make init
+docker compose up -d       # Web UI :8421, API :8420, MCP :8422
+
+# Open http://localhost:8421, connect a model and a repo in the wizard,
+# then submit a seed prompt. From the CLI:
+gitseed login http://localhost:8420
+gitseed create seed "Add Redis rate limiting" -p my-project --track streamlined --policy frontier
+gitseed sandbox start -p my-project --seed my-project#1 -c "pytest -q"
+gitseed receipt verify receipt.json --public-key-file pubkey.pem`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["agent-box", "agentcage", "claudebox"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+      "self-hosted-vs-cloud",
+    ],
+    createdAt: "2026-12-21",
+    updatedAt: "2026-12-21",
+  },
 ];
