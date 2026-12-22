@@ -4301,4 +4301,414 @@ sandbox = redu.sandboxes.create("ubuntu-node")`,
     createdAt: "2026-12-21",
     updatedAt: "2026-12-21",
   },
+  {
+    id: "cubicle",
+    slug: "cubicle",
+    name: "Cubicle",
+    description:
+      "Hosted Linux KVM virtual machines called Boxes for AI agents, CI and remote development, with memory-preserving pause at $0, live forking, memory snapshots, a 1080p desktop console, per-second billing and European bare-metal hosts.",
+    logo: "CU",
+    logoBg: "#1E293B",
+    logoTextColor: "#7DD3FC",
+    website: "https://cubicle.sh",
+    documentation: "https://cubicle.sh/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Cloud Desktop"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Each Box is a full Linux (x86-64) KVM virtual machine with its own kernel, systemd, private IPv4 address and ext4 root disk",
+        "Docker and nested KVM run inside a Box",
+        "Hosted on Cubicle's own bare-metal KVM servers in Europe",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: null,
+      egressControl: false,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    pricing: {
+      model: ["Free Tier", "Pay as you go", "Subscription", "Enterprise"],
+      freeTier: true,
+      pricingUrl: "https://cubicle.sh/pricing",
+      verifiedAt: "2026-12-22",
+      costSummary:
+        "Metered at $0.0036 per vCPU-hour plus $0.0012 per GB RAM-hour, billed per second only while a Box is active and $0 while paused with RAM and disk saved; disk and egress are free. Sizes: small (2 vCPU / 4 GB / 40 GB) $0.012/hr, default (4 / 8 / 40) $0.024/hr, large (8 / 16 / 80) $0.048/hr, xlarge (16 / 32 / 160) $0.096/hr. The $0/mo pay-as-you-go tier allows 10 concurrent Boxes, 3 saved snapshots and 14-day paused retention; $50/mo gives 50 concurrent Boxes, 50 snapshots and indefinite pause retention with the fee returned as Box credit, and $250/mo gives 200. Enterprise is custom.",
+      billingUnit: "per second while active (from $0.012/hr)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "16 vCPU (xlarge)",
+      maxRam: "32 GiB (xlarge)",
+      storageLimit: "160 GiB disk (xlarge); 40 GiB on small and default",
+      networkIsolation:
+        "Each Box has its own kernel and cannot reach other Boxes, even in the same organization; outbound is public IPv4 only, with no IPv6, private ranges or path back to your laptop, and no inbound public IPs or raw ports",
+      operatingSystems: ["Linux (Debian desktop, Debian cloud, Ubuntu CI, Arch Omarchy; x86-64)"],
+    },
+    overview:
+      "Cubicle hosts Linux virtual machines, called Boxes, that an agent, a CI job or a developer drives through a TypeScript SDK, an HTTP API, a CLI or the dashboard. Every Box is a full KVM guest with its own kernel, systemd, private IPv4 address and persistent ext4 root disk, and a 1080p virtual desktop console is available on every plan. A Box can be paused with its memory saved at $0 while paused, forked live into copies, snapshotted with disk and memory, or reached over SSH, WireGuard and HTTPS preview URLs. Cubicle runs the machines on its own bare-metal servers in Europe; the product is a hosted service, distinct from the unrelated Cubicles listing.",
+    keyFeatures: [
+      "Full Linux KVM VM per Box with its own kernel, systemd and persistent disk",
+      "Memory-preserving pause billed at $0 with automatic wake from API calls, previews or SSH",
+      "Live VM forking and live memory snapshots; snapshots serve as custom templates",
+      "1080p virtual desktop console over browser and VNC on every plan",
+      "Docker and nested KVM inside each Box, plus HTTPS preview URLs, SSH gateway and WireGuard private network",
+      "TypeScript SDK, HTTP API, CLI, per-second billing and no session length caps",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "cubicle_box.ts",
+      code: `import { Cubicle } from "@cubicle-hq/sdk"
+
+const cubicle = new Cubicle() // reads CB_SDK_API_KEY
+const box = await cubicle.boxes.create({ name: "job-1", size: "default" })
+
+try {
+  const result = await box.exec(["uname", "-a"])
+  console.log(result.stdout)
+} finally {
+  await box.delete()
+}`,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "No published latency; a paused Box wakes on an API call, preview URL or SSH with its processes intact",
+      sessionLimit: "Unlimited session length on every plan",
+    },
+    sdkLanguages: ["TypeScript"],
+    openSource: false,
+    featured: false,
+    rating: 4.5,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide", "self-hosted-vs-cloud"],
+    createdAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+  },
+  {
+    id: "buildpulse-sandboxes",
+    slug: "buildpulse-sandboxes",
+    name: "BuildPulse Agent Sandboxes",
+    description:
+      "Private Firecracker microVM per AI agent task, created over an API, TypeScript/Python SDK or MCP server, with sub-second create-to-command on a warm host, memory and disk snapshots, forks, volumes, preview URLs, egress allowlists and per-second billing.",
+    logo: "BP",
+    logoBg: "#0F172A",
+    logoTextColor: "#60A5FA",
+    website: "https://buildpulse.io/docs/sandboxes",
+    documentation: "https://buildpulse.io/docs/sandboxes",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Sandbox"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Every sandbox is its own Firecracker microVM with its own kernel; you are root inside it",
+        "Sizes x64-1x to x64-32x, each with 2 GiB memory per vCPU and a 32 GiB disk",
+        "Sandboxes can start from a public container image the organization builds, a snapshot or a volume",
+        "Runs in us-west-2, eu-central-1 and us-east-1",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://buildpulse.io/docs/sandboxes#pricing",
+      verifiedAt: "2026-12-22",
+      costSummary:
+        "$0.0013 per vCPU-minute at every size, billed per second from create or resume to pause or delete with no minimum, and paused sandboxes cost nothing. The default x64-2x (2 vCPU / 4 GiB / 32 GiB) is $0.0026/min ($0.156/hr); x64-16x is $0.0208/min ($1.248/hr) and x64-32x is $0.0416/min ($2.496/hr). Egress is not charged. Every organization with a payment card gets $25 of sandbox credit for 90 days, one per person and per card.",
+      billingUnit: "per vCPU-minute, billed per second",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "32 vCPU",
+      maxRam: "64 GiB",
+      storageLimit: "32 GiB disk per sandbox; volumes 10 GiB by default and 20 GiB at most",
+      bootTime:
+        "About 0.5 s from create to first command on a host that is already running (vendor-claimed); a snapshot start takes about a second",
+      networkIsolation:
+        "Firecracker microVM per sandbox with its own kernel; outbound traffic only through BuildPulse addresses at up to 50 MB/s per sandbox; other sandboxes, private networks and cloud metadata are unreachable; SMTP and UDP except DNS are blocked; there is no public inbound address, only preview URLs you create",
+      operatingSystems: ["Linux (Ubuntu CI runner image, x64)"],
+    },
+    overview:
+      "BuildPulse Agent Sandboxes give each AI agent task a private Linux Firecracker microVM that an application, a coding agent or CI creates through a REST API, TypeScript, Python, Go or PHP SDKs, or the BuildPulse MCP server. A sandbox exposes command execution, file transfer up to 512 MB, background processes with streamed output, volumes, container-image templates, signed or public preview URLs per port, memory-and-disk snapshots and forks of a live sandbox into up to 20 copies. Sandboxes pause automatically after 15 minutes without a command or 24 hours of running, keep their memory and disk while paused, and are capped by a per-sandbox spend limit and a per-organization monthly limit. Egress can be full, none or an allowlist of up to 64 hosts, wildcards, IPs or CIDRs, with a per-minute network log.",
+    keyFeatures: [
+      "One Firecracker microVM with its own kernel per agent task, root inside",
+      "Create to first command about 0.5 s on a running host (vendor-claimed)",
+      "Pause with memory and disk at no charge, resume in place; snapshots start in about a second",
+      "Fork a ready sandbox into 1 to 20 children with the same files, memory and processes",
+      "Egress policies (full, none, or up to 64 allowlist entries) with a per-minute network log",
+      "TypeScript, Python, Go and PHP SDKs, REST API, MCP server, CLI, preview URLs, volumes and spend caps",
+    ],
+    sampleCode: {
+      language: "typescript",
+      filename: "buildpulse_sandbox.mjs",
+      code: `import { Sandbox } from '@buildpulse/sandbox'
+
+const sbx = await Sandbox.create({ name: 'fix-issue-412' })
+await sbx.files.write('/root/hello.py', 'print("hi")')
+const r = await sbx.exec('python3 /root/hello.py')
+console.log(r.exitCode, r.stdout)
+await sbx.pause()
+await sbx.resume()
+await sbx.kill()`,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime: "About a second from a snapshot; pause usually well under a second",
+      sessionLimit:
+        "24 hours of continuous running, then paused; 15-minute idle pause; $5 default spend cap per sandbox",
+    },
+    sdkLanguages: ["TypeScript", "Python", "Go", "PHP"],
+    openSource: false,
+    featured: false,
+    rating: 4.4,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+  },
+  {
+    id: "barad",
+    slug: "barad",
+    name: "Barad",
+    description:
+      "Persistent cloud Linux VM per coding-agent session, with 4 vCPU, 8 GiB RAM and a 160 GiB disk, sleeping free at $0 and waking in under 5 seconds, driven from a web workbench or an MIT-licensed terminal CLI and TUI.",
+    logo: "BA",
+    logoBg: "#111827",
+    logoTextColor: "#E5E7EB",
+    website: "https://barad.io",
+    documentation: "https://github.com/barad-io/barad#readme",
+    github: "https://github.com/barad-io/barad",
+    githubStars: 0,
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Cloud Desktop"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "A dedicated Linux VM per session with 4 vCPU, 8 GiB RAM and a 160 GiB persistent disk; Barad's documentation does not name the hypervisor",
+        "Wayland desktop with Chromium, plus an end-to-end encrypted terminal",
+        "Runs the official Claude Code, Codex, Antigravity, Grok, GitHub Copilot, OpenCode and Muse Code CLIs unmodified",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://barad.io/pricing",
+      verifiedAt: "2026-12-22",
+      costSummary:
+        "$0.30 per hour while a workspace VM is awake, billed per started minute including idle time until it sleeps; sleeping workspaces are free. One machine size: 4 vCPU, 8 GiB RAM and a 160 GiB persistent disk. $10 in early-adopter credits covers over 33 hours of workspace compute; model inference is billed by the user's own AI subscription or API account, not by Barad.",
+      billingUnit: "per awake minute ($0.30/hr)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU",
+      maxRam: "8 GiB RAM",
+      storageLimit: "160 GiB persistent disk",
+      bootTime: "Under 5 seconds to wake (vendor-claimed)",
+      operatingSystems: ["Linux (Wayland desktop)"],
+    },
+    overview:
+      "Barad gives each coding-agent session its own persistent Linux virtual machine in the cloud, so parallel agents stop competing for localhost ports, services and toolchains. A session has 4 vCPU, 8 GiB RAM, a 160 GiB persistent disk and a Wayland desktop with Chromium, and runs the official harness CLIs unmodified. Users work from a web workbench or from barad, an MIT-licensed Go CLI and TUI that attaches to the same sessions, runs shell commands inside them, transfers files and emits JSON for scripting. A workspace sleeps when idle at $0 per hour, saves files, packages and the conversation on its disk, and wakes in under 5 seconds; billing is per awake minute at $0.30/hour.",
+    keyFeatures: [
+      "One dedicated Linux VM per session with 4 vCPU, 8 GiB RAM and a 160 GiB disk",
+      "Sleeping workspaces cost $0; they wake in under 5 seconds with files and state intact",
+      "Seven official harness CLIs run unmodified inside the VM",
+      "Web workbench with Files, Terminal, diffs and outline, plus parallel sessions",
+      "MIT-licensed CLI and TUI with session, shell, file-transfer and --json commands",
+      "$0.30 per awake hour, billed per started minute, with no token markup or seat tiers",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "barad_session.sh",
+      code: `curl -fsSL https://github.com/barad-io/barad/releases/latest/download/install.sh | sh
+barad sessions new "Fix checkout" --agent codex --repo acme/web
+barad shell checkout
+git diff | barad send checkout "Review this" --wait`,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime: "Under 5 seconds (vendor-claimed)",
+    },
+    sdkLanguages: ["Go"],
+    openSource: false,
+    featured: false,
+    rating: 4.2,
+    status: "active",
+    alternatives: ["e2b", "coder", "daytona"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide"],
+    createdAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+  },
+  {
+    id: "chutes-vms",
+    slug: "chutes-vms",
+    name: "Chutes VMs",
+    description:
+      "Confidential Linux VMs and agent sandboxes on Intel TDX or AMD SEV-SNP hardware, with customer-held disk keys, attested starts, egress allowlists enforced inside the guest and per-5-minute billing from the Chutes balance.",
+    logo: "CH",
+    logoBg: "#111827",
+    logoTextColor: "#34D399",
+    website: "https://vms.chutes.ai",
+    documentation: "https://vms.chutes.ai/docs/",
+    productType: "commercial_saas",
+    categories: ["Cloud Computer", "MicroVM", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: null,
+      other: [
+        "Each sandbox is its own confidential VM (Intel TDX or AMD SEV-SNP), used once and attested before anything runs in it",
+        "Shared VM mode runs one container per sandbox inside a larger confidential VM, optionally under gVisor (runsc)",
+        "VMs are managed as root over SSH from Ubuntu 26.04 or an imported x86-64 image, with an OS disk encrypted by keys the client holds",
+        "Traditional Cloud machines are Google Cloud n2d/c3 instances; bare-metal hosts are also offered",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://vms.chutes.ai/docs/limits.md",
+      verifiedAt: "2026-12-22",
+      costSummary:
+        "Usage is charged to the Chutes balance every 5 minutes at regional list prices for each machine's vCPUs, memory, disks and, on Traditional Cloud, an external IP while it runs; a VM costs only its disks while stopped. Bare metal costs half the Traditional Cloud rate per vCPU and per GiB of memory, a quarter of the disk rate, with no external-IP or outbound-traffic charge. Stored images cost $0.02 per GiB-month and endpoint traffic $0.12 per GiB. Launching anything requires at least $5 available.",
+      billingUnit: "per 5 minutes of machine time at regional list prices",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "8 vCPU per VM (32 vCPU for a shared sandbox VM)",
+      maxRam: "32 GiB per VM",
+      storageLimit: "OS disk 20 to 512 GiB (64 GiB by default), encrypted with customer-held keys",
+      bootTime:
+        "Windows and containers start on demand; with no warm sandbox capacity a new sandbox VM takes about 2.5 to 3.5 minutes to boot",
+      networkIsolation:
+        "Sandbox egress is an allowlist enforced inside the VM and every allowed or denied connection is recorded; confidential-VM attestation (Intel TDX or AMD SEV-SNP) is checked against Chutes' signed pins before the sandbox runs",
+      operatingSystems: ["Linux (Ubuntu 26.04 or an imported x86-64 image)"],
+    },
+    overview:
+      "Chutes VMs sells confidential computing machines on Google Cloud and bare metal: rentable Linux VMs administered as root over SSH, and agent sandboxes that run Harbor tasks and verifiers in attested Intel TDX or AMD SEV-SNP virtual machines. A VM's OS disk is encrypted with keys held by the customer's client, unlocked after every start, and a VM can run Ubuntu 26.04, an imported image or a separate encrypted data volume. Sandboxes default to one isolated confidential VM per run, with a Shared VM mode that places containers of one trust domain inside a larger attested VM under runc or gVisor; sessions, transcripts and egress decisions are signed and recorded inside the guest. Accounts can hold 10 VMs and 16 live sandboxes, and usage is billed to the unified Chutes balance every five minutes.",
+    keyFeatures: [
+      "Confidential VMs on Intel TDX (c3-standard) or AMD SEV-SNP (n2d-standard), attested before use",
+      "Disk encryption with keys the client holds; Chutes does not keep the key",
+      "Agent sandboxes with egress allowlists enforced and recorded inside the guest",
+      "Shared VM mode for trusted graders, optionally under the gVisor user-space kernel",
+      "Managed VMs with root SSH, custom x86-64 images and encrypted data volumes",
+      "Unified billing with Chutes models, charged every 5 minutes; 10 VMs and 16 sandboxes per account",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "chutes_vm.sh",
+      code: `vms vm image import ./disk.img --name my-image
+vms vm image list
+vms trust save --review REVIEW_ID`,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      pauseRetains: "disk",
+      sessionLimit: "10 VMs per account (all can run at once) and 16 live sandboxes",
+    },
+    sdkLanguages: ["Python"],
+    openSource: false,
+    featured: false,
+    rating: 4.4,
+    status: "active",
+    alternatives: ["e2b", "modal", "daytona"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "firecracker-vs-docker-vs-gvisor",
+    ],
+    createdAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+  },
 ];
