@@ -186,6 +186,9 @@ export const REPO_LICENSES: Record<string, string> = {
   hi0: "Apache-2.0",
   hisn: "Apache-2.0",
   hivebox: "BSD-3-Clause",
+  // GitHub reports NOASSERTION because the repository has separate LICENSE-APACHE
+  // and LICENSE-MIT files; the README offers either.
+  "home-sandbox": "Apache-2.0 OR MIT",
   hostside: "MIT OR Apache-2.0",
   hotcell: "Apache-2.0",
   hourglass: "Apache-2.0",
@@ -228,6 +231,7 @@ export const REPO_LICENSES: Record<string, string> = {
   kumoba: "Apache-2.0",
   kyushu: "MIT",
   landrun: "MIT",
+  lazaret: "Apache-2.0",
   layerfs: "MIT",
   libkrun: "Apache-2.0",
   "librechat-code-interpreter": "Apache-2.0",
@@ -246,6 +250,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "mcp-runner": "Apache-2.0",
   "meld-sandbox": "NOASSERTION",
   microsandbox: "Apache-2.0",
+  mantrap: "MIT",
   "microsoft-quicksand": "MIT",
   "microvm-nix": "MIT",
   minijail: "BSD-3-Clause",
@@ -365,6 +370,7 @@ export const REPO_LICENSES: Record<string, string> = {
   swarmbox: "Apache-2.0",
   "swe-rex": "MIT",
   tabc: "MIT",
+  stepvm: "Apache-2.0",
   tart: "NOASSERTION",
   terrarium: "Apache-2.0",
   "testmu-embody": "Apache-2.0",
