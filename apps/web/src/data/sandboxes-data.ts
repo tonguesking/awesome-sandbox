@@ -9801,7 +9801,7 @@ export const COLLECTED_SANDBOXES: Sandbox[] = [
       desktop: false,
       mobile: false,
       browser: false,
-      egressControl: null,
+      egressControl: true,
       autoSleep: false,
       api: true,
       sdk: true,
@@ -9847,7 +9847,8 @@ await sandbox.delete();`,
     lifecycle: {
       idleBilling: "idle_free",
       pauseRetains: "memory",
-      resumeTime: "Stop and start through the backend's snapshot support",
+      resumeTime:
+        "Backend-dependent: stop and start keep the disk, while pause and resume keep memory only on backends that support it",
     },
     sdkLanguages: ["TypeScript", "Python", "Go"],
     openSource: true,
