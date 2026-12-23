@@ -5931,4 +5931,116 @@ hsbx stop work`,
     createdAt: "2026-12-22",
     updatedAt: "2026-12-22",
   },
+  {
+    id: "goodpotato",
+    slug: "goodpotato",
+    name: "GoodPotato",
+    description:
+      "Sandbox router with one HTTPS API, TypeScript and Python SDKs and an MCP server: it picks the cheapest or fastest live sandbox across hosted providers, fails over when one cannot start a job, runs one command with uploaded and returned files, and kills the sandbox on exit.",
+    logo: "GP",
+    logoBg: "#1C1917",
+    logoTextColor: "#FBBF24",
+    website: "https://goodpotato.io",
+    documentation: "https://goodpotato.io/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Code Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Not a runtime of its own: the sandbox runs on whichever provider the router selects",
+        "The public leaderboard records each provider's isolation kind, and a request can require one of firecracker, gvisor, container, microvm or vm",
+        "Firecracker, gVisor, container, microVM and full-VM providers are all routed, so the boundary differs per request",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: false,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      pauseRetains: "none",
+      sessionLimit:
+        "Every sandbox has a TTL (300 s by default); one-shot runs always end with the job, and provider plan limits cap the longest lifetime",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://goodpotato.io/pricing",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Prepaid credits are charged at the provider's own list price, billed by the second, with an 8% + $0.50 fee on each top-up ($10 minimum) plus tax. Connecting your own provider keys carries a $0 platform fee and the provider bills you directly. GitHub sign-in grants a one-time $5 CPU-only credit, and the daily account budget is $50.",
+      billingUnit: "per second at the routed provider's list price",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU in the large CPU size; each provider's plan may cap lower",
+      maxRam: "8 GiB in the large CPU size; each provider's plan may cap lower",
+      storageLimit:
+        "Ephemeral per-provider disk, with published sizes on the live leaderboard such as 2 GiB on Northflank CPU and 40 GiB on Cubicle",
+      bootTime:
+        "Not published as a guarantee; the public leaderboard reports measured cold-start p50 values of roughly 0.4 s (Modal) to 1.4 s (E2B) per provider",
+      networkIsolation:
+        "The routed provider's boundary, optionally narrowed per request by an isolation allowlist (firecracker, gvisor, container, microvm, vm), an egress hostname allowlist and an EU/US region constraint. The docs state plainly that Firecracker or VM isolation does not satisfy a confidential-computing requirement.",
+      operatingSystems: ["Linux (per routed provider)"],
+    },
+    overview:
+      "GoodPotato (\"Potato API\") is the router shape of the sandbox market: instead of owning a runtime it holds accounts with many sandbox providers, measures each one's live price, cold start and uptime on a public leaderboard, and places a job on the cheapest healthy candidate. A single `POST /v1/run` creates a sandbox, writes the files you send, runs one shell command, reads back named outputs and terminates the machine, returning an itemised micro-USD receipt, while multi-step work uses the sandbox endpoints and their TTLs. Because the provider is chosen per request, the containment boundary is the provider's, and the API is candid about it: a caller can require an isolation kind or an egress allowlist rather than assume every route is a microVM. It is a thin commercial layer over other vendors' infrastructure, so its value is procurement, failover and a uniform receipt rather than a new isolation primitive, and it should be read that way in this catalogue.",
+    keyFeatures: [
+      "One API across hosted sandbox providers, with TypeScript and Python SDKs",
+      "Auto-routing by live price, measured speed or region, with automatic failover",
+      "One-shot runs that create, execute and destroy a sandbox in a single request",
+      "Per-request isolation allowlist and egress hostname allowlist",
+      "Public leaderboard publishing live price, cold start and 24 h uptime",
+      "Itemised per-run receipt; prepaid credits or bring-your-own provider keys",
+      "Hosted MCP server and an installable agent skill",
+      "An E2B-compatible endpoint for existing E2B SDK code",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "goodpotato_run.sh",
+      code: `# Auto-route to the cheapest healthy CPU sandbox and run one command
+curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
+  -H "Authorization: Bearer $POTATO_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"cmd": "uname -a", "region": "eu"}'
+
+# Require a Firecracker-class boundary and a ten-minute command timeout
+curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
+  -H "Authorization: Bearer $POTATO_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"cmd": "python3 -c \\"print(6*7)\\"", "isolation": ["firecracker"], "size": "small", "timeoutMs": 600000}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal", "boxrouter"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
 ];
