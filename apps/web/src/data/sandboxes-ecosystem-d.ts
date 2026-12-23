@@ -6381,4 +6381,119 @@ wardgate run --policy policy.yaml --upstream http://127.0.0.1:9000/mcp \\
     createdAt: "2026-12-23",
     updatedAt: "2026-12-23",
   },
+  {
+    id: "ai-vault",
+    slug: "ai-vault",
+    name: "ai-vault",
+    description:
+      "MIT toolkit that runs coding agents in isolated VMs on Apple Silicon macOS: persistent Lima VMs live inside an AES-256 encrypted disk image, throwaway Apple container microVMs start in under a second, and a host-side proxy keeps real API keys in the Keychain.",
+    logo: "AV",
+    logoBg: "#1E1B4B",
+    logoTextColor: "#C4B5FD",
+    website: "https://github.com/0xStorm1337/ai-vault",
+    documentation: "https://github.com/0xStorm1337/ai-vault/blob/main/docs/architecture.md",
+    github: "https://github.com/0xStorm1337/ai-vault",
+    githubStars: 4,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Desktop Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Persistent project VMs are Lima guests on Apple's Virtualization.framework (Linux, or experimental macOS guests)",
+        "Throwaway ai-tmp sandboxes are Apple container microVMs, deleted on exit",
+        "No host mounts in copy mode; live-folder mode mounts only the current project",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Project VMs clone from a prepared base and keep their disk between runs; ai-tmp microVMs start in under a second (vendor-claimed)",
+      sessionLimit: "ai-tmp sandboxes are destroyed when you exit; project VMs live until vault-rm",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/0xStorm1337/ai-vault",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Free and open source under MIT. It runs on your own Apple Silicon Mac, so the only costs are the hardware and whatever model API you use through the proxy.",
+      billingUnit: "self-hosted (MIT)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Not published as a fixed size; the README sizes an experimental macOS VM at 4 CPUs, 16 GB RAM and a 120 GB disk",
+      maxRam: "Not published as a VM cap; bounded by the Mac's memory",
+      storageLimit:
+        "The encrypted vault is a sparsebundle sized at creation (150 GB in the documented setup, 300 GB with macOS VMs)",
+      bootTime:
+        "Under one second for an ai-tmp Apple container microVM (vendor-claimed); project VMs clone from a base image",
+      networkIsolation:
+        "Guests cannot reach Mac services on 127.0.0.1 (hostLoopback disabled) but can reach the LAN; a host-side proxy holds real keys and issues temporary session tokens restricted to allowed API routes. Copy mode runs with zero host mounts.",
+      operatingSystems: ["Linux (Ubuntu base VM)", "macOS (experimental project VMs)"],
+    },
+    overview:
+      "ai-vault is aimed at the laptop rather than the datacentre: a coding agent on a Mac normally runs with your home directory, SSH keys and API keys in reach, and this project replaces that with a disposable or encrypted VM. Persistent project VMs are Lima guests on Apple's Virtualization.framework, living inside an AES-256 encrypted sparsebundle that is unlocked only while you work; a second, faster path uses Apple container microVMs for throwaway research that vanish on exit. The most interesting design choice is the credential boundary: real model keys never enter a guest, because a host-side proxy swaps a short-lived session token for them and constrains which API routes it will call. Copy mode removes host mounts entirely and returns a reviewable snapshot instead. The limits are stated plainly: it needs macOS 26+ on Apple Silicon, Lima and upstream rsync, the macOS-VM support is experimental, and the proxy protects keys rather than response data and does not inspect query strings or bodies. That makes it a solid local agent environment for one operator, not a multi-tenant service, and the entry should be read that way.",
+    keyFeatures: [
+      "Persistent Lima project VMs on Apple Virtualization.framework",
+      "AES-256 encrypted vault disk image unlocked per session",
+      "Under-a-second Apple container microVMs for throwaway work",
+      "Host-side proxy keeps API keys in the macOS Keychain",
+      "Copy mode with zero host mounts and a review-before-apply snapshot",
+      "Only the current project is visible to the agent",
+      "Automatic exclusion of secrets, VCS hooks and build folders",
+      "Experimental isolated macOS VMs for Xcode and the iOS Simulator",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "ai-vault.sh",
+      code: `# One-time setup: create the encrypted vault and a base VM
+diskutil image create blank --encrypt --format UDSB --size 150g \\
+  --volumeName AIVault --fs APFS ~/.ai-vault.sparsebundle
+diskutil image attach ~/.ai-vault.sparsebundle
+vault-init-base
+
+# Open the current project in an isolated VM with OpenCode
+oc
+
+# Or work on an untrusted repo in a throwaway microVM that is deleted on exit
+ai-tmp --copy .`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    alternatives: ["apple-containerization", "localix-twin", "metacomputer"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
 ];

@@ -34,6 +34,7 @@ export const REPO_LICENSES: Record<string, string> = {
   // after the Apache-2.0 text; the file itself is Apache-2.0.
   agentwaf: "Apache-2.0",
   "ai-jail": "GPL-3.0",
+  "ai-vault": "MIT",
   ailoy: "Apache-2.0",
   "aio-sandbox": "Apache-2.0",
   airgap: "Apache-2.0",
