@@ -6048,7 +6048,7 @@ curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
     slug: "ghostdock",
     name: "Ghostdock",
     description:
-      "Agent-operated Linux VM infrastructure: a CLI, MCP server and REST API let an agent provision Ubuntu VMs with their own kernel and Docker, publish any port on a public HTTPS URL with wake-on-request, and attach databases, on Ghostdock Cloud or on a server you connect.",
+      "Agent-operated Linux machine infrastructure: a CLI, MCP server and REST API let an agent provision Ubuntu VMs (KVM guests with their own kernel on Ghostdock Cloud, Incus system containers on a server you connect), publish any port on a public HTTPS URL with wake-on-request, and attach databases.",
     logo: "GD",
     logoBg: "#111827",
     logoTextColor: "#A5B4FC",
@@ -6061,8 +6061,8 @@ curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
       docker: true,
       gvisor: false,
       other: [
-        "Each VM runs Ubuntu 26.04's own server kernel, unchanged, with loadable modules and no /dev/kvm",
-        "Cloud VMs run inside Incus on Ghostdock's hosts; on your own hardware the same agent drives Incus (or Docker, with the isolation limits the docs state)",
+        "Ghostdock Cloud VMs are KVM virtual machines with their own kernel, each with its virtual hardware in a separate unprivileged jail, routed rather than bridged networking, and nested virtualization off; the guest runs Ubuntu 26.04's own server kernel, unchanged, with loadable modules and no /dev/kvm",
+        "On your own server a VM is an Incus system container sharing that server's kernel by default (a Docker host is also offered, with the isolation limits the docs state), so the hard-boundary story is the Cloud side",
         "Docker and systemd are inside the guest, so a VM can host containers of its own",
       ],
     },
@@ -6091,7 +6091,7 @@ curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
       idleBilling: "idle_free",
       pauseRetains: "memory",
       resumeTime:
-        "A sleeping VM wakes where it left off on a visit, command or SSH login; the docs do not publish a wake latency figure",
+        "On Ghostdock Cloud a sleeping VM keeps its memory and wakes in about a second with every process, shell and browser tab where it was; on an Incus host it wakes in a moment once its memory is paged back from swap",
       sessionLimit:
         "Idle stop after 20 minutes by default (15 in the trial); a stopped VM is deleted after 14 days unless it is kept",
     },
@@ -6113,11 +6113,11 @@ curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
       bootTime:
         "Not published as a figure; the docs describe VMs that start in seconds and a create that returns once the VM is running",
       networkIsolation:
-        "A per-VM firewall governs every connection, with outbound rules of anywhere, nothing, or only named domains and IPv4 ranges; a Windows/macOS-style GUI is not exposed, but a browser desktop image is available. Credential handoff is a first-class flow (secrets generated inside the VM or entered by the person on a handoff URL), and on a connected Incus host the platform agent is confined to a restricted, unprivileged project.",
+        "A per-VM firewall governs every connection, with outbound rules of anywhere, nothing, or only named domains and IPv4 ranges; a Windows/macOS-style GUI is not exposed, but a browser desktop image is available. Credential handoff is a first-class flow (secrets generated inside the VM or entered by the person on a handoff URL). On Ghostdock Cloud the VM is a KVM guest with its virtual devices jailed on the host and its network routed rather than bridged; on a connected server an Incus system container shares that server's kernel, and the platform agent is confined to a restricted, unprivileged Incus project.",
       operatingSystems: ["Ubuntu 26.04 (Server or desktop image)"],
     },
     overview:
-      "Ghostdock inverts the usual agent-sandbox pitch: rather than giving an agent a throwaway throwbox, it gives it a machine it can keep. An agent signs the user up, provisions a VM, deploys a Compose project, publishes a port behind HTTPS with wake-on-request, and can attach a database and DNS name, all through one CLI, an MCP server or a REST API. The VM is a real Ubuntu machine running Ubuntu's own server kernel with systemd, Docker and SSH, so the mental model is a VPS the agent operates rather than a bespoke runtime. Sleep is the cost lever: an idle VM drops its memory to swap and wakes where it left off, and a Cloud plan is a flat monthly rate for a host of a given size, not a per-hour meter. This is deliberately a different trade-off from microVM seconds: it suits long-lived services and agent workspaces, not thousands of short executions, and the docs are explicit that a Docker host's socket is as powerful as root, so the containment story is strongest on Incus hosts. The entry should be read as VM infrastructure with an agent-native control plane, not as a hardened multi-tenant microVM.",
+      "Ghostdock inverts the usual agent-sandbox pitch: rather than giving an agent a throwaway throwbox, it gives it a machine it can keep. An agent signs the user up, provisions a VM, deploys a Compose project, publishes a port behind HTTPS with wake-on-request, and can attach a database and DNS name, all through one CLI, an MCP server or a REST API. The VM is a real Ubuntu machine running Ubuntu's own server kernel with systemd, Docker and SSH, so the mental model is a VPS the agent operates rather than a bespoke runtime. The isolation boundary differs by deployment and the docs say so: on Ghostdock Cloud each VM is a KVM guest with its own kernel and jailed virtual hardware, while on a server you connect a VM is an Incus system container sharing that server's kernel plus a Docker-host option. Sleep is the cost lever: an idle VM drops its memory to swap and wakes where it left off, and a Cloud plan is a flat monthly rate for a host of a given size, not a per-hour meter. This is deliberately a different trade-off from microVM seconds: it suits long-lived services and agent workspaces, not thousands of short executions, and the docs are explicit that a Docker host's socket is as powerful as root. The entry should be read as VM infrastructure with an agent-native control plane, not as a hardened multi-tenant microVM runtime.",
     keyFeatures: [
       "Agent-first CLI, MCP server and REST API for provisioning VMs",
       "Full Ubuntu 26.04 machine with its own kernel, Docker, SSH and systemd",
