@@ -28979,7 +28979,7 @@ with Sandbox() as parent:
     slug: "heaven",
     name: "Heaven",
     description:
-      "Cloud computers for AI agents sold as shared capacity blocks or pay-as-you-go: each Computer is a hardware Linux VM with its own kernel, root, persistent disk and HTTPS and SSH address, with disk and memory snapshots your fork.",
+      "Linux VM sandboxes for AI agents, each with its own kernel, root, disk and network. Pause keeps memory and programs, disk snapshots can start many copies, and running time is billed by the second.",
     logo: "HV",
     logoBg: "#121212",
     logoTextColor: "#E5E7EB",
@@ -28992,9 +28992,9 @@ with Sandbox() as parent:
       docker: false,
       gvisor: false,
       other: [
-        "Each Computer is a Linux virtual machine with its own kernel, its own writable ext4 root disk on /dev/vda and a private IPv4 address",
-        "Computers run inside a pool that shares the CPU, RAM and storage of a capacity block; each vCPU is a hardware thread reserved for the pool",
-        "The default image is Ubuntu with systemd, and shells open as a passwordless sudo user",
+        "Each sandbox is a Linux virtual machine with its own kernel, disk and network, and commands run as root inside it",
+        "The default image is Ubuntu 26.04 LTS with Node.js, Python, Git, Docker, the GitHub CLI, sudo, vim, tmux and common build tools",
+        "Three sizes: Small 2 vCPU / 4 GiB / 25 GiB, Medium 4 vCPU / 8 GiB / 50 GiB and Large 8 vCPU / 16 GiB / 100 GiB",
       ],
     },
     deployment: {
@@ -29007,11 +29007,11 @@ with Sandbox() as parent:
       snapshot: true,
       fork: true,
       gpu: false,
-      desktop: true,
+      desktop: false,
       mobile: false,
       browser: null,
-      egressControl: null,
-      autoSleep: null,
+      egressControl: true,
+      autoSleep: true,
       api: true,
       sdk: true,
       cli: true,
@@ -29021,55 +29021,56 @@ with Sandbox() as parent:
     lifecycle: {
       idleBilling: "wall_clock",
       pauseRetains: "memory",
-      resumeTime:
-        "Not published for a paused Computer; a snapshot restore resumes the saved processes at the instant of capture",
+      resumeTime: "About 1.1s median to resume with memory, as measured by Heaven",
       sessionLimit:
-        "No timeout: a Computer runs until it is stopped. A paused Computer keeps its processes and memory frozen and stays paused until started.",
+        "No time limit: a sandbox runs and is charged until it is stopped, paused or deleted. An optional idle timeout pauses it automatically.",
     },
     sdkLanguages: ["TypeScript", "Python", "Ruby", "Go", "Java"],
     pricing: {
-      model: ["Subscription", "Pay as you go"],
+      model: ["Pay as you go"],
       freeTier: false,
       pricingUrl: "https://heaven.dev/pricing",
-      verifiedAt: "2026-12-14",
+      verifiedAt: "2026-12-23",
       costSummary:
-        "Capacity blocks bill hourly or monthly: Tiny (2 vCPU, 8 GiB, 100 GB storage, 500 GB egress) is $0.04 an hour or $20 a month, Small $0.08/$40, Medium $0.16/$80, Big $0.32/$160, and the on-approval Huge, Giant, Colossal and Giga blocks run to 256 vCPU / 1,024 GiB for $5.12 an hour or $2,560 a month. Pay-as-you-go draws from a prepaid balance billed by the second with a one-minute minimum, and egress past the allowance costs $0.05 per GB while inbound and Computer-to-Computer traffic is free. Every new account starts with $5 in credits, and there is no charge per member or per Computer.",
-      billingUnit: "capacity block per hour or month; pay-as-you-go by the second",
+        "Pay as you go from workspace credit, charged by the second while a sandbox runs and free while it is paused, stopped or kept as a snapshot. Small (2 vCPU, 4 GiB RAM, 25 GiB disk) costs $0.0162 an hour, Medium (4, 8, 50) $0.0324 and Large (8, 16, 100) $0.0648; Medium is the default. Waiting in the queue is free, storage is free, and no egress, backup or per-member charge is documented. A $5 welcome credit is not promised to every account: the docs only say that if Heaven adds one it is used first and expires after 14 days.",
+      billingUnit: "per second while the sandbox runs",
       transparency: "official_verified",
     },
     techSpecs: {
-      maxVcpu: "256 vCPU in a Giga block on approval; 2 in Tiny and 8 in Medium",
-      maxRam: "1,024 GiB in a Giga block; 8 GiB in Tiny and 32 GiB in Medium",
+      maxVcpu: "8 vCPU",
+      maxRam: "16 GiB RAM",
       storageLimit:
-        "100 GB pool storage in Tiny up to 16,000 GB in Giga; snapshots and copies count toward it and backups do not",
-      bootTime: "Not published; a Computer is ready when its state is running",
+        "100 GiB disk on Large, the largest size; 25 GiB on Small and 50 GiB on Medium, with snapshots free and never expiring",
+      bootTime: "About 650ms median start, as measured by Heaven",
       networkIsolation:
-        "Computers have a private IPv4 address and outbound internet over a shared address, with outbound TCP port 25 blocked to protect that address; inbound and Computer-to-Computer traffic use public addresses, and no egress allowlist is documented. Computers cannot reach each other's private addresses, and disk data is encrypted at rest.",
-      operatingSystems: ["Linux (Ubuntu with systemd by default)"],
+        "A sandbox can open TCP connections to any port on the internet except 25, but cannot reach other sandboxes, Heaven's servers or private addresses; IPv6 is off and UDP is allowed only for name lookups. Nothing inbound is reachable except through a web preview, and outbound can be turned off, limited to a domain allowlist over HTTP and HTTPS, or limited to project integrations.",
+      operatingSystems: ["Linux (Ubuntu 26.04 LTS by default)"],
     },
     overview:
-      "Heaven is the plainest possible answer to what an agent needs: a real Linux machine, not a sandbox API. A Computer has its own kernel, root, a writable ext4 disk, a private address, an HTTPS website, an SSH login and an email domain derived from its unique name, and it runs in a pool that shares a purchased capacity block. The pricing model follows from that: you buy vCPUs, RAM, storage and monthly egress in blocks from 2 vCPU / 8 GiB to 256 vCPU / 1,024 GiB, run as many Computers as fit, and pay per block rather than per machine, with pay-as-you-go by the second as an alternative. Lifecycle is host-like: stop, start, pause, restart, resize, copy a disk, take a disk or a memory snapshot, or fork a memory snapshot into an independent Computer with its processes already running. Automation is first-party across CLI, HTTP API, SDKs for TypeScript, Python, Ruby, Go and Java, and a hosted MCP server at heaven.dev/mcp. The caveats matter for sandbox work. Blocks bill continuously whether or not their Computers are busy, the network gives every Computer outbound internet with only port 25 blocked and no per-sandbox allowlist, and there is no per-Computer isolation mode beyond the VM itself. It is a strong fit for long-lived agent workstations; it is not a multi-tenant code interpreter.",
+      "Heaven sells Linux virtual machines for agents by the second rather than a sandbox API. Each sandbox has its own kernel, disk and network, commands run as root, and the default Ubuntu 26.04 LTS image already carries Node.js, Python, Git, Docker, the GitHub CLI and common build tools, so an agent can install packages with apt and run services as on any server. The paid service is deliberately small: three sizes from 2 vCPU / 4 GiB to 8 vCPU / 16 GiB, all charged by the second while running, with paused and stopped sandboxes and named snapshots free to keep and never expiring. Pause is the interesting primitive because it keeps memory, running programs and files, so a resume continues where the sandbox left off; an optional idle timeout can pause an unused sandbox automatically, and a run can also be given an end time. Disk snapshots and forks boot a fresh copy of the files rather than of memory, so processes do not carry over, and every copy starts with its own bill. Outbound access is open TCP except port 25 by default, but can be disabled, restricted to listed domains over HTTP and HTTPS, or limited to integrations that a project owner attaches, which keeps GitHub and Cloudflare tokens outside the VM. Automation is first-party across the hvn CLI, an HTTP API, SDKs for TypeScript, Python, Ruby, Go and Java, and a hosted MCP server at heaven.dev/mcp. The caveats: there is no larger size than 8 vCPU, no remote desktop and no memory snapshot, and inbound traffic exists only through web previews.",
     keyFeatures: [
-      "A Linux VM with its own kernel, root and persistent disk per Computer",
-      "Capacity blocks from 2 vCPU / 8 GiB to 256 vCPU / 1,024 GiB",
-      "Hourly or monthly blocks, or pay-as-you-go by the second",
-      "Disk snapshots, memory snapshots and forks of a running Computer",
-      "HTTPS, SSH and email addresses per Computer",
-      "Unlimited Computers and members within a block",
-      "CLI, HTTP API, hosted MCP server and five SDKs",
-      "Hourly off-site backup of each disk, plus disk export",
-      "Egress allowances per block and $0.05 per GB beyond them",
+      "A Linux VM with its own kernel, root and persistent disk per sandbox",
+      "Three sizes up to 8 vCPU, 16 GiB RAM and 100 GiB disk",
+      "Pay-as-you-go by the second, with paused and stopped sandboxes free",
+      "Pause keeps memory and running programs; resume continues where it left off",
+      "Optional idle timeout pauses an unused sandbox automatically",
+      "Disk snapshots start any number of fresh copies; forks copy a stopped disk",
+      "Outbound can be off, a domain allowlist, or project integrations only",
+      "HTTPS address per port through web previews",
+      "hvn CLI, HTTP API, hosted MCP server and five SDKs",
     ],
     sampleCode: {
       language: "bash",
-      filename: "heaven-computer.sh",
-      code: `heaven create my-site --pool web
-heaven exec my-site -- uname -a
-heaven ssh my-site
+      filename: "heaven-sandbox.sh",
+      code: `hvn sandbox create --name worker
+hvn sandbox exec worker -- uname -a
+hvn sandbox pause worker
+hvn sandbox resume worker
 
-# A memory snapshot can be restored or forked with its processes running
-heaven snapshot create my-site checkpoint --memory
-heaven snapshot view my-site checkpoint`,
+# A snapshot copies the disk; new sandboxes boot from it
+hvn sandbox stop worker
+hvn sandbox snapshot worker baseline
+hvn sandbox create --snapshot baseline --name experiment`,
     },
     openSource: false,
     featured: false,
@@ -29082,7 +29083,7 @@ heaven snapshot view my-site checkpoint`,
       "how-to-build-agent-environment",
     ],
     createdAt: "2026-12-14",
-    updatedAt: "2026-12-14",
+    updatedAt: "2026-12-23",
   },
   {
     id: "homemade",
