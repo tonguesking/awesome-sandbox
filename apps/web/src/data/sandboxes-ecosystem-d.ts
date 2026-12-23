@@ -5931,4 +5931,679 @@ hsbx stop work`,
     createdAt: "2026-12-22",
     updatedAt: "2026-12-22",
   },
+  {
+    id: "goodpotato",
+    slug: "goodpotato",
+    name: "GoodPotato",
+    description:
+      "Sandbox router with one HTTPS API, TypeScript and Python SDKs and an MCP server: it picks the cheapest or fastest live sandbox across hosted providers, fails over when one cannot start a job, runs one command with uploaded and returned files, and kills the sandbox on exit.",
+    logo: "GP",
+    logoBg: "#1C1917",
+    logoTextColor: "#FBBF24",
+    website: "https://goodpotato.io",
+    documentation: "https://goodpotato.io/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Code Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Not a runtime of its own: the sandbox runs on whichever provider the router selects",
+        "The public leaderboard records each provider's isolation kind, and a request can require one of firecracker, gvisor, container, microvm or vm",
+        "Firecracker, gVisor, container, microVM and full-VM providers are all routed, so the boundary differs per request",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: true,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: null,
+      api: true,
+      sdk: true,
+      cli: false,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      pauseRetains: "none",
+      sessionLimit:
+        "Every sandbox has a TTL (300 s by default); one-shot runs always end with the job, and provider plan limits cap the longest lifetime",
+    },
+    sdkLanguages: ["TypeScript", "Python"],
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://goodpotato.io/pricing",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Prepaid credits are charged at the provider's own list price, billed by the second, with an 8% + $0.50 fee on each top-up ($10 minimum) plus tax. Connecting your own provider keys carries a $0 platform fee and the provider bills you directly. GitHub sign-in with a verified, non-throwaway email (a GitHub account must be at least 30 days old) grants a one-time $5 CPU-only credit that cannot pay for hosted GPU sandboxes and expires after 30 days, and the daily account budget is $50.",
+      billingUnit: "per second at the routed provider's list price",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU in the large CPU size; each provider's plan may cap lower",
+      maxRam: "8 GiB in the large CPU size; each provider's plan may cap lower",
+      storageLimit:
+        "Ephemeral per-provider disk, with published sizes on the live leaderboard such as 2 GiB on Northflank CPU and 40 GiB on Cubicle",
+      bootTime:
+        "Not published as a guarantee; on 2026-12-23 the public leaderboard reported measured cold-start p50 values of 0.27-0.40 s on Modal, 1.08-1.18 s on Daytona, 1.4 s on E2B, 1.7 s on Cubicle, 1.9 s on Lizard, 3.8 s on InstaBox and 7.3 s on Northflank, with other providers having no reading",
+      networkIsolation:
+        "The routed provider's boundary, optionally narrowed per request by an isolation allowlist (firecracker, gvisor, container, microvm, vm) and an EU/US region constraint. `egressHosts` is a reachability requirement, not a firewall: it picks providers whose plan can reach those hostnames, does not deny other destinations, and a sandbox reached through the E2B-compatible endpoint always has open internet because `allow_internet_access=false` is refused. The docs state plainly that Firecracker or VM isolation does not satisfy a confidential-computing requirement.",
+      operatingSystems: ["Linux (per routed provider)"],
+    },
+    overview:
+      "GoodPotato (\"Potato API\") is the router shape of the sandbox market: instead of owning a runtime it holds accounts with many sandbox providers, measures each one's live price, cold start and uptime on a public leaderboard, and places a job on the cheapest healthy candidate. A single `POST /v1/run` creates a sandbox, writes the files you send, runs one shell command, reads back named outputs and terminates the machine, returning an itemised micro-USD receipt, while multi-step work uses the sandbox endpoints and their TTLs. Because the provider is chosen per request, the containment boundary is the provider's, and the API is candid about it: a caller can require an isolation kind, or list the hostnames a sandbox must be able to reach, rather than assume every route is a microVM or that egress can be denied. It is a thin commercial layer over other vendors' infrastructure, so its value is procurement, failover and a uniform receipt rather than a new isolation primitive, and it should be read that way in this catalogue.",
+    keyFeatures: [
+      "One API across hosted sandbox providers, with TypeScript and Python SDKs",
+      "Auto-routing by live price, measured speed or region, with automatic failover",
+      "One-shot runs that create, execute and destroy a sandbox in a single request",
+      "Per-request isolation allowlist (firecracker, gvisor, container, microvm, vm)",
+      "Public leaderboard publishing live price, cold start and 24 h uptime",
+      "Itemised per-run receipt; prepaid credits or bring-your-own provider keys",
+      "Hosted MCP server and an installable agent skill",
+      "An E2B-compatible endpoint for existing E2B SDK code",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "goodpotato_run.sh",
+      code: `# Auto-route to the cheapest healthy CPU sandbox and run one command
+curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
+  -H "Authorization: Bearer $POTATO_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"cmd": "uname -a", "region": "eu"}'
+
+# Require a Firecracker-class boundary and a ten-minute command timeout
+curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
+  -H "Authorization: Bearer $POTATO_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"cmd": "python3 -c \\"print(6*7)\\"", "isolation": ["firecracker"], "size": "small", "timeoutMs": 600000}'`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.9,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal", "boxrouter"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
+  {
+    id: "ghostdock",
+    slug: "ghostdock",
+    name: "Ghostdock",
+    description:
+      "Agent-operated Linux machine infrastructure: a CLI, MCP server and REST API let an agent provision Ubuntu VMs (KVM guests with their own kernel on Ghostdock Cloud, Incus system containers on a server you connect), publish any port on a public HTTPS URL with wake-on-request, attach storage Disks, and connect database clients through a TLS TCP URL.",
+    logo: "GD",
+    logoBg: "#111827",
+    logoTextColor: "#A5B4FC",
+    website: "https://ghostdock.ai",
+    documentation: "https://docs.ghostdock.ai/getting-started/first-vm.md",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Ghostdock Cloud VMs are KVM virtual machines with their own kernel, each with its virtual hardware in a separate unprivileged jail, routed rather than bridged networking, and nested virtualization off; the guest runs Ubuntu 26.04's own server kernel, unchanged, with loadable modules and no /dev/kvm",
+        "On your own server a VM is an Incus system container sharing that server's kernel by default (a Docker host is also offered, with the isolation limits the docs state), so the hard-boundary story is the Cloud side",
+        "Docker and systemd are inside the guest, so a VM can host containers of its own",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "On Ghostdock Cloud a sleeping VM keeps its memory and wakes in about a second with every process, shell and browser tab where it was; on an Incus host it wakes in a moment once its memory is paged back from swap",
+      sessionLimit:
+        "Idle stop after 20 minutes by default (15 in the trial); a stopped VM is deleted after 14 days unless it is kept",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://docs.ghostdock.ai/getting-started/pricing.md",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Running on your own server is free on every plan. Ghostdock Cloud is priced per organisation by the size of its Cloud host, a flat monthly fee and nothing by the hour: Starter EUR 10 for 2 vCPU / 4 GiB / 50 GiB, Team EUR 39 for 8 vCPU / 16 GiB / 160 GiB, Scale EUR 69 for 16 vCPU / 32 GiB / 250 GiB, plus VAT where it applies. A three-day trial of a 2 vCPU / 4 GiB host needs no card.",
+      billingUnit: "flat monthly fee per Cloud host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "16 vCPU in the Scale Cloud host; a VM may not be larger than its host",
+      maxRam: "32 GiB in the Scale Cloud host; VMs may autoscale into their host's spare memory",
+      storageLimit:
+        "250 GiB included on the Scale Cloud host; VMs on your own server are limited only by its disk",
+      bootTime:
+        "Not published as a figure; the docs describe VMs that start in seconds and a create that returns once the VM is running",
+      networkIsolation:
+        "A per-VM firewall governs every connection, with outbound rules of anywhere, nothing, or only named domains and IPv4 ranges; a Windows/macOS-style GUI is not exposed, but a browser desktop image is available. Credential handoff is a first-class flow (secrets generated inside the VM or entered by the person on a handoff URL). On Ghostdock Cloud the VM is a KVM guest with its virtual devices jailed on the host and its network routed rather than bridged; on a connected server an Incus system container shares that server's kernel, and the platform agent is confined to a restricted, unprivileged Incus project.",
+      operatingSystems: ["Ubuntu 26.04 (Server or desktop image)"],
+    },
+    overview:
+      "Ghostdock inverts the usual agent-sandbox pitch: rather than giving an agent a throwaway sandbox, it gives it a machine it can keep. An agent signs the user up, provisions a VM, deploys a Compose project, publishes a port behind HTTPS with wake-on-request, attaches a Disk, exposes a database port through a TLS TCP URL and, on paid plans, serves VM URLs under a custom domain, all through one CLI, an MCP server or a REST API. The VM is a real Ubuntu machine running Ubuntu's own server kernel with systemd, Docker and SSH, so the mental model is a VPS the agent operates rather than a bespoke runtime. The isolation boundary differs by deployment and the docs say so: on Ghostdock Cloud each VM is a KVM guest with its own kernel and jailed virtual hardware, while on a server you connect a VM is an Incus system container sharing that server's kernel plus a Docker-host option. Sleep is the cost lever: an idle VM drops its memory to swap and wakes where it left off, and a Cloud plan is a flat monthly rate for a host of a given size, not a per-hour meter. This is deliberately a different trade-off from microVM seconds: it suits long-lived services and agent workspaces, not thousands of short executions, and the docs are explicit that a Docker host's socket is as powerful as root. The entry should be read as VM infrastructure with an agent-native control plane, not as a hardened multi-tenant microVM runtime.",
+    keyFeatures: [
+      "Agent-first CLI, MCP server and REST API for provisioning VMs",
+      "Full Ubuntu 26.04 machine with its own kernel, Docker, SSH and systemd",
+      "Public HTTPS URL for any port, with wake-on-request",
+      "Sleep with memory retained, waking where the VM left off",
+      "Per-VM firewalls with outbound domain and CIDR allowlists",
+      "Snapshots, restores and clones, including into another organisation",
+      "Runs on Ghostdock Cloud or on an Incus/Docker server you connect",
+      "Credential handoff flows so secrets never pass through the agent",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "ghostdock_vm.sh",
+      code: `# An agent provisions a VM, puts a service on it and publishes a URL
+npx ghostdock login start
+npx ghostdock vm up --name my-app
+npx ghostdock vm url set my-app 3000 --access public --wake
+
+# Tear the machine down when the job is done
+npx ghostdock vm delete my-app`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4.1,
+    status: "active",
+    alternatives: ["metacomputer", "e2b", "daytona"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
+  {
+    id: "liquid-surface",
+    slug: "liquid-surface",
+    name: "Liquid Surface",
+    description:
+      "MIT React library that runs agent-written TSX in a Web Worker, compiles it with Sucrase and interprets it in Psychoscript, then renders the returned UI tree with the host application's own components, actions and theme.",
+    logo: "LS",
+    logoBg: "#FEFEFC",
+    logoTextColor: "#1F2937",
+    website: "https://liquidsurface.coplane.dev",
+    documentation: "https://github.com/coplane/liquid-surface#readme",
+    github: "https://github.com/coplane/liquid-surface",
+    githubStars: 9,
+    productType: "open_source_tool",
+    categories: ["Code Sandbox", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "No VM and no container: the guest script runs in a browser Web Worker",
+        "Sucrase rewrites TSX to JavaScript and Psychoscript, a confined interpreter, evaluates only that string",
+        "The guest has no ambient DOM, fetch or browser storage; the host checks every component name, prop and event before rendering",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: false,
+      api: false,
+      sdk: true,
+      cli: false,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime:
+        "In-process: a session starts with the mounted Surface and ends when the worker is terminated",
+      sessionLimit:
+        "Host waits up to 35 s per frame and 125 s total, with a two-minute interpreter limit per evaluation",
+    },
+    sdkLanguages: ["TypeScript"],
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/coplane/liquid-surface",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Free and MIT-licensed, published to npm as @coplane/liquid-surface v0.1.0. There is no hosted service or vendor rate card; you run it in your own React 19 application.",
+      billingUnit: "self-hosted (MIT)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit:
+        "No guest filesystem; the script sees only the input, local component constructors and action functions the host exposes",
+      bootTime: "In-process: a worker and Psychoscript session start with the mounted component",
+      networkIsolation:
+        "The run boundary is a Web Worker plus a confined interpreter, not an OS sandbox: worker isolation alone does not block network or storage, so the project's SECURITY.md tells hosts to serve the worker from a controlled origin with a restrictive CSP and to authorize every action server-side.",
+      operatingSystems: ["Any modern browser (React 19 host)"],
+    },
+    overview:
+      "Liquid Surface answers a narrow question well: how does an agent return an interactive view instead of a wall of Markdown? The host declares a Zod-typed catalogue of the React components, events and actions it is willing to expose; the agent writes ordinary TSX that composes them; and the library runs that script in a Web Worker, compiling with Sucrase and interpreting with Psychoscript before handing a validated tree back to React. Because the render functions are the host's own components, the result inherits the application's theme, context and design system with no iframe or model provider involved. The containment story is honest and deliberately limited: this is userspace isolation inside the browser tab, not a VM or a container, and the project says so. Its own security model warns that the worker does not by itself restrict network or storage, that a compiler or interpreter bug could expose worker capabilities, and that any exposed action can be called at any time, so hosts must validate and authorize on their server. That makes it a good fit for trusted-enough generated UI in a controlled origin, not a boundary for hostile code. It is a distinct product from LocalSandbox in the same coplane organisation: LocalSandbox is a Python SDK with a simulated shell, while Liquid Surface is a React runtime for agent-authored components.",
+    keyFeatures: [
+      "Agent-written TSX rendered with the host's own React components",
+      "Runs in a Web Worker with Sucrase compilation and Psychoscript interpretation",
+      "Zod-typed component, event and action catalogue",
+      "No ambient DOM, fetch or browser storage inside the guest",
+      "Host-validated action contracts with abort signals",
+      "Catalog prompt generation for coding agents",
+      "Resource bounds on source size, tree depth, nodes and pending actions",
+      "MIT-licensed and published on npm",
+    ],
+    sampleCode: {
+      language: "tsx",
+      filename: "surface.tsx",
+      code: `import { Surface } from "@coplane/liquid-surface";
+import { catalog } from "./catalog";
+
+export function Counter({ source }: { source: string }) {
+  return (
+    <Surface
+      catalog={catalog}
+      source={source}
+      input={{ initial: 0 }}
+      loading="Starting…"
+      fallback={() => <p>Could not load this view.</p>}
+    />
+  );
+}`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["localsandbox", "zembed", "agentos"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
+  {
+    id: "wardgate",
+    slug: "wardgate",
+    name: "Wardgate",
+    description:
+      "Apache-2.0 single-binary Rust gateway that sits between MCP clients and local or remote MCP servers, enforces deterministic YAML policy on tool calls, confines Linux child servers with Landlock and seccomp, redacts secrets, and records every decision in a signed RFC 6962 BLAKE3 Merkle audit log.",
+    logo: "WG",
+    logoBg: "#0B1220",
+    logoTextColor: "#67E8F9",
+    website: "https://github.com/monxley/wardgate",
+    documentation:
+      "https://github.com/monxley/wardgate/blob/main/docs/adr/002-linux-landlock-seccomp.md",
+    github: "https://github.com/monxley/wardgate",
+    githubStars: 0,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "No VM and no container: a stdio child MCP server is confined with Linux Landlock ABI 4 and a seccomp-bpf filter before exec",
+        "Landlock grants filesystem paths and TCP ports only; seccomp denies mount, ptrace, bpf, io_uring_setup and similar syscalls",
+        "Remote MCP servers are proxied over Streamable HTTP/SSE and are not sandboxed by the gateway",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      sessionLimit:
+        "No sandbox lifetime of its own; per-session and per-client call budgets and rate limits are configured in the policy",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/monxley/wardgate",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Free and open source under Apache-2.0 as v0.3.0. You build the binary with cargo and run it yourself; there is no hosted service or vendor rate card.",
+      billingUnit: "self-hosted (Apache-2.0)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit:
+        "No guest filesystem: the child sees only the paths Landlock grants, with signing keys and the audit WAL kept outside every grant",
+      bootTime:
+        "In-process: policy and Landlock rules are prepared before fork and applied in the child before exec",
+      networkIsolation:
+        "Landlock grants TCP bind and connect only to listed ports, while hostname allowlists, private-IP checks and redirect handling screen tool arguments; the ADR states plainly that these controls supply neither complete network isolation nor resource limits, and that hosts must add those.",
+      operatingSystems: [
+        "Linux (Landlock ABI 4); the proxy itself builds on other platforms, where the sandbox requires --require-sandbox to fail closed",
+      ],
+    },
+    overview:
+      "Wardgate targets the seam that most agent-sandbox products ignore: the MCP server itself. Rather than isolating the model's code, it asks what a tool call is allowed to do, then enforces the answer twice, once in policy and once in the kernel. A YAML file sets a default-deny posture with first-match tool globs, argument and path constraints, quotas and approval gates; local stdio servers are launched inside Landlock ABI 4 plus a seccomp denylist so that a permitted call cannot reach files or ports the policy never mentioned; and every decision lands in an RFC 6962 BLAKE3 Merkle log with Ed25519 checkpoints and optional witness receipts. The engineering is unusually complete for a repository this new: a versioned CHANGELOG, four ADRs, an integration-and-attack test suite, release binaries, and a threat model that states its residual risks, including that regexes cannot parse shell syntax and that a permitted tool can still lie about its behaviour. Those honest limits are why it belongs here as a kernel-sandbox gateway rather than an isolation primitive: it reduces blast radius for MCP tooling, it does not create a hardware boundary, and remote MCP servers run outside the sandbox entirely.",
+    keyFeatures: [
+      "Default-deny YAML policy with first-match tool globs and argument checks",
+      "Landlock ABI 4 path and TCP-port grants for local stdio MCP child servers",
+      "seccomp-bpf denylist for mount, ptrace, bpf, io_uring and other syscalls",
+      "Secret scanning and response redaction across raw and encoded payloads",
+      "RFC 6962 BLAKE3 Merkle audit log with Ed25519 signed checkpoints",
+      "Inclusion and consistency proofs, plus an optional witness server",
+      "Observe mode, approval gates and tool-list poisoning inspection",
+      "Signed release binaries for Linux x86_64, aarch64 and musl",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "wardgate_wrap.sh",
+      code: `# Install from a checkout and create a starter policy
+cargo install --locked --path .
+wardgate init --preset cursor
+
+# Enforce it on a local stdio MCP server, failing closed if Landlock is missing
+wardgate wrap --require-sandbox --policy policy.yaml -- your-mcp-server
+
+# Proxy a remote MCP server and keep a signed audit log
+wardgate run --policy policy.yaml --upstream http://127.0.0.1:9000/mcp \\
+  --audit-log audit.jsonl --signing-key keys/wardgate.key --checkpoint audit.checkpoint`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4.0,
+    status: "beta",
+    alternatives: ["mantrap", "agentjail", "airgap"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
+  {
+    id: "ai-vault",
+    slug: "ai-vault",
+    name: "ai-vault",
+    description:
+      "MIT toolkit that runs coding agents in isolated VMs on Apple Silicon macOS: persistent Lima VMs live inside an AES-256 encrypted disk image, throwaway Apple container microVMs start in under a second, and a host-side proxy keeps real API keys in the Keychain.",
+    logo: "AV",
+    logoBg: "#1E1B4B",
+    logoTextColor: "#C4B5FD",
+    website: "https://github.com/0xStorm1337/ai-vault",
+    documentation: "https://github.com/0xStorm1337/ai-vault/blob/main/docs/architecture.md",
+    github: "https://github.com/0xStorm1337/ai-vault",
+    githubStars: 4,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Desktop Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Persistent project VMs are Lima guests on Apple's Virtualization.framework (Linux, or experimental macOS guests)",
+        "Throwaway ai-tmp sandboxes are Apple container microVMs, deleted on exit",
+        "No host mounts in copy mode; live-folder mode mounts only the current project",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Project VMs clone from a prepared base and keep their disk between runs; ai-tmp microVMs start in under a second (vendor-claimed)",
+      sessionLimit: "ai-tmp sandboxes are destroyed when you exit; project VMs live until vault-rm",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/0xStorm1337/ai-vault",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Free and open source under MIT. It runs on your own Apple Silicon Mac, so the only costs are the hardware and whatever model API you use through the proxy.",
+      billingUnit: "self-hosted (MIT)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu:
+        "Not published as a fixed size; the README sizes an experimental macOS VM at 4 CPUs, 16 GB RAM and a 120 GB disk",
+      maxRam: "Not published as a VM cap; bounded by the Mac's memory",
+      storageLimit:
+        "The encrypted vault is a sparsebundle sized at creation (150 GB in the documented setup, 300 GB with macOS VMs)",
+      bootTime:
+        "Under one second for an ai-tmp Apple container microVM (vendor-claimed); project VMs clone from a base image",
+      networkIsolation:
+        "Guests cannot reach Mac services on 127.0.0.1 (hostLoopback disabled) but can reach the LAN; a host-side proxy holds real keys and issues temporary session tokens restricted to allowed API routes. Copy mode runs with zero host mounts.",
+      operatingSystems: ["Linux (Ubuntu base VM)", "macOS (experimental project VMs)"],
+    },
+    overview:
+      "ai-vault is aimed at the laptop rather than the datacentre: a coding agent on a Mac normally runs with your home directory, SSH keys and API keys in reach, and this project replaces that with a disposable or encrypted VM. Persistent project VMs are Lima guests on Apple's Virtualization.framework, living inside an AES-256 encrypted sparsebundle that is unlocked only while you work; a second, faster path uses Apple container microVMs for throwaway research that vanish on exit. The most interesting design choice is the credential boundary: real model keys never enter a guest, because a host-side proxy swaps a short-lived session token for them and constrains which API routes it will call. Copy mode removes host mounts entirely and returns a reviewable snapshot instead. The limits are stated plainly: it needs macOS 26+ on Apple Silicon, Lima and upstream rsync, the macOS-VM support is experimental, and the proxy protects keys rather than response data and does not inspect query strings or bodies. That makes it a solid local agent environment for one operator, not a multi-tenant service, and the entry should be read that way.",
+    keyFeatures: [
+      "Persistent Lima project VMs on Apple Virtualization.framework",
+      "AES-256 encrypted vault disk image unlocked per session",
+      "Under-a-second Apple container microVMs for throwaway work",
+      "Host-side proxy keeps API keys in the macOS Keychain",
+      "Copy mode with zero host mounts and a review-before-apply snapshot",
+      "Only the current project is visible to the agent",
+      "Automatic exclusion of secrets, VCS hooks and build folders",
+      "Experimental isolated macOS VMs for Xcode and the iOS Simulator",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "ai-vault.sh",
+      code: `# One-time setup: create the encrypted vault and a base VM
+diskutil image create blank --encrypt --format UDSB --size 150g \\
+  --volumeName AIVault --fs APFS ~/.ai-vault.sparsebundle
+diskutil image attach ~/.ai-vault.sparsebundle
+vault-init-base
+
+# Open the current project in an isolated VM with OpenCode
+oc
+
+# Or work on an untrusted repo in a throwaway microVM that is deleted on exit
+ai-tmp --copy`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.9,
+    status: "beta",
+    alternatives: ["apple-containerization", "localix-twin", "metacomputer"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
+  {
+    id: "fv-agent-harness",
+    slug: "fv-agent-harness",
+    name: "fv-agent-harness",
+    description:
+      "Source-available x86-64 kernel and three-program coding-agent harness for one AWS c6i.metal server, with Lean proofs about the compiled kernel and harness binaries: only the service program holds the network right, and tools reach files only inside /work.",
+    logo: "FV",
+    logoBg: "#0F172A",
+    logoTextColor: "#7DD3FC",
+    website: "https://github.com/intrinsic-technologies/fv-agent-harness",
+    documentation: "https://github.com/intrinsic-technologies/fv-agent-harness#readme",
+    github: "https://github.com/intrinsic-technologies/fv-agent-harness",
+    githubStars: 1,
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "A custom x86-64 kernel on bare metal (AWS c6i.metal only), one processor, maskable interrupts off, 16 process slots and an in-memory filesystem",
+        "The kernel accepts a frame only if it is TCP between the configured local address and one destination chosen before boot; the service program alone holds the network right",
+        "Tools (slot 1) has file and fork rights and confines work to /work; controller (slot 2) has no network, file or fork right; service (slot 0) has no general file right",
+        "GRUB loads the kernel with the three programs and a module that supplies /secret/api_token; the tool program installs TinyCC in the workspace",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: false,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      pauseRetains: "none",
+      sessionLimit:
+        "A fixed send quota per boot: 1,048,576 frames and 1 GiB of frame bytes, after which every send fails; connection setup is limited to 30 s, each exchange to 120 s, and request bodies to 32 MiB",
+    },
+    pricing: {
+      model: ["Free", "Source-available"],
+      freeTier: true,
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "The repository carries no LICENSE file, so treat it as source-available without reuse rights until the author adds one; GitHub reports no detected licence. Running it costs one billable AWS c6i.metal bare-metal server: deploy/aws.sh starts it, records the serial console and terminates it, and the README says the run takes about four minutes to boot and about 15 minutes to shut down.",
+      billingUnit: "your own AWS bare-metal server",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "One logical processor; the x86 model assumes all other processors stay halted",
+      maxRam: "Not published",
+      storageLimit:
+        "An in-memory filesystem in the guest; the tools program, and any child it starts, cannot change files outside /work",
+      bootTime:
+        "Not published as a figure; the README says deploy/aws.sh runs the task in about four minutes and a bare-metal server takes about 15 minutes to shut down",
+      networkIsolation:
+        "The kernel, not the program, enforces the boundary: every emitted frame must be TCP to the one destination fixed in the kernel image before boot, and only the service program can send. The proofs cover compiled machine code under a Lean model of x86-64 and the server's network card, and the README lists the assumptions they rest on, including the x86 semantics, firmware and GRUB, the ENA device model, and a TLS-library contract for Mbed TLS 3.6.8; the proofs do not verify the TLS library, the C source, cache and timing channels, or the provider.",
+      operatingSystems: ["Bare metal (AWS c6i.metal only)"],
+    },
+    overview:
+      "fv-agent-harness, from Intrinsic Technologies, takes the opposite route from every other entry here: instead of buying a hypervisor's boundary it writes a small kernel and proves properties of the compiled binaries. The server runs one kernel and three programs with separate rights, a service that alone may use the network card, a tools program confined to /work with the file and fork rights, and a controller that holds the task and reaches the other two only through pipes. The kernel filters every frame against a single destination compiled into its image before boot and keeps the API token file out of every process except the service. The evidence is unusual: Lean proofs about the exact bytes of the kernel and harness images, run in a Lean model of x86-64, the ENA card and the serial port, checked by Lean's kernel and Nanoda, and a recorded bare-metal run that compiled and ran a C program inside the guest. The README is equally clear about the limits, which are the reason this entry stays modest: the repository has no licence file, the kernel supports one AWS bare-metal instance type, the proofs cover a model rather than the hardware and assume a TLS-library contract, one destination is fixed per boot, and there is no hosted service, dashboard or API. It is a research-grade verified agent runtime, not a product you can adopt today.",
+    keyFeatures: [
+      "Custom x86-64 kernel with 16 slots and an in-memory filesystem",
+      "Three harness programs with disjoint network, file and fork rights",
+      "Kernel-level frame filter to one destination fixed before boot",
+      "API token file isolated from every process except the service",
+      "Lean proofs about the compiled kernel and harness image bytes",
+      "Comparator check of ten theorems with Lean and Nanoda",
+      "Offline QEMU integration test that compiles C in the guest",
+      "deploy/aws.sh boots one c6i.metal server and records the serial console",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "fv-agent-harness-boot.sh",
+      code: `# Rebuild the kernel and the three programs, then compare them byte for byte
+make -C kernel artifacts
+bash agent/build.sh build/agent
+python3 harness-checks/check_images.py
+
+# Boot the reference pair on a billable c6i.metal server and record the console
+export AWS_REGION=... AWS_SUBNET_ID=... AWS_SECURITY_GROUP_ID=...
+bash deploy/aws.sh first-run kernel/artifacts/kernel-aws-metal.elf build/agent/compact`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.4,
+    status: "beta",
+    alternatives: ["cav-silo", "firecracker", "microsandbox"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
 ];
