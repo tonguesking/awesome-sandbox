@@ -5988,7 +5988,7 @@ hsbx stop work`,
       pricingUrl: "https://goodpotato.io/pricing",
       verifiedAt: "2026-12-23",
       costSummary:
-        "Prepaid credits are charged at the provider's own list price, billed by the second, with an 8% + $0.50 fee on each top-up ($10 minimum) plus tax. Connecting your own provider keys carries a $0 platform fee and the provider bills you directly. GitHub sign-in grants a one-time $5 CPU-only credit, and the daily account budget is $50.",
+        "Prepaid credits are charged at the provider's own list price, billed by the second, with an 8% + $0.50 fee on each top-up ($10 minimum) plus tax. Connecting your own provider keys carries a $0 platform fee and the provider bills you directly. GitHub sign-in with a verified, non-throwaway email (a GitHub account must be at least 30 days old) grants a one-time $5 CPU-only credit that cannot pay for hosted GPU sandboxes and expires after 30 days, and the daily account budget is $50.",
       billingUnit: "per second at the routed provider's list price",
       transparency: "official_verified",
     },
@@ -6048,7 +6048,7 @@ curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
     slug: "ghostdock",
     name: "Ghostdock",
     description:
-      "Agent-operated Linux machine infrastructure: a CLI, MCP server and REST API let an agent provision Ubuntu VMs (KVM guests with their own kernel on Ghostdock Cloud, Incus system containers on a server you connect), publish any port on a public HTTPS URL with wake-on-request, and attach databases.",
+      "Agent-operated Linux machine infrastructure: a CLI, MCP server and REST API let an agent provision Ubuntu VMs (KVM guests with their own kernel on Ghostdock Cloud, Incus system containers on a server you connect), publish any port on a public HTTPS URL with wake-on-request, attach storage Disks, and connect database clients through a TLS TCP URL.",
     logo: "GD",
     logoBg: "#111827",
     logoTextColor: "#A5B4FC",
@@ -6117,7 +6117,7 @@ curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
       operatingSystems: ["Ubuntu 26.04 (Server or desktop image)"],
     },
     overview:
-      "Ghostdock inverts the usual agent-sandbox pitch: rather than giving an agent a throwaway throwbox, it gives it a machine it can keep. An agent signs the user up, provisions a VM, deploys a Compose project, publishes a port behind HTTPS with wake-on-request, and can attach a database and DNS name, all through one CLI, an MCP server or a REST API. The VM is a real Ubuntu machine running Ubuntu's own server kernel with systemd, Docker and SSH, so the mental model is a VPS the agent operates rather than a bespoke runtime. The isolation boundary differs by deployment and the docs say so: on Ghostdock Cloud each VM is a KVM guest with its own kernel and jailed virtual hardware, while on a server you connect a VM is an Incus system container sharing that server's kernel plus a Docker-host option. Sleep is the cost lever: an idle VM drops its memory to swap and wakes where it left off, and a Cloud plan is a flat monthly rate for a host of a given size, not a per-hour meter. This is deliberately a different trade-off from microVM seconds: it suits long-lived services and agent workspaces, not thousands of short executions, and the docs are explicit that a Docker host's socket is as powerful as root. The entry should be read as VM infrastructure with an agent-native control plane, not as a hardened multi-tenant microVM runtime.",
+      "Ghostdock inverts the usual agent-sandbox pitch: rather than giving an agent a throwaway sandbox, it gives it a machine it can keep. An agent signs the user up, provisions a VM, deploys a Compose project, publishes a port behind HTTPS with wake-on-request, attaches a Disk, exposes a database port through a TLS TCP URL and, on paid plans, serves VM URLs under a custom domain, all through one CLI, an MCP server or a REST API. The VM is a real Ubuntu machine running Ubuntu's own server kernel with systemd, Docker and SSH, so the mental model is a VPS the agent operates rather than a bespoke runtime. The isolation boundary differs by deployment and the docs say so: on Ghostdock Cloud each VM is a KVM guest with its own kernel and jailed virtual hardware, while on a server you connect a VM is an Incus system container sharing that server's kernel plus a Docker-host option. Sleep is the cost lever: an idle VM drops its memory to swap and wakes where it left off, and a Cloud plan is a flat monthly rate for a host of a given size, not a per-hour meter. This is deliberately a different trade-off from microVM seconds: it suits long-lived services and agent workspaces, not thousands of short executions, and the docs are explicit that a Docker host's socket is as powerful as root. The entry should be read as VM infrastructure with an agent-native control plane, not as a hardened multi-tenant microVM runtime.",
     keyFeatures: [
       "Agent-first CLI, MCP server and REST API for provisioning VMs",
       "Full Ubuntu 26.04 machine with its own kernel, Docker, SSH and systemd",
@@ -6190,7 +6190,7 @@ npx ghostdock vm delete my-app`,
       desktop: false,
       mobile: false,
       browser: false,
-      egressControl: true,
+      egressControl: false,
       autoSleep: false,
       api: false,
       sdk: true,
@@ -6481,7 +6481,7 @@ vault-init-base
 oc
 
 # Or work on an untrusted repo in a throwaway microVM that is deleted on exit
-ai-tmp --copy .`,
+ai-tmp --copy`,
     },
     openSource: true,
     featured: false,
