@@ -239,6 +239,7 @@ export const REPO_LICENSES: Record<string, string> = {
   lightpanda: "AGPL-3.0",
   lilbox: "MIT",
   lingcage: "NOASSERTION",
+  "liquid-surface": "MIT",
   litterbox: "Apache-2.0",
   "llm-sandbox": "MIT",
   "logfire-agent-sandboxes": "MIT",

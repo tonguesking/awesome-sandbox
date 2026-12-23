@@ -6152,4 +6152,120 @@ npx ghostdock vm delete my-app`,
     createdAt: "2026-12-23",
     updatedAt: "2026-12-23",
   },
+  {
+    id: "liquid-surface",
+    slug: "liquid-surface",
+    name: "Liquid Surface",
+    description:
+      "MIT React library that runs agent-written TSX in a Web Worker, compiles it with Sucrase and interprets it in Psychoscript, then renders the returned UI tree with the host application's own components, actions and theme.",
+    logo: "LS",
+    logoBg: "#FEFEFC",
+    logoTextColor: "#1F2937",
+    website: "https://liquidsurface.coplane.dev",
+    documentation: "https://github.com/coplane/liquid-surface#readme",
+    github: "https://github.com/coplane/liquid-surface",
+    githubStars: 9,
+    productType: "open_source_tool",
+    categories: ["Code Sandbox", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "No VM and no container: the guest script runs in a browser Web Worker",
+        "Sucrase rewrites TSX to JavaScript and Psychoscript, a confined interpreter, evaluates only that string",
+        "The guest has no ambient DOM, fetch or browser storage; the host checks every component name, prop and event before rendering",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: true,
+      cli: false,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      resumeTime:
+        "In-process: a session starts with the mounted Surface and ends when the worker is terminated",
+      sessionLimit:
+        "Host waits up to 35 s per frame and 125 s total, with a two-minute interpreter limit per evaluation",
+    },
+    sdkLanguages: ["TypeScript"],
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/coplane/liquid-surface",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Free and MIT-licensed, published to npm as @coplane/liquid-surface v0.1.0. There is no hosted service or vendor rate card; you run it in your own React 19 application.",
+      billingUnit: "self-hosted (MIT)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit:
+        "No guest filesystem; the script sees only the input, local component constructors and action functions the host exposes",
+      bootTime: "In-process: a worker and Psychoscript session start with the mounted component",
+      networkIsolation:
+        "The run boundary is a Web Worker plus a confined interpreter, not an OS sandbox: worker isolation alone does not block network or storage, so the project's SECURITY.md tells hosts to serve the worker from a controlled origin with a restrictive CSP and to authorize every action server-side.",
+      operatingSystems: ["Any modern browser (React 19 host)"],
+    },
+    overview:
+      "Liquid Surface answers a narrow question well: how does an agent return an interactive view instead of a wall of Markdown? The host declares a Zod-typed catalogue of the React components, events and actions it is willing to expose; the agent writes ordinary TSX that composes them; and the library runs that script in a Web Worker, compiling with Sucrase and interpreting with Psychoscript before handing a validated tree back to React. Because the render functions are the host's own components, the result inherits the application's theme, context and design system with no iframe or model provider involved. The containment story is honest and deliberately limited: this is userspace isolation inside the browser tab, not a VM or a container, and the project says so. Its own security model warns that the worker does not by itself restrict network or storage, that a compiler or interpreter bug could expose worker capabilities, and that any exposed action can be called at any time, so hosts must validate and authorize on their server. That makes it a good fit for trusted-enough generated UI in a controlled origin, not a boundary for hostile code. It is a distinct product from LocalSandbox in the same coplane organisation: LocalSandbox is a Python SDK with a simulated shell, while Liquid Surface is a React runtime for agent-authored components.",
+    keyFeatures: [
+      "Agent-written TSX rendered with the host's own React components",
+      "Runs in a Web Worker with Sucrase compilation and Psychoscript interpretation",
+      "Zod-typed component, event and action catalogue",
+      "No ambient DOM, fetch or browser storage inside the guest",
+      "Host-validated action contracts with abort signals",
+      "Catalog prompt generation for coding agents",
+      "Resource bounds on source size, tree depth, nodes and pending actions",
+      "MIT-licensed and published on npm",
+    ],
+    sampleCode: {
+      language: "tsx",
+      filename: "surface.tsx",
+      code: `import { Surface } from "@coplane/liquid-surface";
+import { catalog } from "./catalog";
+
+export function Counter({ source }: { source: string }) {
+  return (
+    <Surface
+      catalog={catalog}
+      source={source}
+      input={{ initial: 0 }}
+      loading="Starting…"
+      fallback={() => <p>Could not load this view.</p>}
+    />
+  );
+}`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["localsandbox", "zembed", "agentos"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
 ];
