@@ -6043,4 +6043,113 @@ curl -sS --fail-with-body -X POST https://api.goodpotato.io/v1/run \\
     createdAt: "2026-12-23",
     updatedAt: "2026-12-23",
   },
+  {
+    id: "ghostdock",
+    slug: "ghostdock",
+    name: "Ghostdock",
+    description:
+      "Agent-operated Linux VM infrastructure: a CLI, MCP server and REST API let an agent provision Ubuntu VMs with their own kernel and Docker, publish any port on a public HTTPS URL with wake-on-request, and attach databases, on Ghostdock Cloud or on a server you connect.",
+    logo: "GD",
+    logoBg: "#111827",
+    logoTextColor: "#A5B4FC",
+    website: "https://ghostdock.ai",
+    documentation: "https://docs.ghostdock.ai/getting-started/first-vm.md",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Each VM runs Ubuntu 26.04's own server kernel, unchanged, with loadable modules and no /dev/kvm",
+        "Cloud VMs run inside Incus on Ghostdock's hosts; on your own hardware the same agent drives Incus (or Docker, with the isolation limits the docs state)",
+        "Docker and systemd are inside the guest, so a VM can host containers of its own",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "A sleeping VM wakes where it left off on a visit, command or SSH login; the docs do not publish a wake latency figure",
+      sessionLimit:
+        "Idle stop after 20 minutes by default (15 in the trial); a stopped VM is deleted after 14 days unless it is kept",
+    },
+    pricing: {
+      model: ["Free Tier", "Subscription"],
+      freeTier: true,
+      pricingUrl: "https://docs.ghostdock.ai/getting-started/pricing.md",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Running on your own server is free on every plan. Ghostdock Cloud is priced per organisation by the size of its Cloud host, a flat monthly fee and nothing by the hour: Starter EUR 10 for 2 vCPU / 4 GiB / 50 GiB, Team EUR 39 for 8 vCPU / 16 GiB / 160 GiB, Scale EUR 69 for 16 vCPU / 32 GiB / 250 GiB, plus VAT where it applies. A three-day trial of a 2 vCPU / 4 GiB host needs no card.",
+      billingUnit: "flat monthly fee per Cloud host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "16 vCPU in the Scale Cloud host; a VM may not be larger than its host",
+      maxRam: "32 GiB in the Scale Cloud host; VMs may autoscale into their host's spare memory",
+      storageLimit:
+        "250 GiB included on the Scale Cloud host; VMs on your own server are limited only by its disk",
+      bootTime:
+        "Not published as a figure; the docs describe VMs that start in seconds and a create that returns once the VM is running",
+      networkIsolation:
+        "A per-VM firewall governs every connection, with outbound rules of anywhere, nothing, or only named domains and IPv4 ranges; a Windows/macOS-style GUI is not exposed, but a browser desktop image is available. Credential handoff is a first-class flow (secrets generated inside the VM or entered by the person on a handoff URL), and on a connected Incus host the platform agent is confined to a restricted, unprivileged project.",
+      operatingSystems: ["Ubuntu 26.04 (Server or desktop image)"],
+    },
+    overview:
+      "Ghostdock inverts the usual agent-sandbox pitch: rather than giving an agent a throwaway throwbox, it gives it a machine it can keep. An agent signs the user up, provisions a VM, deploys a Compose project, publishes a port behind HTTPS with wake-on-request, and can attach a database and DNS name, all through one CLI, an MCP server or a REST API. The VM is a real Ubuntu machine running Ubuntu's own server kernel with systemd, Docker and SSH, so the mental model is a VPS the agent operates rather than a bespoke runtime. Sleep is the cost lever: an idle VM drops its memory to swap and wakes where it left off, and a Cloud plan is a flat monthly rate for a host of a given size, not a per-hour meter. This is deliberately a different trade-off from microVM seconds: it suits long-lived services and agent workspaces, not thousands of short executions, and the docs are explicit that a Docker host's socket is as powerful as root, so the containment story is strongest on Incus hosts. The entry should be read as VM infrastructure with an agent-native control plane, not as a hardened multi-tenant microVM.",
+    keyFeatures: [
+      "Agent-first CLI, MCP server and REST API for provisioning VMs",
+      "Full Ubuntu 26.04 machine with its own kernel, Docker, SSH and systemd",
+      "Public HTTPS URL for any port, with wake-on-request",
+      "Sleep with memory retained, waking where the VM left off",
+      "Per-VM firewalls with outbound domain and CIDR allowlists",
+      "Snapshots, restores and clones, including into another organisation",
+      "Runs on Ghostdock Cloud or on an Incus/Docker server you connect",
+      "Credential handoff flows so secrets never pass through the agent",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "ghostdock_vm.sh",
+      code: `# An agent provisions a VM, puts a service on it and publishes a URL
+npx ghostdock login start
+npx ghostdock vm up --name my-app
+npx ghostdock vm url set my-app 3000 --access public --wake
+
+# Tear the machine down when the job is done
+npx ghostdock vm delete my-app`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 4.1,
+    status: "active",
+    alternatives: ["metacomputer", "e2b", "daytona"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
 ];
