@@ -6496,4 +6496,114 @@ ai-tmp --copy`,
     createdAt: "2026-12-23",
     updatedAt: "2026-12-23",
   },
+  {
+    id: "fv-agent-harness",
+    slug: "fv-agent-harness",
+    name: "fv-agent-harness",
+    description:
+      "Source-available x86-64 kernel and three-program coding-agent harness for one AWS c6i.metal server, with Lean proofs about the compiled kernel and harness binaries: only the service program holds the network right, and tools reach files only inside /work.",
+    logo: "FV",
+    logoBg: "#0F172A",
+    logoTextColor: "#7DD3FC",
+    website: "https://github.com/intrinsic-technologies/fv-agent-harness",
+    documentation: "https://github.com/intrinsic-technologies/fv-agent-harness#readme",
+    github: "https://github.com/intrinsic-technologies/fv-agent-harness",
+    githubStars: 1,
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "A custom x86-64 kernel on bare metal (AWS c6i.metal only), one processor, maskable interrupts off, 16 process slots and an in-memory filesystem",
+        "The kernel accepts a frame only if it is TCP between the configured local address and one destination chosen before boot; the service program alone holds the network right",
+        "Tools (slot 1) has file and fork rights and confines work to /work; controller (slot 2) has no network, file or fork right; service (slot 0) has no general file right",
+        "GRUB loads the kernel with the three programs and a module that supplies /secret/api_token; the tool program installs TinyCC in the workspace",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: false,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      pauseRetains: "none",
+      sessionLimit:
+        "A fixed send quota per boot: 1,048,576 frames and 1 GiB of frame bytes, after which every send fails; connection setup is limited to 30 s, each exchange to 120 s, and request bodies to 32 MiB",
+    },
+    pricing: {
+      model: ["Free", "Source-available"],
+      freeTier: true,
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "The repository carries no LICENSE file, so treat it as source-available without reuse rights until the author adds one; GitHub reports no detected licence. Running it costs one billable AWS c6i.metal bare-metal server: deploy/aws.sh starts it, records the serial console and terminates it, and the README says the run takes about four minutes to boot and about 15 minutes to shut down.",
+      billingUnit: "your own AWS bare-metal server",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "One logical processor; the x86 model assumes all other processors stay halted",
+      maxRam: "Not published",
+      storageLimit:
+        "An in-memory filesystem in the guest; the tools program, and any child it starts, cannot change files outside /work",
+      bootTime:
+        "Not published as a figure; the README says deploy/aws.sh runs the task in about four minutes and a bare-metal server takes about 15 minutes to shut down",
+      networkIsolation:
+        "The kernel, not the program, enforces the boundary: every emitted frame must be TCP to the one destination fixed in the kernel image before boot, and only the service program can send. The proofs cover compiled machine code under a Lean model of x86-64 and the server's network card, and the README lists the assumptions they rest on, including the x86 semantics, firmware and GRUB, the ENA device model, and a TLS-library contract for Mbed TLS 3.6.8; the proofs do not verify the TLS library, the C source, cache and timing channels, or the provider.",
+      operatingSystems: ["Bare metal (AWS c6i.metal only)"],
+    },
+    overview:
+      "fv-agent-harness, from Intrinsic Technologies, takes the opposite route from every other entry here: instead of buying a hypervisor's boundary it writes a small kernel and proves properties of the compiled binaries. The server runs one kernel and three programs with separate rights, a service that alone may use the network card, a tools program confined to /work with the file and fork rights, and a controller that holds the task and reaches the other two only through pipes. The kernel filters every frame against a single destination compiled into its image before boot and keeps the API token file out of every process except the service. The evidence is unusual: Lean proofs about the exact bytes of the kernel and harness images, run in a Lean model of x86-64, the ENA card and the serial port, checked by Lean's kernel and Nanoda, and a recorded bare-metal run that compiled and ran a C program inside the guest. The README is equally clear about the limits, which are the reason this entry stays modest: the repository has no licence file, the kernel supports one AWS bare-metal instance type, the proofs cover a model rather than the hardware and assume a TLS-library contract, one destination is fixed per boot, and there is no hosted service, dashboard or API. It is a research-grade verified agent runtime, not a product you can adopt today.",
+    keyFeatures: [
+      "Custom x86-64 kernel with 16 slots and an in-memory filesystem",
+      "Three harness programs with disjoint network, file and fork rights",
+      "Kernel-level frame filter to one destination fixed before boot",
+      "API token file isolated from every process except the service",
+      "Lean proofs about the compiled kernel and harness image bytes",
+      "Comparator check of ten theorems with Lean and Nanoda",
+      "Offline QEMU integration test that compiles C in the guest",
+      "deploy/aws.sh boots one c6i.metal server and records the serial console",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "fv-agent-harness-boot.sh",
+      code: `# Rebuild the kernel and the three programs, then compare them byte for byte
+make -C kernel artifacts
+bash agent/build.sh build/agent
+python3 harness-checks/check_images.py
+
+# Boot the reference pair on a billable c6i.metal server and record the console
+export AWS_REGION=... AWS_SUBNET_ID=... AWS_SECURITY_GROUP_ID=...
+bash deploy/aws.sh first-run kernel/artifacts/kernel-aws-metal.elf build/agent/compact`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.4,
+    status: "beta",
+    alternatives: ["cav-silo", "firecracker", "microsandbox"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "sandbox-escapes-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
 ];
