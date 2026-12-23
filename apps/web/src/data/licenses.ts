@@ -406,6 +406,7 @@ export const REPO_LICENSES: Record<string, string> = {
   yoloai: "MIT",
   yolobox: "MIT",
   "z-jail": "MIT",
+  wardgate: "Apache-2.0",
   zapcode: "MIT",
   zembed: "Apache-2.0",
   zeroboot: "Apache-2.0",

@@ -6268,4 +6268,117 @@ export function Counter({ source }: { source: string }) {
     createdAt: "2026-12-23",
     updatedAt: "2026-12-23",
   },
+  {
+    id: "wardgate",
+    slug: "wardgate",
+    name: "Wardgate",
+    description:
+      "Apache-2.0 single-binary Rust gateway that sits between MCP clients and local or remote MCP servers, enforces deterministic YAML policy on tool calls, confines Linux child servers with Landlock and seccomp, redacts secrets, and records every decision in a signed RFC 6962 BLAKE3 Merkle audit log.",
+    logo: "WG",
+    logoBg: "#0B1220",
+    logoTextColor: "#67E8F9",
+    website: "https://github.com/monxley/wardgate",
+    documentation:
+      "https://github.com/monxley/wardgate/blob/main/docs/adr/002-linux-landlock-seccomp.md",
+    github: "https://github.com/monxley/wardgate",
+    githubStars: 0,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "No VM and no container: a stdio child MCP server is confined with Linux Landlock ABI 4 and a seccomp-bpf filter before exec",
+        "Landlock grants filesystem paths and TCP ports only; seccomp denies mount, ptrace, bpf, io_uring_setup and similar syscalls",
+        "Remote MCP servers are proxied over Streamable HTTP/SSE and are not sandboxed by the gateway",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: true,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      sessionLimit:
+        "No sandbox lifetime of its own; per-session and per-client call budgets and rate limits are configured in the policy",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/monxley/wardgate",
+      verifiedAt: "2026-12-23",
+      costSummary:
+        "Free and open source under Apache-2.0 as v0.3.0. You build the binary with cargo and run it yourself; there is no hosted service or vendor rate card.",
+      billingUnit: "self-hosted (Apache-2.0)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      storageLimit:
+        "No guest filesystem: the child sees only the paths Landlock grants, with signing keys and the audit WAL kept outside every grant",
+      bootTime:
+        "In-process: policy and Landlock rules are prepared before fork and applied in the child before exec",
+      networkIsolation:
+        "Landlock grants TCP bind and connect only to listed ports, while hostname allowlists, private-IP checks and redirect handling screen tool arguments; the ADR states plainly that these controls supply neither complete network isolation nor resource limits, and that hosts must add those.",
+      operatingSystems: [
+        "Linux (Landlock ABI 4); the proxy itself builds on other platforms, where the sandbox requires --require-sandbox to fail closed",
+      ],
+    },
+    overview:
+      "Wardgate targets the seam that most agent-sandbox products ignore: the MCP server itself. Rather than isolating the model's code, it asks what a tool call is allowed to do, then enforces the answer twice, once in policy and once in the kernel. A YAML file sets a default-deny posture with first-match tool globs, argument and path constraints, quotas and approval gates; local stdio servers are launched inside Landlock ABI 4 plus a seccomp denylist so that a permitted call cannot reach files or ports the policy never mentioned; and every decision lands in an RFC 6962 BLAKE3 Merkle log with Ed25519 checkpoints and optional witness receipts. The engineering is unusually complete for a repository this new: a versioned CHANGELOG, four ADRs, an integration-and-attack test suite, release binaries, and a threat model that states its residual risks, including that regexes cannot parse shell syntax and that a permitted tool can still lie about its behaviour. Those honest limits are why it belongs here as a kernel-sandbox gateway rather than an isolation primitive: it reduces blast radius for MCP tooling, it does not create a hardware boundary, and remote MCP servers run outside the sandbox entirely.",
+    keyFeatures: [
+      "Default-deny YAML policy with first-match tool globs and argument checks",
+      "Landlock ABI 4 path and TCP-port grants for local stdio MCP child servers",
+      "seccomp-bpf denylist for mount, ptrace, bpf, io_uring and other syscalls",
+      "Secret scanning and response redaction across raw and encoded payloads",
+      "RFC 6962 BLAKE3 Merkle audit log with Ed25519 signed checkpoints",
+      "Inclusion and consistency proofs, plus an optional witness server",
+      "Observe mode, approval gates and tool-list poisoning inspection",
+      "Signed release binaries for Linux x86_64, aarch64 and musl",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "wardgate_wrap.sh",
+      code: `# Install from a checkout and create a starter policy
+cargo install --locked --path .
+wardgate init --preset cursor
+
+# Enforce it on a local stdio MCP server, failing closed if Landlock is missing
+wardgate wrap --require-sandbox --policy policy.yaml -- your-mcp-server
+
+# Proxy a remote MCP server and keep a signed audit log
+wardgate run --policy policy.yaml --upstream http://127.0.0.1:9000/mcp \\
+  --audit-log audit.jsonl --signing-key keys/wardgate.key --checkpoint audit.checkpoint`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4.0,
+    status: "beta",
+    alternatives: ["mantrap", "agentjail", "airgap"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-23",
+    updatedAt: "2026-12-23",
+  },
 ];
