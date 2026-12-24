@@ -11,6 +11,7 @@ import type { Sandbox } from "../types/sandbox";
  */
 export const REPO_LICENSES: Record<string, string> = {
   acrylmicrovm: "Apache-2.0",
+  "aeilot-agentbox": "MIT",
   aerolvm: "MIT",
   "agent-box": "MIT",
   "agent-desktop-fleet": "Apache-2.0",
@@ -35,6 +36,7 @@ export const REPO_LICENSES: Record<string, string> = {
   agentwaf: "Apache-2.0",
   "ai-jail": "GPL-3.0",
   "ai-vault": "MIT",
+  aiboxd: "AGPL-3.0",
   ailoy: "Apache-2.0",
   "aio-sandbox": "Apache-2.0",
   airgap: "Apache-2.0",
@@ -62,6 +64,7 @@ export const REPO_LICENSES: Record<string, string> = {
   boxlite: "Apache-2.0",
   boxquell: "MIT OR Apache-2.0",
   boxsh: "NOASSERTION",
+  boxvm: "Apache-2.0 OR MIT",
   brig: "Apache-2.0",
   brickie: "MIT",
   "brimble-sandboxes": "Apache-2.0",
@@ -143,6 +146,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "easi-run": "AGPL-3.0",
   "eclipse-che": "EPL-2.0",
   edgebox: "GPL-3.0",
+  "elpis-sandbox": "MIT",
   emberbox: "MIT OR Apache-2.0",
   emuly: "MIT",
   enclo: "MIT",
