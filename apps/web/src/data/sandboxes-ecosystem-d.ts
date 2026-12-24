@@ -6970,7 +6970,7 @@ codex mcp login tenqra`,
     capabilities: {
       persistent: true,
       snapshot: true,
-      fork: false,
+      fork: true,
       gpu: null,
       desktop: false,
       mobile: false,
@@ -7021,7 +7021,7 @@ codex mcp login tenqra`,
       "Every network attempt logged, with live allow and deny changes",
       "Read-only, hidden or protected shared directories through virtiofsd",
       "CLI, web UI with HTTP API, TUI, MCP server and agent and editor plugins",
-      "Disk snapshots of a stopped sandbox, and copies with the same disk and settings",
+      "Disk-only snapshots and forks of a stopped sandbox, without memory or processes",
       "Runs on a local KVM host, a remote machine over SSH, or Kubernetes",
     ],
     sampleCode: {
@@ -7128,7 +7128,7 @@ boxvm run -i python:3.13 -a @pypi -v . -- \\
       operatingSystems: ["Linux (x86-64 and AArch64 with KVM)"],
     },
     overview:
-      "AgentBox, by aeilot, is a single-host runtime that takes the project model seriously: a Group owns a budget, a workspace, named volumes and caches, and one or more Agents lease microVMs inside it so that work survives the machine. Each VM is a QEMU/KVM guest with its own kernel, no network card, no writable host mount and no passthrough device, metered by cgroup v2 and started offline unless an operator approves a named network; runc or gVisor can add a boundary inside the VM but never replace it. The daemon handles admission, accounting, a warm pool of prebooted single-use VMs, parked sessions that keep their RAM while charged, and a ledger whose unknown CPU intervals stay visible instead of being guessed. The engineering evidence is unusually strong for a two-star project: a 25-suite VM test set, release checksums and a release validator, a documented threat model, and latency trials published with raw records. It is also explicit about scope: v1.1 targets controlled deployments on dedicated Linux hosts for a single organisation, independent review and long-duration qualification are open, snapshot reuse is experimental and limited to one trust domain, Group storage is unencrypted, and GPUs and multi-host scheduling are out of scope. Do not confuse it with the TwillAI agentbox-sdk, the sandboxes-ecosystem-b agentbox, or the Microsandbox-based Agentbox lead; this is a different project at a different repository.",
+      "AgentBox, by aeilot, is a single-host runtime that takes the project model seriously: a Group owns a budget, a workspace, named volumes and caches, and one or more Agents lease microVMs inside it so that work survives the machine. Each VM is a QEMU/KVM guest with its own kernel, no network card, no writable host mount and no passthrough device, metered by cgroup v2 and started offline unless an operator approves a named network; runc or gVisor can add a boundary inside the VM but never replace it. The daemon handles admission, accounting, a warm pool of prebooted single-use VMs, parked sessions that keep their RAM while charged, and a ledger whose unknown CPU intervals stay visible instead of being guessed. The engineering evidence is unusually strong for a two-star project: a 25-suite VM test set, release checksums and a release validator, a documented threat model, and latency trials published with raw records. It is also explicit about scope: v1.1 targets controlled deployments on dedicated Linux hosts for a single organisation, independent review and long-duration qualification are open, snapshot reuse is experimental and limited to one trust domain, Group storage is unencrypted, and GPUs and multi-host scheduling are out of scope. It is unrelated to the similarly named madarco/agentbox, 0xferrous/agent-box and TwillAI/agentbox-sdk projects.",
     keyFeatures: [
       "Persistent Groups that own budgets, workspaces, volumes and caches",
       "Private or shared QEMU/KVM microVMs with no network card by default",
