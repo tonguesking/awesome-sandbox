@@ -3,7 +3,7 @@ import type { Sandbox } from "../types/sandbox";
 /**
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
  * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19), issue
- * #106 (2026-12-20) and issue #108 (2026-12-21).
+ * #106 (2026-12-20), issue #108 (2026-12-21) and issue #118 (2026-12-24).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -6605,5 +6605,567 @@ bash deploy/aws.sh first-run kernel/artifacts/kernel-aws-metal.elf build/agent/c
     ],
     createdAt: "2026-12-23",
     updatedAt: "2026-12-23",
+  },
+  {
+    id: "aiboxd",
+    slug: "aiboxd",
+    name: "aiboxd",
+    description:
+      "AGPL-3.0 self-hosted execution backend for AI SDK agents: the unmodified @vercel/sandbox client points at the daemon through baseUrl, and every tool command then runs in a Firecracker microVM with its own kernel behind the jailer and a Kata Containers agent.",
+    logo: "AX",
+    logoBg: "#0F172A",
+    logoTextColor: "#7DD3FC",
+    website: "https://github.com/VKR-Software-Foundation/aiboxd",
+    documentation: "https://github.com/VKR-Software-Foundation/aiboxd/tree/public/docs",
+    github: "https://github.com/VKR-Software-Foundation/aiboxd",
+    githubStars: 3,
+    productType: "runtime_engine",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One Firecracker microVM per sandbox, booted behind the jailer with its own guest kernel and a Kata Containers agent reached over ttrpc/vsock",
+        "Each sandbox gets its own network namespace with a TAP device and veth egress under NAT; the network-policy route answers 400 because no per-session policy exists",
+        "The default -backend=fake wires in-memory doubles whose command output is a fixed script and which never execute the command",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: false,
+      autoSleep: false,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "No session timeout: extend-timeout is refused by name. A stopped sandbox keeps its writable rootfs and resumes into a fresh VM with a new boot_id, and snapshot restore is filesystem-only.",
+    },
+    sdkLanguages: ["TypeScript"],
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/VKR-Software-Foundation/aiboxd",
+      verifiedAt: "2026-12-24",
+      costSummary:
+        "Free and open source under AGPL-3.0-only, with no hosted service, account or vendor meter. You supply a Linux host with root, KVM and /dev/net/tun plus about 138 MB of hash-verified VM assets, and the only outbound traffic is the OCI pull for the image you choose.",
+      billingUnit: "self-hosted (AGPL-3.0-only)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "Not published; each sandbox is sized by the image and the host",
+      maxRam: "Not published; bounded by the host that runs the daemon",
+      storageLimit:
+        "A writable rootfs per sandbox that survives stop and resume; snapshots are kept in the daemon's -cache-dir as a single-daemon local cache shared with no other host",
+      bootTime:
+        "Create measured 4,661 ms on a real Firecracker sandbox against 24 ms on the in-memory doubles (project measurement, 2026-12-17)",
+      networkIsolation:
+        "Own network namespace, TAP device and veth egress under host NAT, so a configured host has open internet; there is no per-session allowlist, and a declared port produces a route URL that nothing proxies or forwards. The daemon requires a bearer token and its group can read that token, which the README calls a root-equivalent credential.",
+      operatingSystems: ["Linux (amd64 and arm64 with KVM)"],
+    },
+    overview:
+      "aiboxd is the narrowest kind of sandbox product here: no UI, no scheduler and no hosted service, just a Go daemon that speaks the wire contract of @vercel/sandbox 5.4.1, so an existing AI SDK tool loop is repointed with a baseUrl and a bearer token. On -backend=real the daemon boots a Firecracker microVM behind the jailer for each sandbox, gives it its own network namespace with a TAP device and NAT egress, runs a Kata Containers agent over ttrpc/vsock, and returns the guest's real exit status to the tool; on the default -backend=fake it only pretends, answering hello and exit 0 with a scripted stub. The evidence is unusual for a repository this young: a conformance suite drives the unmodified SDK as the oracle (9/9), real-guest suites cover lifecycle, files and resume (32/32 and 13/13), and the docs list exactly what remains unproven. Stdin and command kill are exercised only against a stub agent, fork has no live-guest run, interactive returns a real WebSocket whose PTY is not implemented, persistent:true, network-policy and extend-timeout are refused as unsupported parameters, and declared ports never proxy traffic. It needs root, KVM, /dev/net/tun, nft or iptables and two directories with no defaults, it is AGPL-3.0-only, and pull requests are not accepted. Read it as a serious, candid execution backend for teams already using @vercel/sandbox who want the machine to be their own.",
+    keyFeatures: [
+      "Serves the @vercel/sandbox 5.4.1 wire contract from a self-hosted Go daemon",
+      "Firecracker microVM behind the jailer with its own guest kernel per sandbox",
+      "Kata Containers agent over ttrpc/vsock, with real guest exit status passthrough",
+      "Per-sandbox network namespace, TAP device and veth egress under NAT",
+      "Filesystem-only stop, resume and snapshot, with an explicit new boot_id",
+      "Conformance suites at 9/9, 32/32 and 13/13 recorded in docs/VERIFICATION.md",
+      "Named refusals for persistent:true, network-policy and extend-timeout",
+      "CLI and HTTP surfaces with completions for bash, zsh and fish",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "aiboxd-quickstart.sh",
+      code: `# Prove the wire contract with no root, no KVM and no network
+go build -o aiboxd ./cmd/aiboxd
+./aiboxd run -backend=fake -http 127.0.0.1:8081 -auth-token dev-token
+
+# The real backend: root, KVM, /dev/net/tun and hash-verified assets
+aiboxd assets fetch
+sudo ./aiboxd install -assets-dir "$PWD/assets" -binary "$PWD/aiboxd"
+sudo aiboxd run -backend=real -chroot-base=/var/lib/aiboxd/jail \\
+  -cache-dir=/var/lib/aiboxd/cache -http 127.0.0.1:8081`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.8,
+    status: "beta",
+    alternatives: ["vercel-sandbox", "crateum", "microsandbox"],
+    builtOn: ["Firecracker", "Kata Containers"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-24",
+    updatedAt: "2026-12-24",
+  },
+  {
+    id: "elpis-sandbox",
+    slug: "elpis-sandbox",
+    name: "Elpis Sandbox",
+    description:
+      "MIT task runner for AI agents: an application authorizes one input, and a dedicated runner executes a pre-registered task in a disposable rootless Docker container with a fixed image, entrypoint and limits, then confirms cleanup separately from the result.",
+    logo: "EL",
+    logoBg: "#0B1220",
+    logoTextColor: "#5EEAD4",
+    website: "https://fsiaonma.github.io/elpis-sandbox/",
+    documentation: "https://github.com/fsiaonma/elpis-sandbox/tree/main/docs",
+    github: "https://github.com/fsiaonma/elpis-sandbox",
+    githubStars: 20,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: true,
+      gvisor: false,
+      other: [
+        "One disposable rootless Docker container per registered task, with the image, entrypoint and limits chosen by the server rather than the caller",
+        "Containers share the host kernel; the README says plainly that this is not a public service for untrusted code or hostile tenants",
+        "On macOS the runner runs inside a Lima virtual machine, which is the VM boundary in that deployment",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      sessionLimit:
+        "A task may use 15 s elapsed and 5 s CPU; unclaimed inputs expire after 60 s and are removed by a periodic sweep",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/fsiaonma/elpis-sandbox",
+      verifiedAt: "2026-12-24",
+      costSummary:
+        "Free and open source under MIT with no hosted service, account or vendor rate card. You provide a dedicated Linux host with a rootless Docker engine and cgroup v2, or a Mac with Lima; the public playground is a browser simulation, not a hosted runner.",
+      billingUnit: "self-hosted (MIT)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "Not set per caller; the container limits are fixed by the runner",
+      maxRam: "256 MiB per task",
+      storageLimit:
+        "The authorized input is mounted read-only and nothing else is mounted; output is capped at 256 KiB",
+      bootTime: "Not published",
+      networkIsolation:
+        "Networking is disabled for the task container, and the caller cannot supply commands, mounts or images. The boundary is a shared-kernel container, so this limits what an approved task can reach, not what a hostile container could do to the host.",
+      operatingSystems: [
+        "Linux (rootless Docker with cgroup v2)",
+        "macOS (runner inside a Lima VM)",
+      ],
+    },
+    overview:
+      "Elpis Sandbox inverts the usual agent-sandbox question. Instead of handing an agent a shell, it lets an application authorize a single input for a task that was registered in advance, and a runner resolves that task to a pinned image and entrypoint with fixed limits: 15 s elapsed, 5 s CPU, 256 MiB of memory, 256 KiB of output, no networking, input mounted read-only. The caller cannot choose the command, the mount or the image, and a receipt reports the business result separately from whether cleanup was confirmed, because the project's premise is that a timeout is not proof a process stopped. That is a genuinely different shape from a code-execution API, and it comes with an honest boundary: the task runs in a rootless Docker container that shares the host kernel, the README says it is not for untrusted code or hostile tenants, and the shipped tests prove the protocol rather than container isolation. Two practical cautions: the public playground is a browser simulation with synthetic samples, so live mode needs your own runner, and the 0.4.0 Preview has no tagged release, one commit and an acceptance record that says local pass, not verified on real hardware. A sensible fit for teams that want a small, auditable task executor on a dedicated machine, not a multi-tenant code sandbox.",
+    keyFeatures: [
+      "Pre-registered tasks instead of a general shell for the agent",
+      "Server-chosen image, entrypoint and limits; callers supply only the input",
+      "Rootless Docker execution with networking disabled and a read-only input mount",
+      "Fixed budgets of 15 s elapsed, 5 s CPU, 256 MiB of memory and 256 KiB of output",
+      "Cleanup confirmation reported separately from the business verdict",
+      "Short-lived single-use input references with a 60 s expiry and sweep",
+      "Local control API over a Unix socket plus a console for inspection",
+      "Lima-based runner for macOS, and a Linux runbook with cgroup v2 requirements",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "elpis-sandbox-live.sh",
+      code: `git clone https://github.com/fsiaonma/elpis-sandbox.git
+cd elpis-sandbox
+npm ci
+npm run dev          # local site and the simulated console
+
+# Live mode against an existing Linux runner on its Unix socket
+SANDBOX_SOCKET=/absolute/path/to/runner.sock SANDBOX_CONSOLE_PORT=8098 \\
+  npm run dev:live`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.3,
+    status: "beta",
+    alternatives: ["crateum", "gondolin", "agent-sandbox"],
+    builtOn: ["Docker"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "egress-and-credential-isolation"],
+    createdAt: "2026-12-24",
+    updatedAt: "2026-12-24",
+  },
+  {
+    id: "tenqra",
+    slug: "tenqra",
+    name: "Tenqra",
+    description:
+      "BYOC agent compute: Tenqra pairs a Linux desktop rented in the user's own Runpod or Vast.ai account with a hosted control plane, exposes browser, terminal, file and desktop tools over an authenticated remote MCP endpoint, and lets a human watch and take over the same desktop.",
+    logo: "TQ",
+    logoBg: "#1A1033",
+    logoTextColor: "#E879F9",
+    website: "https://tenqra.xyz/",
+    documentation: "https://tenqra.xyz/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Desktop", "Cloud Computer"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "The desktop is the published ghcr.io Tenqra image running on a Linux x86-64 machine the user rents and starts at Runpod or Vast.ai",
+        "Tenqra documents no isolation layer of its own: the boundary is the rented provider machine and its runtime, paired by an outbound connector",
+        "The control plane, activity log and MCP endpoint run at tenqra.xyz; commands execute on the provider machine, not on the Tenqra server",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: true,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: null,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: false,
+      autoSleep: false,
+      api: false,
+      sdk: false,
+      cli: false,
+      mcp: true,
+      webhook: true,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      pauseRetains: "disk",
+      sessionLimit:
+        "No Tenqra session limit; commands are capped at 60 s, and stopping the machine is done at the provider, which keeps billing until it is stopped",
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: null,
+      pricingUrl: "https://tenqra.xyz/",
+      verifiedAt: "2026-12-24",
+      costSummary:
+        "Pending audit: Tenqra publishes no rate card. Compute, storage, network and AI service costs are billed directly by Runpod or Vast.ai on the user's own account, and disconnecting Tenqra does not stop the provider machine or its charges. The optional Workspace Automation is gated on holding 10,000 TNQR of an EVM token on chain 4663 in a linked wallet; browser, terminal, files, MCP and human takeover need no token.",
+      billingUnit: "provider compute, storage and network billed by Runpod or Vast.ai",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxVcpu: "Chosen at the provider; the Runpod API flow quotes vCPU and RAM per machine",
+      maxRam: "Chosen at the provider; the quote is shown before any paid machine is created",
+      storageLimit:
+        "Desktop home and Chromium profile live on provider storage under /workspace/home; checkpoints sit under /workspace/checkpoints and the desktop keeps up to ten named by time. Text files are limited to 1 MiB and binary transfers to 2 MiB per file.",
+      bootTime:
+        "Not published; pairing waits for the machine the user starts at the provider and for the outbound connector to register",
+      networkIsolation:
+        "None documented by Tenqra: the desktop has the network access of the provider machine it runs on, and the product makes no egress-control claim. Its own boundary claims concern which agent may read or write the desktop, not what the desktop can reach.",
+      operatingSystems: ["Linux x86-64 desktop (published ghcr.io image)"],
+    },
+    overview:
+      "Tenqra sits between two familiar shapes: a rented cloud desktop and an MCP server. The user chooses Runpod or Vast.ai, generates a pairing code, starts a Linux x86-64 machine with the published Tenqra image at the provider, and an outbound connector attaches it to a Tenqra workspace; a second flow creates a Runpod machine through the user's own API key and network volume after showing a quote. The agent side is a remote HTTP MCP endpoint at tenqra.xyz/mcp with OAuth or a personal bearer token, granting browser, terminal, file and desktop tools to a chosen computer with read-only or read-write access. A human can watch the same desktop and take over, which blocks new agent writes while an in-flight tool action finishes, and the workspace keeps files and the Chromium profile across a stop while open tabs, processes and RAM do not come back. Checkpoints archive workspace files and profile data, not memory, the desktop keeps up to ten of them named by time, and restoring one makes a recovery copy first. The catalogue records the limits plainly: Tenqra publishes no isolation architecture and no rate card, its compute bill is the provider's, the optional Workspace Automation (scheduled commands, offline alerts, a daily digest and a signed webhook) requires holding 10,000 TNQR of an EVM token in a linked wallet, and on 2026-12-24 the public config endpoint reported the API-managed desktop image unconfigured even though direct pairing with the digest-pinned image was live. It is a usable agent desktop today; it is not a containment product.",
+    keyFeatures: [
+      "Desktop rented and billed in the user's own Runpod or Vast.ai account",
+      "Authenticated remote MCP endpoint with OAuth or personal bearer tokens",
+      "Browser, terminal, file and desktop tools with read-only or read-write access",
+      "Live human takeover that blocks new agent writes during the handoff",
+      "Persistent files and Chromium profile on provider storage across a stop",
+      "Checkpoints archive workspace files and profile data only, not RAM or VM state",
+      "Activity log of tool requests and control changes, exportable with account metadata",
+      "Optional automation with scheduled jobs, offline alerts, digest and HMAC webhooks",
+      "Connection checks for storage, browser, file access and MCP client compatibility",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "tenqra-mcp.sh",
+      code: `# Pair a computer first: choose Runpod or Vast.ai, start the image there,
+# then connect a compatible MCP client to the remote endpoint.
+claude mcp add --transport http tenqra https://tenqra.xyz/mcp
+
+codex mcp add tenqra --url https://tenqra.xyz/mcp
+codex mcp login tenqra`,
+    },
+    openSource: false,
+    featured: false,
+    rating: 3.4,
+    status: "active",
+    alternatives: ["cyberdesk", "agent-desktop-fleet", "metacomputer"],
+    relatedGuideIds: [
+      "desktop-environments-guide",
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-24",
+    updatedAt: "2026-12-24",
+  },
+  {
+    id: "boxvm",
+    slug: "boxvm",
+    name: "boxvm",
+    description:
+      "Apache-2.0 or MIT rootless microVM sandbox for Linux: each sandbox is a QEMU/KVM VM with its own kernel and no network card, and a host daemon decides which names it may reach, checking the resolved address and TLS server name and logging every attempt.",
+    logo: "BV",
+    logoBg: "#1C1917",
+    logoTextColor: "#FCA5A5",
+    website: "https://bigg01.containerize.ch/boxvm/",
+    documentation: "https://github.com/bigg01/boxvm/blob/main/docs/src/security.md",
+    github: "https://github.com/bigg01/boxvm",
+    githubStars: 1,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One QEMU/KVM microVM per sandbox with its own kernel and a sparse root disk built from a container image",
+        "QEMU and virtiofsd run inside bubblewrap with the user's own UID, no network and a seccomp filter on QEMU",
+        "The VM has no network card: an in-guest agent answers DNS itself with 198.18.1.0 and relays every TCP connection over vsock to the host daemon, which applies the allow/deny rules",
+        "podman converts OCI images into ext4 filesystems with a copy-on-write upper layer; shared directories go through virtiofsd as read-only, hidden or protected",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: null,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Not published as a figure; a stopped sandbox keeps its disk and starts again on the next start or exec",
+      sessionLimit:
+        "A named sandbox stops after 15 minutes without activity by default and lives until it is removed; a one-off boxvm run is deleted when you leave",
+    },
+    sdkLanguages: ["Python", "TypeScript"],
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/bigg01/boxvm",
+      verifiedAt: "2026-12-24",
+      costSummary:
+        "Free and open source under Apache-2.0 or MIT, with no hosted service, account or vendor rate card; the project accepts PayPal donations but sells no support. The cost is the x86-64 Linux host with KVM, plus whatever a Proxmox, AWS, Google Cloud, Azure or Hetzner machine costs if you attach one over SSH.",
+      billingUnit: "self-hosted (Apache-2.0 or MIT)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "4 vCPU by default, or fewer if the host has fewer; resizable per sandbox",
+      maxRam: "2 GiB by default and resizable; a stopped sandbox returns its memory to the host",
+      storageLimit:
+        "20 GiB root disk by default, sparse, so only used space is taken; the disk limit does not cover writable shared directories",
+      bootTime: "Not published",
+      networkIsolation:
+        "The VM has no NIC, so even root inside can only ask the host daemon for a connection. The daemon checks the requested name, resolves it, checks the address, logs every attempt and verifies the TLS server name once the handshake starts. The threat model lists what this does not cover: data leaving through an allowed host, HTTP host names on a shared CDN address, side channels, other processes of the same user, secrets passed with -e and privileged pods on Kubernetes.",
+      operatingSystems: ["Linux x86-64 host with KVM (Linux guest)"],
+    },
+    overview:
+      "boxvm is a local development sandbox that takes the network question more seriously than most. Each sandbox is a real QEMU/KVM virtual machine with its own kernel, its root disk converted from an ordinary container image by podman, and no network device at all; the guest agent answers DNS with a made-up 198.18.1.0 and sends each TCP connection over vsock to a daemon on the host, which decides whether the name is allowed, resolves and re-checks the address, logs the attempt and confirms the TLS server name before forwarding. QEMU and virtiofsd themselves run inside bubblewrap without network, so a bug in either does not hand over the account. Around that core sit the surfaces a developer actually wants: a CLI, a web UI with an HTTP API, a terminal UI, an MCP server and plugins for Claude Code, Codex and OpenCode, editor plugins, Python and TypeScript SDKs, and deployment to a server over SSH or to Kubernetes with Helm. The honesty is equally deliberate: the project says all of its code and docs were made with AI, has no support commitment, was not audited, and its threat model names six things it does not defend. Maturity is the open question. The repository appeared on 2026-12-23 and shipped eight tags up to v0.8.0 within two days, with one star, so treat a fast-moving, unaudited implementation as the current state rather than a hardened one.",
+    keyFeatures: [
+      "Rootless QEMU/KVM microVM with its own kernel per sandbox",
+      "No network card; DNS and TCP are relayed over vsock to host-side rules",
+      "Host checks the resolved address and TLS server name for every connection",
+      "Every network attempt logged, with live allow and deny changes",
+      "Read-only, hidden or protected shared directories through virtiofsd",
+      "CLI, web UI with HTTP API, TUI, MCP server and agent and editor plugins",
+      "Disk-only snapshots and forks of a stopped sandbox, without memory or processes",
+      "Runs on a local KVM host, a remote machine over SSH, or Kubernetes",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "boxvm-quickstart.sh",
+      code: `boxvm run                       # a shell in a new sandbox, deleted when you leave
+boxvm claude                    # Claude Code on the current directory, in a sandbox
+boxvm serve                     # the web UI and HTTP API on 127.0.0.1:7777
+
+boxvm run -i python:3.13 -a @pypi -v . -- \\
+  sh -c 'pip install -q requests && python test.py'`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 3.7,
+    status: "beta",
+    alternatives: ["gondolin", "microsandbox", "ai-vault"],
+    builtOn: ["QEMU"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "egress-and-credential-isolation",
+      "sandbox-escapes-guide",
+    ],
+    createdAt: "2026-12-24",
+    updatedAt: "2026-12-24",
+  },
+  {
+    id: "aeilot-agentbox",
+    slug: "aeilot-agentbox",
+    name: "AgentBox (aeilot)",
+    description:
+      "MIT single-host Linux sandbox runtime for AI agents: persistent Groups own budgets, files and caches, Agents run in private or shared QEMU/KVM microVMs with no network card, and the host daemon handles admission, accounting and a prewarmed pool.",
+    logo: "AB",
+    logoBg: "#1E1B4B",
+    logoTextColor: "#C4B5FD",
+    website: "https://github.com/aeilot/AgentBox",
+    documentation: "https://github.com/aeilot/AgentBox/blob/main/docs/guide.md",
+    github: "https://github.com/aeilot/AgentBox",
+    githubStars: 2,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One QEMU/KVM microVM per Agent with its own kernel, run by a Rust daemon and metered with cgroup v2",
+        "The guest has no NIC, no writable host mount and no passthrough device; all profiles start offline unless the operator configures a named network",
+        "runc and gVisor are optional operator-approved runtimes inside the private VM, never instead of it",
+        "A warm pool can preboot single-use VMs; snapshot reuse is experimental and limited to one trust domain",
+        "Chromium and an X11 virtual desktop are optional operator-approved images, built separately from the host archive",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "Median private spawn 945 ms and 3.66 ms to claim a ready warm VM in one AArch64 KVM trial (project measurement)",
+      sessionLimit:
+        "Leases and idle deadlines are set per session in seconds; a parked session keeps its VM, RAM and charge until resumed, discarded or expired",
+    },
+    sdkLanguages: ["Python", "Rust", "Go", "Node.js", "C"],
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/aeilot/AgentBox",
+      verifiedAt: "2026-12-24",
+      costSummary:
+        "Free and open source under MIT, distributed as release archives and a Python wheel for x86-64 and AArch64, with no hosted service or vendor rate card. The cost is a dedicated Linux host with KVM, cgroup v2, Landlock and seccomp, plus the storage that holds unencrypted Group data.",
+      billingUnit: "self-hosted (MIT)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxVcpu: "1 vCPU in the default VM profile; operator-approved profiles can differ",
+      maxRam: "512 MiB guest memory with a 768 MiB host reservation in the default profile",
+      storageLimit:
+        "Group workspaces, named volumes and caches are stored unencrypted on the host; a leased VM's own disk is discarded unless a checkpoint is saved to the Group",
+      bootTime:
+        "Median private spawn 945 ms, warm claim 3.66 ms and replacement wait 999 ms in one AArch64 KVM trial of 20 requests per policy",
+      networkIsolation:
+        "The guest has no network card and a new private VM is offline by default; a named network can be approved by the operator for new private VMs only, and every mapped endpoint is expected to treat guest bytes as hostile. The security policy states that isolation does not cover hardware side channels, compromised administrators, kernel or VMM compromise or physical access.",
+      operatingSystems: ["Linux (x86-64 and AArch64 with KVM)"],
+    },
+    overview:
+      "AgentBox, by aeilot, is a single-host runtime that takes the project model seriously: a Group owns a budget, a workspace, named volumes and caches, and one or more Agents lease microVMs inside it so that work survives the machine. Each VM is a QEMU/KVM guest with its own kernel, no network card, no writable host mount and no passthrough device, metered by cgroup v2 and started offline unless an operator approves a named network; runc or gVisor can add a boundary inside the VM but never replace it. The daemon handles admission, accounting, a warm pool of prebooted single-use VMs, parked sessions that keep their RAM while charged, and a ledger whose unknown CPU intervals stay visible instead of being guessed. The engineering evidence is unusually strong for a two-star project: a 25-suite VM test set, release checksums and a release validator, a documented threat model, and latency trials published with raw records. It is also explicit about scope: v1.1 targets controlled deployments on dedicated Linux hosts for a single organisation, independent review and long-duration qualification are open, snapshot reuse is experimental and limited to one trust domain, Group storage is unencrypted, and GPUs and multi-host scheduling are out of scope. It is unrelated to the similarly named madarco/agentbox, 0xferrous/agent-box and TwillAI/agentbox-sdk projects.",
+    keyFeatures: [
+      "Persistent Groups that own budgets, workspaces, volumes and caches",
+      "Private or shared QEMU/KVM microVMs with no network card by default",
+      "Warm pool with single-use prewarmed VMs and 3.66 ms median claim",
+      "Snapshot reuse across Groups, experimental and limited to one trust domain",
+      "Parked sessions that retain the VM, RAM and charge until release",
+      "Named volumes that fork a dependency cache inside one Group",
+      "Clients for Python, Rust, Go, Node.js and C over a local Unix socket",
+      "cgroup v2 admission, accounting and a ledger of reservations",
+      "Operator-approved images, named networks and optional runc or gVisor",
+      "Release validator, checksums, threat model and published latency records",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "agentbox-first-run.sh",
+      code: `python3 -m venv .venv
+.venv/bin/python -m pip install --no-index ./agentbox_runtime-1.1.0-py3-none-any.whl
+. .venv/bin/activate
+export AGENTBOX_SOCKET=/run/agentbox/api.sock
+export AGENTBOX_TOKEN_FILE="$HOME/.config/agentbox/demo.key"
+
+agentbox info
+agentbox run -- python3 -c 'print(6 * 7)'`,
+    },
+    openSource: true,
+    featured: false,
+    rating: 4.1,
+    status: "beta",
+    alternatives: ["boxlite", "crateum", "gondolin"],
+    builtOn: ["QEMU"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "firecracker-vs-docker-vs-gvisor",
+      "self-hosted-vs-cloud",
+      "idle-bill-guide",
+    ],
+    createdAt: "2026-12-24",
+    updatedAt: "2026-12-24",
   },
 ];
