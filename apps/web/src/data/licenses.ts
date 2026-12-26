@@ -347,6 +347,7 @@ export const REPO_LICENSES: Record<string, string> = {
   // LICENSE-APACHE files dual-license it under the SPDX expression below.
   "rust-sandbox": "MIT OR Apache-2.0",
   sablejs: "Apache-2.0",
+  safepit: "Apache-2.0",
   sanpedro: "MIT",
   "scuba-os": "Apache-2.0",
   "sandbase-harness": "Apache-2.0",
@@ -364,6 +365,7 @@ export const REPO_LICENSES: Record<string, string> = {
   sandlock: "Apache-2.0",
   sandstorm: "Apache-2.0",
   sandswap: "NOASSERTION",
+  scuro: "Apache-2.0",
   shai: "MIT",
   "shadow-clone": "MIT",
   shuru: "Apache-2.0",
