@@ -436,6 +436,16 @@ export const REPO_LICENSES: Record<string, string> = {
   tartaros: "Apache-2.0",
   unbox: "MIT",
   wasmkernel: "MIT",
+  agentfs: "MIT",
+  "agentfront-enclave": "Apache-2.0",
+  blinkvm: "AGPL-3.0",
+  bloodjs: "MIT",
+  bloodvm: "MIT",
+  boxcrane: "MIT",
+  fcvm: "MIT",
+  jailoc: "MIT",
+  libresbx: "GPL-3.0",
+  winbelt: "MIT",
 };
 
 const LICENSE_GROUP: { group: string; test: RegExp }[] = [
