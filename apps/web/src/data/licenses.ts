@@ -426,6 +426,16 @@ export const REPO_LICENSES: Record<string, string> = {
   zerobox: "Apache-2.0",
   zipbox: "Apache-2.0",
   "zyvor-agent-sandboxes": "NOASSERTION",
+  "blood-sandbox": "MIT",
+  boxmyagent: "Apache-2.0",
+  // GitHub reports NOASSERTION; LICENSE is PolyForm Noncommercial License 1.0.0.
+  hermetarium: "PolyForm-Noncommercial-1.0.0",
+  kiln: "Apache-2.0",
+  nixvm: "MIT",
+  potluck: "Apache-2.0",
+  tartaros: "Apache-2.0",
+  unbox: "MIT",
+  wasmkernel: "MIT",
 };
 
 const LICENSE_GROUP: { group: string; test: RegExp }[] = [
