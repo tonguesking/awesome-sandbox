@@ -447,6 +447,7 @@ export const REPO_LICENSES: Record<string, string> = {
   libresbx: "GPL-3.0",
   winbelt: "MIT",
   bloodbox: "MIT",
+  tachyonvm: "MIT",
 };
 
 const LICENSE_GROUP: { group: string; test: RegExp }[] = [
