@@ -10437,4 +10437,99 @@ grov box clone snap_01j9abc --count 250 --tier burst -- pytest -q`,
     createdAt: "2026-12-29",
     updatedAt: "2026-12-29",
   },
+  {
+    id: "gpyou",
+    slug: "gpyou",
+    name: "GPYou",
+    description:
+      "Agent computers from Scheduled B.V.: a shared Ubuntu X11 desktop with Chromium, Playwright, Python, Node and Git, driven over Streamable HTTP MCP with live view, take-control, pause and a 1,280x720 screen, billed by the second.",
+    logo: "GP",
+    logoBg: "#1E1B4B",
+    logoTextColor: "#C7D2FE",
+    website: "https://gpyou.ai",
+    documentation: "https://gpyou.ai/docs",
+    productType: "commercial_saas",
+    categories: ["Cloud Computer", "AI Agent Sandbox", "Cloud Desktop"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Shared Ubuntu Linux desktop with X11 at 1280x720 and outbound network access",
+        "Isolation technology behind a computer is not documented",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      browser: true,
+      api: null,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      egressControl: null,
+      autoSleep: true,
+      webhook: null,
+    },
+    sdkLanguages: ["Python"],
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      resumeTime:
+        "Billing restarts when a paused computer is resumed; no wake latency is published",
+      sessionLimit:
+        "Auto-pause after 24 hours of continuous use or when the sandbox key reaches its shared monthly spending limit",
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://gpyou.ai/computers",
+      verifiedAt: "2026-12-29",
+      costSummary:
+        "A 2 vCPU / 4 GiB agent computer costs $0.008 per hour, metered by the second, with other sizes billed at $0.04 per vCPU-hour plus $0.01 per GiB-hour. Paused computers cost $0/hour and keep files outside /tmp for seven days by default; starting a paid computer reserves up to one hour of credit. Each top-up of $25 or more before VAT adds 100 free hours, usable on one eligible computer at a time. The service is in public beta with no published SLA.",
+      billingUnit: "per second while running; $0/hour while paused",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam: "512 to 4,096 MiB of RAM",
+      maxVcpu: "1, 2 or 4 vCPUs",
+      storageLimit:
+        "Files outside /tmp are kept for seven days after a pause by default; no separate disk size is published",
+      networkIsolation:
+        "Each computer is created with an outbound network setting the document says to review, but the docs do not describe an allowlist, firewall or the underlying isolation boundary; Scheduled B.V. warns that agent computers may run outside the EU.",
+      operatingSystems: ["Ubuntu Linux (X11, 1280x720)"],
+    },
+    overview:
+      "GPYou is an infrastructure provider for AI agents from Scheduled B.V. in Utrecht, and its agent computers are the sandbox-shaped product: a 1280x720 Ubuntu Linux desktop with X11, Chromium with Playwright, Python 3, Node and Git, reachable over a Streamable HTTP MCP endpoint at https://app.gpyou.ai/mcp with a gpy_sb_ sandbox key. The agent gets screenshot, mouse, keyboard, browser and terminal tools, while a human can open Live view, take control of the same screen and press Esc to hand it back. Computers come in 1, 2 or 4 vCPU sizes with 512 to 4,096 MiB of RAM, pause to $0 per hour, keep files outside /tmp for seven days, and auto-pause after 24 hours or when the key's shared monthly limit is reached. A Python SDK and CLI (gpyou sandbox create) sit alongside the MCP surface, and the same prepaid balance covers GPYou's separate GPU, inbox and model-gateway products. The service labels itself public beta with no SLA, does not document how a computer is isolated, and notes that computers may run outside the EU, so teams with data-residency or hostile-code requirements should verify both directly.",
+    keyFeatures: [
+      "Ubuntu X11 desktop at 1280x720 with Chromium, Playwright, Python 3, Node and Git",
+      "Streamable HTTP MCP endpoint with screenshot, mouse, keyboard, browser and terminal tools",
+      "Live view and take-control handoff of the same screen",
+      "Pause at $0/hour, seven-day file retention, auto-pause after 24 hours or at the spending limit",
+      "1 to 4 vCPUs and 512 to 4,096 MiB of RAM, billed per second",
+      "Python SDK and CLI; prepaid balance shared with GPYou's GPU and model-gateway products",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "gpyou-quickstart.sh",
+      code: `uv tool install gpyou
+gpyou signup
+gpyou sandbox create --cpus 2 --memory 4096`,
+    },
+    openSource: false,
+    featured: false,
+    status: "beta",
+    alternatives: ["e2b", "daytona"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "egress-and-credential-isolation"],
+    createdAt: "2026-12-29",
+    updatedAt: "2026-12-29",
+  },
 ];
