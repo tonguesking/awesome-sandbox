@@ -3,8 +3,8 @@ import type { Sandbox } from "../types/sandbox";
 /**
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
  * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19), issue
- * #106 (2026-12-20), issue #108 (2026-12-21), issue #118 (2026-12-24) and issue
- * #120 (2026-12-26).
+ * #106 (2026-12-20), issue #108 (2026-12-21), issue #118 (2026-12-24), issue
+ * #120 (2026-12-26) and issue #134 (2026-12-29).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -10249,5 +10249,96 @@ potluck sandbox create`,
     relatedGuideIds: ["firecracker-vs-docker-vs-gvisor", "ai-agent-sandbox-guide"],
     createdAt: "2026-12-28",
     updatedAt: "2026-12-28",
+  },
+  {
+    id: "efimera",
+    slug: "efimera",
+    name: "Efimera",
+    description:
+      "Hosted Python execution API for agents: each job boots a fresh jailed Firecracker microVM running Efimera, a C++26 unikernel with CPython 3.12 built in and no Linux guest, returns stdout and shuts down.",
+    logo: "EF",
+    logoBg: "#111827",
+    logoTextColor: "#FDE68A",
+    website: "https://utilitar.io/efimera",
+    documentation: "https://utilitar.io/efimera/docs/",
+    productType: "commercial_saas",
+    categories: ["Code Execution", "AI Agent Sandbox", "MicroVM"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "C++26 unikernel guest with CPython 3.12 linked in; Firecracker boots it directly with no Linux guest",
+        "One jailed microVM per job, driven over a private virtio-vsock connection and shut down when the job ends",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      browser: false,
+      api: true,
+      sdk: null,
+      cli: null,
+      mcp: false,
+      egressControl: false,
+      autoSleep: false,
+      webhook: null,
+    },
+    lifecycle: {
+      pauseRetains: "none",
+      sessionLimit:
+        "2 seconds of script execution including sleep and cleanup, inside a separate 5-second worker deadline that includes VM startup",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://utilitar.io/efimera",
+      costSummary:
+        "Pending audit — the hosted beta publishes no monetary price. Each account starts with 50 credits once, may use up to 10 executions per UTC day, and shares a ceiling of 100 executions per UTC day; Python errors and timeouts consume a credit, and private deployment is listed as planned, not available.",
+      billingUnit: "one credit per dispatched job",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxRam: "64 MiB of guest RAM per job, shared with the interpreter and runtime",
+      maxVcpu: "1 vCPU per job",
+      storageLimit: "No persistent disk; each job starts from the read-only guest image",
+      networkIsolation:
+        "The guest has no network access at all: the script and its output cross a private virtio-vsock connection to the worker, and the project says the beta is experimental rather than a hardened multi-tenant environment.",
+      operatingSystems: ["Efimera OS (C++26 unikernel, no Linux guest)"],
+    },
+    overview:
+      "Efimera is a hosted Python execution API from Utilitar.io aimed at agent tools and workflow steps that need to run generated Python outside the calling process. Each POST to /v1/executions carries inline source plus up to 31 string arguments; the worker boots a jailed Firecracker microVM that runs Efimera, a C++26 unikernel with CPython 3.12 linked in, and the guest returns stdout, stderr, an outcome kind and exit code before shutting down. There is no Linux guest, no Python process kept for the next request and no network interface, so a job cannot fetch packages or call external APIs; the bundled standard-library set covers json, csv, math, statistics, decimal, fractions, random, re, string, textwrap, datetime, collections, itertools, functools and array, without pip, NumPy, pandas, requests or sqlite3. A job gets 1 vCPU, 64 MiB of RAM, 2 seconds of script time and 1 MiB of combined output. The hosted service is in public beta with 50 one-time credits, a daily personal limit and a shared daily ceiling, and the project states plainly that it is not a hardened multi-tenant environment and should not receive sensitive data or production workloads; private deployment on your own infrastructure is listed as planned.",
+    keyFeatures: [
+      "One fresh Firecracker microVM per job, running a C++26 unikernel with CPython 3.12 and no Linux guest",
+      "HTTPS JSON API: inline Python plus up to 31 arguments, with stdout, stderr, outcome kind and exit code back",
+      "No guest network, no persistent disk and no reused interpreter between jobs",
+      "1 vCPU, 64 MiB RAM, 2-second script timeout, 1 MiB combined output",
+      "Standard-library modules only; no pip, NumPy, pandas, requests or sqlite3",
+      "Public beta with 50 one-time credits and daily limits; private deployment planned",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "efimera-quickstart.sh",
+      code: `printf 'Authorization: Bearer %s\\n' "$EFIMERA_TOKEN" |
+curl -sS https://efimera.utilitar.io/v1/executions \\
+  -H @- -H 'Content-Type: application/json' \\
+  -d '{"code":"print(6 * 7)","args":[]}'`,
+    },
+    openSource: false,
+    featured: false,
+    status: "beta",
+    alternatives: ["e2b", "piston"],
+    builtOn: ["Firecracker"],
+    relatedGuideIds: ["firecracker-vs-docker-vs-gvisor", "ai-agent-sandbox-guide"],
+    createdAt: "2026-12-29",
+    updatedAt: "2026-12-29",
   },
 ];
