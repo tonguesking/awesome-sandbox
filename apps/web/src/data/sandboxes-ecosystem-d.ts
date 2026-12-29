@@ -10341,4 +10341,100 @@ curl -sS https://efimera.utilitar.io/v1/executions \\
     createdAt: "2026-12-29",
     updatedAt: "2026-12-29",
   },
+  {
+    id: "grov",
+    slug: "grov",
+    name: "grov",
+    description:
+      "grov box isolated cloud sandboxes inside a Git, CI and app-hosting platform: per-millisecond billing, $0 while paused, live snapshots, clone fleets of up to 1,000, GPU and macOS-compatible tiers, CLI, HTTP API, five SDKs and MCP.",
+    logo: "GV",
+    logoBg: "#0B1020",
+    logoTextColor: "#A5F3FC",
+    website: "https://grov.sh",
+    documentation: "https://grov.sh/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Code Execution"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Isolated cloud sandboxes on ARM64 KVM hosts (c4a-highmem-96-metal, Neoverse V2, virtio-blk NVMe or zram)",
+        "The documentation calls grov box an isolated sandbox and does not name the tenant boundary (microVM, container or kernel sandbox)",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: null,
+      browser: null,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      egressControl: null,
+      autoSleep: true,
+      webhook: null,
+    },
+    sdkLanguages: ["TypeScript", "Python", "Rust", "Go", "Swift"],
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "0.03 ms median warm fork or resume and < 80 ms p50 edge auto-thaw (vendor-claimed benchmarks on production compute)",
+      sessionLimit:
+        "Clone fleets accept a per-clone TTL; no maximum lifetime is published for a persistent sandbox",
+    },
+    pricing: {
+      model: ["Subscription", "Pay as you go", "Enterprise"],
+      freeTier: false,
+      pricingUrl: "https://grov.sh/pricing",
+      verifiedAt: "2026-12-29",
+      costSummary:
+        "The grov seat plan is $19.99 per seat per month ($203.88 per year billed annually) with 10,000 pooled credits per seat; grov Cyber is $4,999 per month and Enterprise is custom. grov box bills per active millisecond and $0.00 while paused: burst 0.25 vCPU / 256 MiB $0.00018/min, nano 1 vCPU / 1 GiB $0.00060/min, small 2 vCPU / 4 GiB $0.00186/min, up to 32 vCPU / 128 GiB at $0.03100/min on ARM64. macOS-compatible tiers run $0.02 to $0.2133/min list with a 50% annual beta lock, GPUs are L4 $0.010/min, L40S $0.075/min and H100 $0.100/min, and storage overage is $0.08/GB-month for packages, $0.05/GB-month for CI cache and $0.20/GB-month archived.",
+      billingUnit: "per active millisecond; $0.00 while paused",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam: "128 GiB on Linux tiers and 512 GiB on macOS-compatible tiers",
+      maxVcpu: "32 vCPUs on Linux tiers and 64 vCPUs on macOS-compatible tiers",
+      storageLimit:
+        "32 to 256 GiB of NVMe per macOS-compatible box depending on tier; each box gets a sparse XFS overlay on a virtio-blk volume",
+      networkIsolation:
+        "Sandboxes run on KVM hosts and can be pinned to eu-only, us, apac or latam residency, with cross-residency clones refused; the docs describe per-cluster overlay networks for exo clusters but do not name the tenant isolation boundary.",
+      operatingSystems: ["Linux (arm64, x64)", "macOS-compatible"],
+    },
+    overview:
+      "grov is a Public Beta platform from Keeta, Inc., opened on 2026-12-21, that combines Git hosting, CI, code review, app hosting and isolated cloud sandboxes. The sandbox part is grov box: a CLI, an HTTP API under /grov/v1/boxes and API-key or workspace-token authentication create Linux or macOS-compatible machines that bill strictly per active millisecond and pause to $0.00. A paused box keeps its memory, auto-thaws in under 80 ms at p50 and can be snapshotted and fanned out into 1,000 clones for sharding and evals; a fork or resume is reported at a 0.03 ms median. Linux tiers run from 0.25 vCPU / 256 MiB to 32 vCPU / 128 GiB, macOS-compatible tiers reach 64 vCPU / 512 GiB, and NVIDIA L4, L40S and H100 GPUs are sold per minute. grovKit client libraries exist for TypeScript, Python, Rust, Go and Swift, an MCP endpoint is available, and agents can be connected from a desktop app or CLI. The same account also covers CI runners and hosted agents, which draw on the same credit pool. The limits worth knowing are that the platform is a beta, the docs are candid about benchmarks being vendor-run, and the isolation technology behind a box is not named, so a buyer who needs a hardware-verified boundary should ask before trusting it with hostile code.",
+    keyFeatures: [
+      "grov box sandboxes billed per active millisecond with $0.00 while paused",
+      "Live snapshots and clone fleets of 1 to 1,000 isolated copies for sharding and evals",
+      "Linux tiers from 0.25 vCPU / 256 MiB to 32 vCPU / 128 GiB and macOS-compatible tiers up to 64 vCPU / 512 GiB",
+      "NVIDIA L4, L40S and H100 GPU tiers and 1:1 MLX / exo cluster support",
+      "CLI, HTTP API, TypeScript, Python, Rust, Go and Swift SDKs, and an MCP endpoint",
+      "eu-only, us, apac and latam residency with cross-residency clone rejection",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "grov-box-quickstart.sh",
+      code: `grov box start
+grov box exec python -c "print(6 * 7)"
+grov box snapshot box_01j9k2m3 --label warm-deps
+grov box clone snap_01j9abc --count 250 --tier burst -- pytest -q`,
+    },
+    openSource: false,
+    featured: false,
+    status: "beta",
+    alternatives: ["daytona", "e2b", "modal"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide"],
+    createdAt: "2026-12-29",
+    updatedAt: "2026-12-29",
+  },
 ];
