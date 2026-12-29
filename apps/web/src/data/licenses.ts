@@ -448,6 +448,7 @@ export const REPO_LICENSES: Record<string, string> = {
   winbelt: "MIT",
   bloodbox: "MIT",
   tachyonvm: "MIT",
+  stint: "Apache-2.0",
 };
 
 const LICENSE_GROUP: { group: string; test: RegExp }[] = [

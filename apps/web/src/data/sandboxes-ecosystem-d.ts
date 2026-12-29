@@ -10532,4 +10532,96 @@ gpyou sandbox create --cpus 2 --memory 4096`,
     createdAt: "2026-12-29",
     updatedAt: "2026-12-29",
   },
+  {
+    id: "stint",
+    slug: "stint",
+    name: "Stint",
+    description:
+      "Apache-2.0 headless browser engine in Rust with V8 and no Chromium: returns text, HTML, Markdown, JSON or images, and speaks CDP, a WebDriver subset and MCP so Playwright, Puppeteer, Selenium and agents can drive it.",
+    logo: "ST",
+    logoBg: "#17323A",
+    logoTextColor: "#FDE68A",
+    website: "https://vdsd82.github.io/stint/",
+    documentation: "https://github.com/vdsd82/stint#readme",
+    github: "https://github.com/vdsd82/stint",
+    githubStars: 21,
+    productType: "runtime_engine",
+    categories: ["Browser Sandbox", "AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: false,
+      docker: false,
+      gvisor: false,
+      other: [
+        "Purpose-built Rust browser engine with V8 JavaScript and native canvas, IndexedDB and Web Crypto support; no Chromium inside",
+        "CDP server (stint cdp), a WebDriver subset (stint serve) and an MCP server (stint mcp) around the same engine",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      browser: true,
+      api: true,
+      sdk: null,
+      cli: true,
+      mcp: true,
+      egressControl: null,
+      autoSleep: false,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "usage_metered",
+      pauseRetains: "none",
+      sessionLimit:
+        "Per-load time, script-time and byte budgets; each tab keeps its own V8 isolate",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://github.com/vdsd82/stint",
+      verifiedAt: "2026-12-29",
+      costSummary:
+        "Free and open source under Apache-2.0, with prebuilt binaries for Linux x86_64 and aarch64 and macOS, or a local Rust build; the project accepts donations and publishes no paid tier or hosted service.",
+      billingUnit: "self-hosted (Apache-2.0)",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "Pages run in a purpose-built browser process, not a VM, and each tab gets its own V8 isolate with nothing written to disk; the README tells operators to run untrusted pages under an operating system memory limit because the process is not itself a sandbox.",
+      operatingSystems: ["Linux (x86_64, aarch64)", "macOS 15 and later"],
+    },
+    overview:
+      "Stint is a headless browser engine written in Rust for scripts, crawlers and AI agents that need the page rather than the window. It loads a URL, runs the page's JavaScript in V8, and returns text, HTML, Markdown, JSON, a screenshot or a PDF, with native canvas, IndexedDB and Web Crypto support and no Chromium in the download. The same engine is exposed through several interfaces: a CLI (stint fetch, query, eval, screenshot, api), a CDP server that Playwright and Puppeteer can attach to, a WebDriver subset for Selenium and curl, and an MCP server with eleven tools. Every load carries a wall-clock, script-time and byte budget, page JavaScript can be stopped without losing the partial result, and state is kept in memory rather than written to disk. A vendor-run benchmark on 29 local pages reports a 12.8 ms median page and 893 ms total, against 1,205 ms for Lightpanda and 16,081 ms for headless Chrome, and it is explicit that this measures cold launches on local fixtures rather than rendering fidelity. Stint is young: it shipped v0.1.0 on 2026-12-28, documents an incomplete CSS, WebGL and module surface, and does not provide a process sandbox, so it is an agent browser tool rather than a containment boundary.",
+    keyFeatures: [
+      "Rust browser engine with V8 JavaScript and no Chromium dependency",
+      "Returns text, HTML, Markdown, JSON, screenshots and PDFs",
+      "CDP server for Playwright and Puppeteer plus a WebDriver subset for Selenium and curl",
+      "MCP server so Claude Code, Antigravity and other clients can drive it",
+      "Per-load time, script and byte budgets that still return partial output",
+      "stint api lists the requests a page makes and writes a client for them",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "stint-quickstart.sh",
+      code: `curl -fsSL "https://github.com/vdsd82/stint/releases/latest/download/stint-aarch64-apple-darwin.tar.gz" | tar -xz
+export PATH="$PWD/stint-aarch64-apple-darwin:$PATH"
+stint fetch https://example.com
+stint mcp`,
+    },
+    openSource: true,
+    featured: false,
+    status: "beta",
+    alternatives: ["lightpanda", "browserbase"],
+    builtOn: ["V8"],
+    relatedGuideIds: ["sandbox-escapes-guide", "ai-agent-sandbox-guide"],
+    createdAt: "2026-12-29",
+    updatedAt: "2026-12-29",
+  },
 ];
