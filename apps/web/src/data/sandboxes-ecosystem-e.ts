@@ -35,6 +35,7 @@ export const ECOSYSTEM_SANDBOXES_E: Sandbox[] = [
       other: [
         "Each sandbox is a microVM with its own kernel that boots an OCI image from Docker Hub, GitHub Container Registry or Google's registries; the vendor does not name the hypervisor",
         "Controls are enforced outside the guest, so code inside cannot turn them off",
+        "State lasts only as long as the sandbox: there is no persistent volume, but a sandbox can be paused with memory intact or forked; the vendor sells enterprise deployments on the customer's own cloud",
       ],
     },
     deployment: {
@@ -43,7 +44,7 @@ export const ECOSYSTEM_SANDBOXES_E: Sandbox[] = [
       byoc: true,
     },
     capabilities: {
-      persistent: true,
+      persistent: false,
       snapshot: false,
       fork: true,
       gpu: false,
@@ -85,7 +86,7 @@ export const ECOSYSTEM_SANDBOXES_E: Sandbox[] = [
       operatingSystems: ["Linux guest from any public OCI image"],
     },
     overview:
-      "GlassBox is the sandbox product of ByteHooks, a vendor that also sells agent and model benchmarks. A sandbox is a microVM booted from an OCI image, with its own kernel, 1 to 8 vCPUs and 128 to 16,384 MiB of memory, created from a console at platform.bytehooks.com, a JSON HTTP API at glassbox-api.bytehooks.com/glassbox or the TypeScript, Rust and Go SDKs, with a bearer API key. Commands run through exec and streamed exec as an unprivileged user unless the sandbox was created as root; files can be listed, read and written up to 16 MiB per upload; and the network policy can be replaced while the sandbox runs, with a list of the connections it blocked. Three controls sit outside the guest: egress rules, read-only paths and hidden paths removed from the image before boot, so code inside cannot disable them. Activity capture is optional and records the process tree with exit codes and peak memory, file reads and writes, outbound and listening connections, HTTPS requests and LLM calls with model and token counts, retrievable as JSON or as OTLP traces sent to an OpenTelemetry endpoint. Pause suspends the VM with its memory and running processes kept and bills memory only, and a sandbox created as forkable can be forked into an exact copy that starts from the same memory and files on the same host. Limits: a sandbox cannot be restarted once removed; there is no published snapshot beyond pause and fork; GPU, desktop and browser workloads are sold as separate ByteHooks products, AIDex and Webnomads, rather than GlassBox options; and the vendor names neither the hypervisor nor a storage limit.",
+      "GlassBox is the sandbox product of ByteHooks, a vendor that also sells agent and model benchmarks. A sandbox is a microVM booted from an OCI image, with its own kernel, 1 to 8 vCPUs and 128 to 16,384 MiB of memory, created from a console at platform.bytehooks.com, a JSON HTTP API at glassbox-api.bytehooks.com/glassbox or the TypeScript, Rust and Go SDKs, with a bearer API key. Commands run through exec and streamed exec as an unprivileged user unless the sandbox was created as root; files can be listed, read and written up to 16 MiB per upload; and the network policy can be replaced while the sandbox runs, with a list of the connections it blocked. Three controls sit outside the guest: egress rules, read-only paths and hidden paths removed from the image before boot, so code inside cannot disable them. Activity capture is optional and records the process tree with exit codes and peak memory, file reads and writes, outbound and listening connections, HTTPS requests and LLM calls with model and token counts, retrievable as JSON or as OTLP traces sent to an OpenTelemetry endpoint. Pause suspends the VM with its memory and running processes kept and bills memory only, and a sandbox created as forkable can be forked into an exact copy that starts from the same memory and files on the same host. Limits: a sandbox cannot be restarted once removed and takes its files with it, so there is no persistent volume; there is no snapshot beyond pause and fork; GPU, desktop and browser workloads are sold as separate ByteHooks products, AIDex and Webnomads, rather than GlassBox options; enterprise deployments on the customer's own cloud are quoted on contact; and the vendor names neither the hypervisor nor a storage limit.",
     keyFeatures: [
       "A microVM with its own kernel per sandbox, booted from any public Docker Hub, GHCR or Google registry image",
       "Egress modes public, allowlist or none, with private ranges and metadata endpoints always blocked",
