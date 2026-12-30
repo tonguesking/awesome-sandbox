@@ -126,4 +126,131 @@ curl -s -X DELETE -H "$AUTH" $API/sandboxes/$ID`,
     createdAt: "2026-12-30",
     updatedAt: "2026-12-30",
   },
+  {
+    id: "openpangu-sandbox-system",
+    slug: "openpangu-sandbox-system",
+    name: "openPangu Sandbox System",
+    description:
+      "Apache-2.0 unified sandbox execution platform for multiple Kubernetes clusters: one control plane plus worker clusters run Linux containers on x86, arm64 and Ascend NPU, Firecracker microVMs, Windows sandboxes and OpenHarmony emulators behind a project-scoped API key, with lease TTLs, runtime warm pools and a Python SDK that also speaks an E2B-style facade.",
+    logo: "OP",
+    logoBg: "#111827",
+    logoTextColor: "#F87171",
+    website: "https://gitcode.com/openpangu/openPangu-sandbox-system",
+    documentation: "https://gitcode.com/openpangu/openPangu-sandbox-system/blob/main/README_EN.md",
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: true,
+      docker: true,
+      gvisor: false,
+      other: [
+        "Linux container sandboxes on x86 or arm64 Kubernetes workers, with an Ascend NPU variant (required_accelerator) scheduled through device plugins",
+        "Firecracker microVM sandboxes on x86-only workers that expose KVM, run through an AgentENV sandbox cluster and using only the platform's built-in system disk",
+        "Windows sandbox guests driven by a Go guest agent, and OpenHarmony emulator sandboxes with VNC and HDC channels",
+        "Signed data-plane routes: the control plane issues a route credential and the worker's cluster ingress forwards requests to the sandbox agent",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: null,
+      autoSleep: true,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      sessionLimit:
+        "Per-sandbox lease TTL in seconds, renewed by the SDK's lease renewal call and reclaimed by the control plane when it expires",
+    },
+    sdkLanguages: ["Python"],
+    pricing: {
+      model: ["Open Source (Apache-2.0)"],
+      freeTier: true,
+      pricingUrl: "https://gitcode.com/openpangu/openPangu-sandbox-system/blob/main/LICENSE",
+      verifiedAt: "2026-12-30",
+      costSummary:
+        "Apache-2.0 and free to self-host; there is no hosted service or vendor rate card. The cost is the Kubernetes clusters behind it, including worker nodes that expose /dev/kvm for the Firecracker microVM, Windows and OpenHarmony sandbox runtimes, plus the container registry, Harbor with Rook-Ceph storage bundle, observability stack and operator time. Configurable per-project quotas are enforced by the control plane through the project API key.",
+      billingUnit: "your own Kubernetes clusters",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam:
+        "Set per sandbox template as Kubernetes memory requests and limits, e.g. 2Gi to 4Gi in the shipped example",
+      maxVcpu:
+        "Set per sandbox template as Kubernetes CPU requests and limits, e.g. 1 to 2 in the shipped example",
+      storageLimit:
+        "Persistent volumes and SFS Turbo shares per worker cluster; snapshots capture only the container writable layer",
+      networkIsolation:
+        "Each worker cluster applies sandbox namespace NetworkPolicy; the project documents signed route verification, per-project API keys and quotas and project-level authentication as the access controls, and lists finer worker ingress authentication and multi-tenant namespace rules as still to be completed.",
+      operatingSystems: [
+        "Linux containers (x86-64, arm64, Ascend NPU)",
+        "Linux microVM guests on Firecracker",
+        "Windows",
+        "OpenHarmony emulator",
+      ],
+    },
+    overview:
+      "openPangu-sandbox-system is Huawei's openPangu take on a multi-tenant agent sandbox: rather than one runtime, it is a control plane and data plane for sandboxes across many Kubernetes clusters. The main cluster runs the controlplane and an OpenResty gateway for sandbox lifecycle, cluster onboarding and capability discovery, placement, signed route issuance, authentication, quotas and state; each worker cluster runs a cluster ingress and the sandbox workloads, registers through a kubeconfig, and receives traffic on routes the control plane signs. Four sandbox kinds share one chain from SDK to control plane, ingress, sandbox agent and runtime: Linux containers on x86, arm64 and Ascend NPU workers, Firecracker microVMs on x86 workers with KVM, Windows guests through a Go guest agent, and OpenHarmony emulators with VNC and HDC. The Python package, published as omni_env_sdk because the identifiers predate the rename, covers synchronous and asynchronous create, wait-ready, exec, streaming exec, background handles, file read, write, upload and download, TCP tunnels and container filesystem snapshots, and also ships an E2B-style AsyncSandbox facade. Operational features include project-scoped X-API-Key authentication with quotas, lease TTL renewal and garbage collection, runtime warm pools and image prewarming, and bundled observability, BuildKit image building and Harbor with Rook-Ceph. It is a platform to deploy, not a service to sign up for: the quick deployment guide expects kubectl, Helm and a kind or real Kubernetes cluster, microVM, Windows and emulator runtimes need /dev/kvm on the worker nodes, and the project's own roadmap still lists full Windows chain closure, worker ingress authentication and multi-tenant isolation rules. There is no GitHub mirror, so the repository lives on GitCode and its English README is the documentation source.",
+    keyFeatures: [
+      "One control plane governing sandboxes across many worker Kubernetes clusters through signed routes",
+      "Linux container sandboxes on x86, arm64 and Ascend NPU workers",
+      "Firecracker microVM sandboxes on KVM-enabled x86 workers, using AgentENV sandbox clusters",
+      "Windows sandbox guests through an injected Go guest agent, and OpenHarmony emulator sandboxes with VNC and HDC",
+      "Project-scoped X-API-Key authentication and quotas with lease TTL renewal and reclamation",
+      "Runtime warm pools and image prewarming",
+      "Python SDK omni_env_sdk with sync and async facades, streaming exec, file transfer, TCP tunnels and snapshots",
+      "E2B-style AsyncSandbox compatibility facade over the platform API",
+      "Bundled observability stack, BuildKit image builder and Harbor + Rook-Ceph deployment bundle",
+    ],
+    sampleCode: {
+      language: "python",
+      filename: "openpangu_quickstart.py",
+      code: `import asyncio
+from env_sdk import create_sandbox, close_sandbox
+
+
+async def main():
+    client = await create_sandbox(
+        template_name="x86_cpu",
+        path="config.yaml",
+        sandbox_id_prefix="quickstart",
+        wait_until_ready=True,
+    )
+    try:
+        print("sandbox_id:", client.sandbox_id)
+        print(client.exec_command("echo hello-openPangu-sandbox-system"))
+        client.write_file(remote_path="workdir/hello.txt", content="hello")
+        print(client.read_file(remote_path="workdir/hello.txt"))
+    finally:
+        await close_sandbox(client=client)
+
+
+asyncio.run(main())`,
+    },
+    openSource: true,
+    featured: false,
+    status: "beta",
+    alternatives: ["e2b", "opensandbox", "coder"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "how-to-build-agent-environment",
+    ],
+    createdAt: "2026-12-30",
+    updatedAt: "2026-12-30",
+  },
 ];
