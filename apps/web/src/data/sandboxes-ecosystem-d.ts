@@ -3,8 +3,8 @@ import type { Sandbox } from "../types/sandbox";
 /**
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
  * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19), issue
- * #106 (2026-12-20), issue #108 (2026-12-21), issue #118 (2026-12-24) and issue
- * #120 (2026-12-26).
+ * #106 (2026-12-20), issue #108 (2026-12-21), issue #118 (2026-12-24), issue
+ * #120 (2026-12-26) and issue #134 (2026-12-29).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -10249,5 +10249,363 @@ potluck sandbox create`,
     relatedGuideIds: ["firecracker-vs-docker-vs-gvisor", "ai-agent-sandbox-guide"],
     createdAt: "2026-12-28",
     updatedAt: "2026-12-28",
+  },
+  {
+    id: "efimera",
+    slug: "efimera",
+    name: "Efimera",
+    description:
+      "Hosted Python execution API for agents: each job boots a fresh jailed Firecracker microVM running Efimera, a C++26 unikernel with CPython 3.12 built in and no Linux guest, returns stdout and shuts down.",
+    logo: "EF",
+    logoBg: "#111827",
+    logoTextColor: "#FDE68A",
+    website: "https://utilitar.io/efimera",
+    documentation: "https://utilitar.io/efimera/docs/",
+    productType: "commercial_saas",
+    categories: ["Code Execution", "AI Agent Sandbox", "MicroVM"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "C++26 unikernel guest with CPython 3.12 linked in; Firecracker boots it directly with no Linux guest",
+        "One jailed microVM per job, driven over a private virtio-vsock connection and shut down when the job ends",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: null,
+      browser: null,
+      api: true,
+      sdk: null,
+      cli: null,
+      mcp: null,
+      egressControl: false,
+      autoSleep: null,
+      webhook: null,
+    },
+    lifecycle: {
+      pauseRetains: "none",
+      sessionLimit:
+        "2 seconds of script execution including sleep and cleanup, inside a separate 5-second worker deadline that includes VM startup",
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://utilitar.io/efimera",
+      costSummary:
+        "Pending audit — the hosted beta publishes no monetary price. Each account starts with 50 credits once, may use up to 10 executions per UTC day, and shares a ceiling of 100 executions per UTC day; Python errors and timeouts consume a credit, and private deployment is listed as planned, not available.",
+      billingUnit: "one credit per dispatched job",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      maxRam: "64 MiB of guest RAM per job, shared with the interpreter and runtime",
+      maxVcpu: "1 vCPU per job",
+      storageLimit: "No persistent disk; each job starts from the read-only guest image",
+      networkIsolation:
+        "The guest has no network access at all: the script and its output cross a private virtio-vsock connection to the worker, and the project says the beta is experimental rather than a hardened multi-tenant environment.",
+      operatingSystems: ["Efimera OS (C++26 unikernel, no Linux guest)"],
+    },
+    overview:
+      "Efimera is a hosted Python execution API from Utilitar.io aimed at agent tools and workflow steps that need to run generated Python outside the calling process. Each POST to /v1/executions carries inline source plus up to 31 string arguments; the worker boots a jailed Firecracker microVM that runs Efimera, a C++26 unikernel with CPython 3.12 linked in, and the guest returns stdout, stderr, an outcome kind and exit code before shutting down. There is no Linux guest, no Python process kept for the next request and no network interface, so a job cannot fetch packages or call external APIs; the bundled standard-library set covers json, csv, math, statistics, decimal, fractions, random, re, string, textwrap, datetime, collections, itertools, functools and array, without pip, NumPy, pandas, requests or sqlite3. A job gets 1 vCPU, 64 MiB of RAM, 2 seconds of script time and 1 MiB of combined output. The hosted service is in public beta with 50 one-time credits, a daily personal limit and a shared daily ceiling, and the project states plainly that it is not a hardened multi-tenant environment and should not receive sensitive data or production workloads; private deployment on your own infrastructure is listed as planned.",
+    keyFeatures: [
+      "One fresh Firecracker microVM per job, running a C++26 unikernel with CPython 3.12 and no Linux guest",
+      "HTTPS JSON API: inline Python plus up to 31 arguments, with stdout, stderr, outcome kind and exit code back",
+      "No guest network, no persistent disk and no reused interpreter between jobs",
+      "1 vCPU, 64 MiB RAM, 2-second script timeout, 1 MiB combined output",
+      "Standard-library modules only; no pip, NumPy, pandas, requests or sqlite3",
+      "Public beta with 50 one-time credits and daily limits; private deployment planned",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "efimera-quickstart.sh",
+      code: `printf 'Authorization: Bearer %s\\n' "$EFIMERA_TOKEN" |
+curl -sS https://efimera.utilitar.io/v1/executions \\
+  -H @- -H 'Content-Type: application/json' \\
+  -d '{"code":"print(6 * 7)","args":[]}'`,
+    },
+    openSource: false,
+    featured: false,
+    status: "beta",
+    alternatives: ["e2b", "piston"],
+    builtOn: ["Firecracker"],
+    relatedGuideIds: ["firecracker-vs-docker-vs-gvisor", "ai-agent-sandbox-guide"],
+    createdAt: "2026-12-29",
+    updatedAt: "2026-12-29",
+  },
+  {
+    id: "grov",
+    slug: "grov",
+    name: "grov",
+    description:
+      "grov box isolated cloud sandboxes inside a Git, CI and app-hosting platform: per-millisecond billing, $0 while paused, live snapshots, clone fleets of up to 1,000, GPU and macOS-compatible tiers, CLI, HTTP API, five SDKs and MCP.",
+    logo: "GV",
+    logoBg: "#0B1020",
+    logoTextColor: "#A5F3FC",
+    website: "https://grov.sh",
+    documentation: "https://grov.sh/docs",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "Cloud Computer", "Code Execution"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Isolated cloud sandboxes on ARM64 KVM hosts (c4a-highmem-96-metal, Neoverse V2, virtio-blk NVMe or zram)",
+        "The documentation calls grov box an isolated sandbox and does not name the tenant boundary (microVM, container or kernel sandbox)",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: true,
+      fork: true,
+      gpu: true,
+      desktop: null,
+      browser: null,
+      api: true,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      egressControl: null,
+      autoSleep: true,
+      webhook: null,
+    },
+    sdkLanguages: ["TypeScript", "Python", "Rust", "Go", "Swift"],
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "memory",
+      resumeTime:
+        "0.03 ms median warm fork or resume and < 80 ms p50 edge auto-thaw (vendor-claimed benchmarks on production compute)",
+      sessionLimit:
+        "Clone fleets accept a per-clone TTL; no maximum lifetime is published for a persistent sandbox",
+    },
+    pricing: {
+      model: ["Subscription", "Pay as you go", "Enterprise"],
+      freeTier: false,
+      pricingUrl: "https://grov.sh/pricing",
+      verifiedAt: "2026-12-29",
+      costSummary:
+        "The grov seat plan is $19.99 per seat per month ($203.88 per year billed annually) with 10,000 pooled credits per seat; grov Cyber is $4,999 per month and Enterprise is custom. grov box bills per active millisecond and $0.00 while paused: burst 0.25 vCPU / 256 MiB $0.00018/min, nano 1 vCPU / 1 GiB $0.00060/min, small 2 vCPU / 4 GiB $0.00186/min, up to 32 vCPU / 128 GiB at $0.03100/min on ARM64. macOS-compatible tiers run $0.02 to $0.2133/min list with a 50% annual beta lock, GPUs are L4 $0.010/min, L40S $0.075/min and H100 $0.100/min, and storage overage is $0.08/GB-month for packages, $0.05/GB-month for CI cache and $0.20/GB-month archived.",
+      billingUnit: "per active millisecond; $0.00 while paused",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam: "128 GiB on Linux tiers and 512 GiB on macOS-compatible tiers",
+      maxVcpu: "32 vCPUs on Linux tiers and 64 vCPUs on macOS-compatible tiers",
+      storageLimit:
+        "32 to 256 GiB of NVMe per macOS-compatible box depending on tier; each box gets a sparse XFS overlay on a virtio-blk volume",
+      networkIsolation:
+        "Sandboxes run on KVM hosts and can be pinned to eu-only, us, apac or latam residency, with cross-residency clones refused; the docs describe per-cluster overlay networks for exo clusters but do not name the tenant isolation boundary.",
+      operatingSystems: ["Linux (arm64, x64)", "macOS-compatible"],
+    },
+    overview:
+      "grov is a Public Beta platform from Keeta, Inc., opened on 2026-12-21, that combines Git hosting, CI, code review, app hosting and isolated cloud sandboxes. The sandbox part is grov box: a CLI, an HTTP API under /grov/v1/boxes and API-key or workspace-token authentication create Linux or macOS-compatible machines that bill strictly per active millisecond and pause to $0.00. A paused box keeps its memory, auto-thaws in under 80 ms at p50 and can be snapshotted and fanned out into 1,000 clones for sharding and evals; a fork or resume is reported at a 0.03 ms median. Linux tiers run from 0.25 vCPU / 256 MiB to 32 vCPU / 128 GiB, macOS-compatible tiers reach 64 vCPU / 512 GiB, and NVIDIA L4, L40S and H100 GPUs are sold per minute. grovKit client libraries exist for TypeScript, Python, Rust, Go and Swift, an MCP endpoint is available, and agents can be connected from a desktop app or CLI. The same account also covers CI runners and hosted agents, which draw on the same credit pool. The limits worth knowing are that the platform is a beta, the docs are candid about benchmarks being vendor-run, and the isolation technology behind a box is not named, so a buyer who needs a hardware-verified boundary should ask before trusting it with hostile code.",
+    keyFeatures: [
+      "grov box sandboxes billed per active millisecond with $0.00 while paused",
+      "Live snapshots and clone fleets of 1 to 1,000 isolated copies for sharding and evals",
+      "Linux tiers from 0.25 vCPU / 256 MiB to 32 vCPU / 128 GiB and macOS-compatible tiers up to 64 vCPU / 512 GiB",
+      "NVIDIA L4, L40S and H100 GPU tiers and 1:1 MLX / exo cluster support",
+      "CLI, HTTP API, TypeScript, Python, Rust, Go and Swift SDKs, and an MCP endpoint",
+      "eu-only, us, apac and latam residency with cross-residency clone rejection",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "grov-box-quickstart.sh",
+      code: `grov box start
+grov box exec python -c "print(6 * 7)"
+grov box snapshot box_01j9k2m3 --label warm-deps
+grov box clone snap_01j9abc --count 250 --tier burst -- pytest -q`,
+    },
+    openSource: false,
+    featured: false,
+    status: "beta",
+    alternatives: ["daytona", "e2b", "modal"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide"],
+    createdAt: "2026-12-29",
+    updatedAt: "2026-12-29",
+  },
+  {
+    id: "gpyou",
+    slug: "gpyou",
+    name: "GPYou",
+    description:
+      "Agent computers from Scheduled B.V.: an Ubuntu X11 desktop with Chromium, Playwright, Python, Node and Git, driven over Streamable HTTP MCP with live view, take-control, pause and a 1280x720 screen, billed by the second.",
+    logo: "GP",
+    logoBg: "#1E1B4B",
+    logoTextColor: "#C7D2FE",
+    website: "https://gpyou.ai",
+    documentation: "https://gpyou.ai/docs",
+    productType: "commercial_saas",
+    categories: ["Cloud Computer", "AI Agent Sandbox", "Cloud Desktop"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Ubuntu Linux desktop with X11 at 1280x720 and outbound network access",
+        "Isolation technology behind a computer is not documented",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: false,
+      desktop: true,
+      browser: true,
+      api: null,
+      sdk: true,
+      cli: true,
+      mcp: true,
+      egressControl: null,
+      autoSleep: true,
+      webhook: null,
+    },
+    sdkLanguages: ["Python"],
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "Auto-pause after 24 hours of continuous use or when the sandbox key reaches its shared monthly spending limit",
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://gpyou.ai/computers",
+      verifiedAt: "2026-12-29",
+      costSummary:
+        "A 2 vCPU / 4 GiB agent computer costs $0.008 per hour, metered by the second, with other sizes billed at $0.04 per vCPU-hour plus $0.01 per GiB-hour. Paused computers cost $0/hour and keep files outside /tmp for seven days by default; starting a paid computer reserves up to one hour of credit. Each top-up of $25 or more before VAT adds 100 free hours, usable on one eligible computer at a time. The service is in public beta with no published SLA.",
+      billingUnit: "per second while running; $0/hour while paused",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam: "512 to 4,096 MiB of RAM",
+      maxVcpu: "1, 2 or 4 vCPUs",
+      storageLimit:
+        "Files outside /tmp are kept for seven days after a pause by default; no separate disk size is published",
+      networkIsolation:
+        "Computers have outbound network access; the documentation reviewed does not describe the underlying isolation boundary; Scheduled B.V. warns that agent computers may run outside the EU.",
+      operatingSystems: ["Ubuntu Linux (X11, 1280x720)"],
+    },
+    overview:
+      "GPYou is an infrastructure provider for AI agents from Scheduled B.V. in Utrecht, and its agent computers are the sandbox-shaped product: a 1280x720 Ubuntu Linux desktop with X11, Chromium with Playwright, Python 3, Node and Git, reachable over a Streamable HTTP MCP endpoint at https://app.gpyou.ai/mcp with a gpy_sb_ sandbox key. The agent gets screenshot, mouse, keyboard, browser and terminal tools, while a human can open Live view, take control of the same screen and press Esc to hand it back. Computers come in 1, 2 or 4 vCPU sizes with 512 to 4,096 MiB of RAM, pause to $0 per hour, keep files outside /tmp for seven days, and auto-pause after 24 hours or when the key's shared monthly limit is reached. A Python SDK and CLI (gpyou sandbox create) sit alongside the MCP surface, and the same prepaid balance covers GPYou's separate GPU, inbox and model-gateway products. The service labels itself public beta with no SLA, does not document how a computer is isolated, and notes that computers may run outside the EU, so teams with data-residency or hostile-code requirements should verify both directly.",
+    keyFeatures: [
+      "Ubuntu X11 desktop at 1280x720 with Chromium, Playwright, Python 3, Node and Git",
+      "Streamable HTTP MCP endpoint with screenshot, mouse, keyboard, browser and terminal tools",
+      "Live view and take-control handoff of the same screen",
+      "Pause at $0/hour, seven-day file retention, auto-pause after 24 hours or at the spending limit",
+      "1 to 4 vCPUs and 512 to 4,096 MiB of RAM, billed per second",
+      "Python SDK and CLI; prepaid balance shared with GPYou's GPU and model-gateway products",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "gpyou-quickstart.sh",
+      code: `uv tool install gpyou
+gpyou signup
+gpyou sandbox create --cpus 2 --memory 4096`,
+    },
+    openSource: false,
+    featured: false,
+    status: "beta",
+    alternatives: ["e2b", "daytona"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "egress-and-credential-isolation"],
+    createdAt: "2026-12-29",
+    updatedAt: "2026-12-29",
+  },
+  {
+    id: "clotainer",
+    slug: "clotainer",
+    name: "clotainer",
+    description:
+      "macOS app that runs VS Code, the terminal and coding agents in a separate sandbox per Git project and worktree, choosing between macOS sandbox-exec, an Apple container microVM, a Tart macOS VM or no sandbox.",
+    logo: "CL",
+    logoBg: "#1F2937",
+    logoTextColor: "#A7F3D0",
+    website: "https://grails.de/clotainer/",
+    documentation: "https://grails.de/clotainer/sandbox/",
+    github: "https://github.com/cgrail/clotainer",
+    githubStars: 2,
+    productType: "source_available",
+    categories: ["AI Agent Sandbox", "Self-hosted"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "Mac Sandbox mode uses the macOS sandbox (sandbox-exec) with a per-project home folder",
+        "Container mode uses Apple's container tool, a Linux microVM with an optional read-only root and no Linux capabilities for the dev user",
+        "VM mode runs a Tart-backed macOS 26 or 27 guest with a host-only network when network access is limited",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: null,
+      browser: null,
+      api: null,
+      sdk: null,
+      cli: null,
+      mcp: null,
+      egressControl: true,
+      autoSleep: null,
+      webhook: null,
+    },
+    pricing: {
+      model: ["Free Tier"],
+      freeTier: true,
+      pricingUrl: "https://grails.de/clotainer/",
+      costSummary:
+        "Pending audit — the app is distributed as a free .dmg download for Apple silicon macOS 26 or later, and the site publishes no price, paid tier or license terms.",
+      billingUnit: "free local macOS app (Pending audit)",
+      transparency: "unverified",
+    },
+    techSpecs: {
+      networkIsolation:
+        "The container sees only its project folder and, with Network Access set to Limited, reaches only hosts listed in allowed-hosts.txt, the project's network settings and github.com when the GitHub CLI is signed in; the default Mac Sandbox has no firewall and reaches all hosts.",
+      operatingSystems: ["macOS 26 or later (Apple silicon only)"],
+    },
+    overview:
+      "clotainer is a macOS application that gives each Git project and each worktree its own sandbox containing VS Code, a terminal and coding agents such as Claude Code. The sandbox card for a folder chooses between four boundaries: Mac Sandbox, the default, which runs programs under the macOS sandbox (sandbox-exec) with a separate home folder, read-only access to installed tools and no access to personal files, other projects or the Keychain; Container, which uses Apple's free container tool to run a Linux microVM where the editor and agent run as an unprivileged user without Linux capabilities, see only the project folder and can be limited to an allowlist of hosts; macOS VM, a Tart-backed macOS 26 or 27 guest used for Xcode-style builds; and Mac, the unsandboxed option. Containers get Debian 12 or 13, Ubuntu 24.04 or 26.04, with Node, pnpm, Python, Java, Maven, Gradle and Make installed at chosen versions, and Claude Code is preinstalled. GitHub access is either the existing gh sign-in or a per-worktree deploy key that can fetch and push only its own repository. Limitations: it is a new project (created 2026-12-28, v0.14.0), it runs only on Apple silicon with macOS 26 or later, the public repository has no license file so the source is not open source, and containers and Mac Sandboxes share the Claude Code sign-in.",
+    keyFeatures: [
+      "One sandbox and one VS Code window per Git project and worktree",
+      "Mac Sandbox mode under sandbox-exec that hides personal files, other projects and the Keychain",
+      "Container mode on Apple's container tool, with an optional read-only root, no capabilities and an optional host allowlist",
+      "macOS VM mode backed by Tart for builds that need Xcode",
+      "Per-worktree GitHub deploy key that can reach only its own repository",
+      "Claude Code preinstalled in containers, sharing one sign-in across sandboxes",
+    ],
+    openSource: false,
+    featured: false,
+    status: "beta",
+    alternatives: ["ai-vault", "straddle"],
+    builtOn: ["Apple container", "Tart"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "sandbox-escapes-guide"],
+    createdAt: "2026-12-29",
+    updatedAt: "2026-12-29",
   },
 ];
