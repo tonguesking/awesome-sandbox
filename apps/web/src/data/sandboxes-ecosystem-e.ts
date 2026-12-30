@@ -253,4 +253,104 @@ asyncio.run(main())`,
     createdAt: "2026-12-30",
     updatedAt: "2026-12-30",
   },
+  {
+    id: "polaris",
+    slug: "polaris",
+    name: "Polaris",
+    description:
+      "Cloud coding-agent workspace from plrs.sh: every session gets a separate Linux virtual machine with a terminal, browser, desktop, previews and SSH, driven by Claude Code, Codex, Antigravity or Pi on the user's own subscription or API key, going to sleep free when idle and billed per second of awake machine time from a monthly usage allowance.",
+    logo: "PO",
+    logoBg: "#1E1B4B",
+    logoTextColor: "#A5B4FC",
+    website: "https://plrs.sh",
+    documentation: "https://plrs.sh/docs",
+    productType: "commercial_saas",
+    categories: ["Cloud Computer", "AI Agent Sandbox", "Cloud Desktop"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: false,
+      other: [
+        "Each Machine is a separate virtual machine with its own files, processes and memory; the vendor does not name the hypervisor",
+        "Runs on AWS in the USA (mostly Oregon); EU hosting is stated as in progress",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: null,
+      fork: false,
+      gpu: false,
+      desktop: true,
+      mobile: false,
+      browser: true,
+      egressControl: false,
+      autoSleep: true,
+      api: false,
+      sdk: false,
+      cli: true,
+      mcp: null,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "No published session cap; a Machine sleeps about 5 minutes after the agent finishes and sleeps for free, with files intact",
+    },
+    pricing: {
+      model: ["Subscription", "Pay as you go"],
+      freeTier: true,
+      pricingUrl: "https://plrs.sh/pricing",
+      verifiedAt: "2026-12-30",
+      costSummary:
+        "Plans are monthly subscriptions that include an equal amount of usage: Pro $20, Pro Plus $50, Power $100 and Max $200 a month plus tax, each with $20, $50, $100 or $200 of machine time included and a limit of 5, 8, 12 or 20 awake Standard Machines. A Standard machine (4 CPU, 16 GB RAM, 128 GB disk) costs $0.40 an hour awake, Large (8 CPU, 32 GB) $0.80 and Large memory (8 CPU, 64 GB) $1.20; custom sizes cost $0.05 per CPU and $0.0125 per GB of memory an hour. Usage is billed by the second of awake time only: a sleeping Machine costs nothing, and idle machines sleep about 5 minutes after the agent finishes (15 minutes after the last interaction if the session stays open). A 7-day trial includes $12 of usage. Model usage is not charged by Polaris: agents run on the customer's own Claude, ChatGPT or Google subscription or API key.",
+      billingUnit: "per second of awake machine time, drawn from a monthly plan allowance",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam: "64 GB on Power and Max, 32 GB on Pro Plus and on Large, 16 GB on Pro",
+      maxVcpu: "8 vCPUs on Pro Plus, Power and Max; 4 on Pro",
+      storageLimit: "128 GB of disk per Machine",
+      bootTime: "Not published",
+      networkIsolation:
+        "Each Machine is a separate virtual machine with its own files, processes and memory, and the vendor says its tests found no way for one Machine to reach another or the provider metadata service. The agent has root on its own Machine and open internet access; secrets can be brokered so real keys never reach the Machine, GitHub access uses short-lived scoped tokens, and no egress allowlist is documented.",
+      operatingSystems: ["Linux cloud Machines"],
+    },
+    overview:
+      "Polaris, from plrs.sh, packages coding-agent work as a shared cloud workspace: a project is a connected GitHub repository, a session is a task, and every session starts on its own cloud Machine with the repository checked out, the workspace setup applied, and a terminal, browser, desktop, previews and SSH beside it. Agents are the customer's own — Antigravity, Claude Code, Codex or Pi on a personal or team subscription or API key — so Polaris bills machine time rather than model tokens. Machines keep working after the laptop closes, sleep automatically when the agent has nothing to do, wake from a message or a scheduled check-in, and lose nothing while asleep because the disk persists. It goes beyond a bare sandbox in the orchestration around it: subagents, forks and side chats on their own Machines, parallel sessions, previews of a running app, pull-request and CI watches, scheduled check-ins, webhooks, Slack and Linear entry points, a CLI that runs sessions and copies one locally, brokered secrets that reach the network but never the VM, and short-lived credential vending for AWS. The security page states that each Machine is a separate virtual machine that cannot reach other Machines or the metadata service, that data sits mostly in AWS Oregon with EU hosting in progress, and that SOC 2 Type 2 is in progress. Limits: the agent has root and open internet on its Machine with no documented egress allowlist, so isolation protects other tenants rather than the code or credentials that reach the model; the Mac app needs iOS 27 or later for the phone companion; and it is a workspace people drive or agents start through its own web app and CLI rather than a documented general-purpose sandbox API that other programs call per execution.",
+    keyFeatures: [
+      "One cloud Machine per session, a separate virtual machine with its own files, processes and memory",
+      "Terminal, browser, desktop, previews and SSH beside every session",
+      "Runs Antigravity, Claude Code, Codex and Pi on the customer's own subscription or API key",
+      "Machines sleep about 5 minutes after the agent finishes and cost nothing while asleep, with files kept",
+      "Subagents, forks and side chats can run on their own Machines in parallel",
+      "Brokered secrets that reach the network but never the Machine, plus short-lived AWS credentials",
+      "Scheduled check-ins, webhook watches, Slack and Linear entry points, a CLI and a phone app",
+      "Machine time billed per second of awake time from a monthly plan allowance, $0.40 per Standard hour upwards",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "polaris-cli.sh",
+      code: `# macOS or Linux, x64 or arm64
+curl -fsSL https://plrs.sh/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+
+polaris version
+polaris auth login
+polaris sessions
+polaris config show`,
+    },
+    openSource: false,
+    featured: false,
+    status: "active",
+    alternatives: ["coder", "exe-dev", "github-codespaces"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "idle-bill-guide"],
+    createdAt: "2026-12-30",
+    updatedAt: "2026-12-30",
+  },
 ];
