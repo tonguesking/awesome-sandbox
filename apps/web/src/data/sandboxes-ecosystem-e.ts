@@ -444,10 +444,10 @@ cd FireProject
 docker compose up -d --build --wait
 docker compose exec api cat /app/data/state/admin.token
 
-# Open http://127.0.0.1:8202/admin with that token, create a project,
-# then use its wkfs_ key as a bearer token against the project API.
+# Open http://127.0.0.1:8202/admin with that token, create a project and
+# copy its wkfs_ key, then call the project-scoped API with that key.
 curl -H "Authorization: Bearer $PROJECT_KEY" \\
-  http://127.0.0.1:8202/admin/api/v1/projects/$PROJECT_ID/overview`,
+  http://127.0.0.1:8202/api/v1/files?path=`,
     },
     openSource: true,
     featured: false,
