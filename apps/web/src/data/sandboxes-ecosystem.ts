@@ -2,6 +2,7 @@ import type { Sandbox } from "../types/sandbox";
 import { ECOSYSTEM_SANDBOXES_B } from "./sandboxes-ecosystem-b";
 import { ECOSYSTEM_SANDBOXES_C } from "./sandboxes-ecosystem-c";
 import { ECOSYSTEM_SANDBOXES_D } from "./sandboxes-ecosystem-d";
+import { ECOSYSTEM_SANDBOXES_E } from "./sandboxes-ecosystem-e";
 
 /**
  * Second-wave catalog: the 2025-2026 agent-sandbox ecosystem.
@@ -17167,8 +17168,8 @@ helm install cubebot oci://ghcr.io/vicotrbb/charts/cubebot \\
 ];
 
 /**
- * The full second-wave catalog: this file's entries followed by parts two,
- * three and four. Kept as one export so callers never need to know about the
+ * The full second-wave catalog: this file's entries followed by parts two
+ * through five. Kept as one export so callers never need to know about the
  * split.
  */
 export const ECOSYSTEM_SANDBOXES: Sandbox[] = [
@@ -17176,6 +17177,7 @@ export const ECOSYSTEM_SANDBOXES: Sandbox[] = [
   ...ECOSYSTEM_SANDBOXES_B,
   ...ECOSYSTEM_SANDBOXES_C,
   ...ECOSYSTEM_SANDBOXES_D,
+  ...ECOSYSTEM_SANDBOXES_E,
   {
     id: "agent-box",
     slug: "agent-box",
