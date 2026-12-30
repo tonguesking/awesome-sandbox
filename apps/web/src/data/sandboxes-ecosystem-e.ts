@@ -353,4 +353,223 @@ polaris config show`,
     createdAt: "2026-12-30",
     updatedAt: "2026-12-30",
   },
+  {
+    id: "fireproject",
+    slug: "fireproject",
+    name: "FireProject",
+    description:
+      "Self-hosted workspace service that gives every project its own Firecracker microVM with a persistent Debian disk, driven through a token-authenticated HTTP API for files, interactive terminals and declarative pipelines, with per-project egress filtering and an admin console.",
+    logo: "FP",
+    logoBg: "#0B1220",
+    logoTextColor: "#50F9D4",
+    website: "https://github.com/relev-ai/FireProject",
+    documentation: "https://github.com/relev-ai/FireProject#readme",
+    github: "https://github.com/relev-ai/FireProject",
+    githubStars: 0,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "Self-hosted", "MicroVM"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One Firecracker microVM per project, launched by a privileged runner container that owns KVM and TUN while the API container stays unprivileged",
+        "The API and runner share only a private Unix control socket; no Docker socket and no host directory is shared with guests",
+        "The runner reaches each guest over virtio-vsock for files, terminals and pipelines, and filters egress by address and port with private and metadata ranges blocked",
+        "Docker Compose is the deployment packaging for the two containers, not the isolation boundary",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: true,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: false,
+      egressControl: true,
+      autoSleep: false,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "disk",
+      sessionLimit:
+        "No published session cap or idle reaper; a project VM runs until it is stopped through the API, with four concurrent VMs by default (MAX_VMS)",
+    },
+    sdkLanguages: [],
+    pricing: {
+      model: ["Open Source (Apache-2.0)"],
+      freeTier: true,
+      pricingUrl: "https://github.com/relev-ai/FireProject/blob/main/LICENSE",
+      verifiedAt: "2026-12-30",
+      costSummary:
+        "Apache-2.0 and free to self-host; the repository publishes no hosted service or rate card. The cost is an x86-64 Linux server with virtualization enabled, KVM, TUN/TAP, cgroups v2, nftables and Docker with Compose, plus operator time to run the two containers and back up the registry and disk volumes. On a cloud VM the provider must expose nested virtualization.",
+      billingUnit: "your own KVM-capable server",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam: "2,048 MiB per project VM by default (VM_MEMORY)",
+      maxVcpu: "2 vCPUs per project VM by default (VM_CPUS)",
+      storageLimit: "10 GiB reserved per project disk by default, configurable from 4 to 256 GiB",
+      networkIsolation:
+        "Projects get filtered egress when internet access is enabled: public DNS plus configurable TCP ports (80 and 443 by default), with private, link-local and metadata ranges blocked and extra CIDRs deniable, enforced by nftables in the runner outside the guest. A deployment can force every VM offline with VM_ALLOW_INTERNET=false. The isolation boundary is the project: processes inside one VM share its disk.",
+      operatingSystems: ["Debian guest with a persistent ext4 disk"],
+    },
+    overview:
+      "FireProject, maintained by RELEVAI SL, turns a single KVM-capable Linux server into a multi-project workspace service. Each project is a Firecracker microVM with its own persistent Debian disk holding its files, installed packages and history, and the only ways in are a token-authenticated HTTP API and an admin console, so an agent can drive a real Linux workspace without being handed shell access to the host. The API covers files (read, write with optimistic version checks, copy, move, search, revision history, diffs and read-only protections), interactive terminal sessions, and declarative YAML pipelines with parallel steps, typed inputs and outputs, bounded waits, job inspection and cancellation. Architecturally it is deliberately two containers: the unprivileged API owns the project registry, per-project keys and the console, and the privileged runner owns KVM and TUN and launches one microVM per started project; they share only a private control socket, and guests talk to the runner over virtio-vsock. Egress is filtered by address and port with private and metadata ranges blocked, and each project can be taken fully offline. The console at /admin manages projects, and the per-project studio exposes the same operations in a browser. Limits: this is the first public release (v0.16.0, created 2026-12-30, no stars at review time), there are no snapshots, forks, SDKs or client CLI, the console and API are published on loopback only by default, and the host must expose /dev/kvm and /dev/net/tun, which many cloud VMs only do with nested virtualization enabled. An --unsafe-local development mode exists and executes commands on the host itself, so it must not be used for untrusted work.",
+    keyFeatures: [
+      "One Firecracker microVM per project with a persistent Debian ext4 disk",
+      "Token-authenticated HTTP API for files, terminals and pipelines instead of host shell access",
+      "Per-project API keys and per-pipeline visibility",
+      "Declarative YAML pipelines with parallel steps, typed inputs and outputs and cancellation",
+      "Per-project network policy: offline or filtered egress with private and metadata ranges blocked",
+      "Unprivileged API container separate from the privileged KVM and TUN runner, joined by a private socket",
+      "Admin console and per-project studio at /admin",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "fireproject-quickstart.sh",
+      code: `git clone https://github.com/relev-ai/FireProject
+cd FireProject
+docker compose up -d --build --wait
+docker compose exec api cat /app/data/state/admin.token
+
+# Open http://127.0.0.1:8202/admin with that token, create a project,
+# then use its wkfs_ key as a bearer token against the project API.
+curl -H "Authorization: Bearer $PROJECT_KEY" \\
+  http://127.0.0.1:8202/admin/api/v1/projects/$PROJECT_ID/overview`,
+    },
+    openSource: true,
+    featured: false,
+    status: "beta",
+    alternatives: ["e2b", "opensandbox", "firecracker"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "self-hosted-vs-cloud",
+      "egress-and-credential-isolation",
+    ],
+    createdAt: "2026-12-30",
+    updatedAt: "2026-12-30",
+  },
+  {
+    id: "firebrowse",
+    slug: "firebrowse",
+    name: "FireBrowse",
+    description:
+      "Self-hosted browser-automation service: a REST API and web console drive real Chromium browsers over tabs, navigation, clicks, typing, screenshots and downloads, with every browser running isolated in its own Firecracker microVM and per-user tokens and resource budgets.",
+    logo: "FB",
+    logoBg: "#2A1210",
+    logoTextColor: "#FF6B4A",
+    website: "https://github.com/relev-ai/FireBrowse",
+    documentation: "https://github.com/relev-ai/FireBrowse#readme",
+    github: "https://github.com/relev-ai/FireBrowse",
+    githubStars: 1,
+    productType: "open_source_tool",
+    categories: ["Browser Sandbox", "Self-hosted", "AI Agent Sandbox"],
+    runtime: {
+      firecracker: true,
+      docker: false,
+      gvisor: false,
+      other: [
+        "One Firecracker microVM per browser, launched by a privileged runner container with /dev/kvm and /dev/net/tun",
+        "The unprivileged API container owns the REST API, console and auth and forwards lifecycle work to the runner over a private Unix socket, so it never touches KVM",
+        "Per-VM iptables policy with allow and deny CIDR lists, deny taking precedence",
+        "Docker Compose runs the published API and runner images; it is not the isolation boundary",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: false,
+      fork: false,
+      gpu: false,
+      desktop: false,
+      mobile: false,
+      browser: true,
+      egressControl: true,
+      autoSleep: true,
+      api: true,
+      sdk: false,
+      cli: false,
+      mcp: false,
+      webhook: false,
+    },
+    lifecycle: {
+      idleBilling: "idle_free",
+      pauseRetains: "none",
+      sessionLimit:
+        "4 hours per browser session by default (MAX_SESSION_SECONDS), with idle browsers reclaimed after 30 minutes (IDLE_TIMEOUT_SECONDS)",
+    },
+    sdkLanguages: [],
+    pricing: {
+      model: ["Open Source (Apache-2.0)"],
+      freeTier: true,
+      pricingUrl: "https://github.com/relev-ai/FireBrowse/blob/main/LICENSE",
+      verifiedAt: "2026-12-30",
+      costSummary:
+        "Apache-2.0 and free to self-host; the repository publishes no hosted service or rate card. The cost is an x86-64 Linux host with /dev/kvm and /dev/net/tun (nested virtualization works) and Docker with the Compose plugin, plus the images pulled from GitHub Container Registry and operator time. Each concurrent browser holds its own microVM, so memory and KVM slots set the practical ceiling; four browsers run at once by default.",
+      billingUnit: "your own KVM-capable host",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam: "1,536 MiB per browser microVM by default (VM_MEMORY_MIB)",
+      maxVcpu: "2 vCPUs per browser microVM by default (VM_VCPUS)",
+      storageLimit:
+        "No persistent browser disk; downloads are captured with a per-file and per-quota cap",
+      networkIsolation:
+        "Each browser runs in its own Firecracker microVM with a per-VM iptables policy. Control, link-local, metadata, cross-VM and non-unicast ranges are always blocked, deny CIDRs override allow CIDRs, and public TCP ports default to 80 and 443. The API container never touches KVM and the runner is reachable only over a private Unix socket, not published.",
+      operatingSystems: ["Linux host with KVM; Chromium guest browser driven by Playwright"],
+    },
+    overview:
+      "FireBrowse, maintained by Relev AI, is a self-hosted browser service built for multi-tenant agent use. Through a REST API or the web console you drive real Chromium browsers end to end: tabs, navigation, clicks, typing, screenshots and file downloads. An admin token creates users, each with a browser token plus CPU, memory, tab and network budgets, and an admin can watch or take over any live session in the viewer. The isolation design is the reason it belongs in this catalog: every browser runs in its own Firecracker microVM, launched by a privileged runner that owns /dev/kvm and /dev/net/tun, while the public-facing API container is unprivileged and never touches KVM. The two are separate container images joined by a private Unix socket, with per-VM iptables rules and allow and deny CIDR lists for networking. Downloads stream through a bounded relay that never follows redirects, and the service publishes an agent-oriented OpenAPI schema beside the human one. Sessions are bounded: an idle browser is reclaimed after 30 minutes by default and a session is capped at 4 hours, both configurable, and four browsers run at once by default. Limits: the project is new (v0.1.0, created 2026-12-29, one star at review time), the public API is pre-1.0 and may change between minor versions, there is no SDK, CLI or MCP server, and the host must expose /dev/kvm and /dev/net/tun.",
+    keyFeatures: [
+      "One Firecracker microVM per Chromium browser",
+      "REST API for tabs, navigation, clicks, typing, screenshots and downloads",
+      "Admin console to create users and issue per-user browser tokens",
+      "Per-user CPU, memory, tab and network budgets",
+      "Live viewer with the ability to take over a running session",
+      "Per-VM iptables policy with allow and deny CIDR lists, deny overriding allow",
+      "Idle reclaim after 30 minutes and a 4-hour default session cap",
+      "Unprivileged API container separated from the privileged KVM runner",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "firebrowse-quickstart.sh",
+      code: `git clone https://github.com/relev-ai/FireBrowse
+cd FireBrowse
+cp .env.example .env        # set SUPERADMIN_TOKEN
+docker compose up -d
+
+# Admin console: http://localhost:8080/admin
+# API reference: http://localhost:8080/docs
+
+curl -H "Authorization: Bearer $BROWSER_TOKEN" \\
+  http://localhost:8080/v1/browser/tabs`,
+    },
+    openSource: true,
+    featured: false,
+    status: "beta",
+    alternatives: ["browserless", "browserbase", "browser-use"],
+    relatedGuideIds: [
+      "ai-agent-sandbox-guide",
+      "egress-and-credential-isolation",
+      "firecracker-vs-docker-vs-gvisor",
+    ],
+    createdAt: "2026-12-30",
+    updatedAt: "2026-12-30",
+  },
 ];
