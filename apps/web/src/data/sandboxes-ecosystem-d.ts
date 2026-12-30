@@ -4,7 +4,7 @@ import type { Sandbox } from "../types/sandbox";
  * Catalog entries verified from issue #99 (2026-12-18), issue #95
  * (2026-12-19), issue #102 (2026-12-19), issue #104 (2026-12-19), issue
  * #106 (2026-12-20), issue #108 (2026-12-21), issue #118 (2026-12-24), issue
- * #120 (2026-12-26) and issue #134 (2026-12-29).
+ * #120 (2026-12-26), issue #134 (2026-12-29) and issue #136 (2026-12-30).
  *
  * Kept in a separate module so the catalog files stay under Biome's
  * 1 MiB lint limit; spread into ECOSYSTEM_SANDBOXES from
@@ -10607,5 +10607,102 @@ gpyou sandbox create --cpus 2 --memory 4096`,
     relatedGuideIds: ["ai-agent-sandbox-guide", "sandbox-escapes-guide"],
     createdAt: "2026-12-29",
     updatedAt: "2026-12-29",
+  },
+  {
+    id: "cyan",
+    slug: "cyan",
+    name: "Cyan",
+    description:
+      "Hosted disposable microVMs for coding agents, driven by a single CLI or an MCP server: copy a project to an ARM Linux VM, run one command or keep the VM for several, watch it live and delete it, billed from prepaid credit at 1 cent a minute.",
+    logo: "CY",
+    logoBg: "#083344",
+    logoTextColor: "#67E8F9",
+    website: "https://runcyan.com",
+    documentation: "https://docs.runcyan.com",
+    productType: "commercial_saas",
+    categories: ["AI Agent Sandbox", "MicroVM", "Code Sandbox"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "ARM (aarch64) Linux microVM with its own kernel per VM; the vendor does not name the hypervisor",
+        "Runs on AWS, according to the vendor's privacy policy",
+      ],
+    },
+    deployment: {
+      cloud: true,
+      selfHosted: false,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: null,
+      fork: null,
+      gpu: null,
+      desktop: null,
+      browser: null,
+      api: null,
+      sdk: null,
+      cli: true,
+      mcp: true,
+      egressControl: false,
+      autoSleep: null,
+      webhook: null,
+    },
+    lifecycle: {
+      idleBilling: "wall_clock",
+      pauseRetains: "none",
+      sessionLimit:
+        "30 minutes by default, settable from 1 to 480 minutes; a VM is deleted at its limit and paid until deleted",
+    },
+    pricing: {
+      model: ["Pay as you go"],
+      freeTier: false,
+      pricingUrl: "https://runcyan.com/pricing",
+      verifiedAt: "2026-12-30",
+      costSummary:
+        "A VM costs 1 cent a minute, or $0.60 an hour, paid from prepaid credit with no subscription. The first minute is charged in full and later usage by the second; a VM is billed until it is deleted, whether or not it is busy. Starting one reserves credit for its whole time limit ($0.30 for the default 30 minutes) and the unused part returns on deletion. A VM that fails to start costs nothing. Limits: 2 VMs at a time, $10 per 24 hours by default (adjustable to $1,000), credit top-ups from $5 to $15,000, and projects up to 100 MB compressed.",
+      billingUnit: "per second after the first minute; $0.30 reserved per default 30-minute VM",
+      transparency: "official_verified",
+    },
+    techSpecs: {
+      maxRam: "2 GB at start, growing to 8 GB when busy",
+      maxVcpu: "1 core at start, up to 4 cores when busy",
+      storageLimit: "32 GB disk per VM",
+      networkIsolation:
+        "Each VM has its own Linux kernel and cannot see the host's files, processes or network; nothing on the internet can reach servers on the VM, but the VM can connect to any address, so code on it can send the project elsewhere. The vendor does not document the hypervisor or a multi-tenant isolation audit.",
+      operatingSystems: ["Linux on ARM (aarch64); commands run as root in /project"],
+    },
+    overview:
+      "Cyan is a hosted sandbox from Conduit Zero Technologies Inc. that gives a coding agent disposable cloud computers to run code on. The whole surface is one CLI with no SDK: cyan run copies the current folder to a fresh VM, runs a command there, streams its output, returns the command's exit code and deletes the VM; cyan new keeps a VM and prints its ID so later cyan exec calls reuse installed packages and files, cyan watch opens a browser page showing commands and output live, and cyan rm deletes the VM. An MCP server at https://mcp.runcyan.com exposes the same operations — run, create_vm, exec, write_files, create_upload_link, list_vms and delete_vm — for agents without a terminal, capped at 3 minutes per command and 30,000 bytes of output. Every VM is a Linux microVM on ARM with its own kernel, 2 GB of RAM growing to 8 GB, 1 to 4 cores and a 32 GB disk, running as root in /project with Rust, Node.js 18, Python 3.9, GCC, Make, Git, curl and tar installed and dnf available for more. Uploads skip .gitignore matches, the .git folder and names starting with .env, a project can be 100 MB compressed and the CLI refuses to run in the home folder. Billing runs from prepaid credit at 1 cent a minute with 2 concurrent VMs and a $10 daily default cap. The vendor states what is and is not isolated: the VM is separate from your computer and other VMs, but the agent itself, secrets in unignored files and the sent project are not protected, and there is no documented egress allowlist.",
+    keyFeatures: [
+      "One CLI command runs a command on a fresh ARM Linux microVM and deletes it, returning the command's exit code",
+      "Keep a VM with cyan new and reuse it through cyan exec, or watch it live in the browser with cyan watch",
+      "MCP server at https://mcp.runcyan.com with run, create_vm, exec, write_files, create_upload_link, list_vms and delete_vm",
+      "Preinstalled Rust, Node.js 18, Python 3.9, GCC, Make, Git, curl and tar; dnf for anything else",
+      "2 GB RAM growing to 8 GB, 1 to 4 cores and a 32 GB disk per VM",
+      "Uploads skip .gitignore matches, .git and .env* names; 100 MB compressed project limit",
+      "Prepaid credit at 1 cent a minute, 2 concurrent VMs and a $10 daily default spending cap",
+      "Vendor publishes what is and is not isolated, including that the agent and unignored secrets stay on your machine",
+    ],
+    sampleCode: {
+      language: "bash",
+      filename: "cyan-quickstart.sh",
+      code: `curl -fsSL https://runcyan.com/install.sh | sh
+cyan login
+cyan credit add 5
+id=$(cyan new)
+cyan exec "$id" npm install
+cyan exec "$id" npm test
+cyan rm "$id"`,
+    },
+    openSource: false,
+    featured: false,
+    status: "active",
+    alternatives: ["e2b", "daytona", "modal"],
+    relatedGuideIds: ["ai-agent-sandbox-guide", "egress-and-credential-isolation"],
+    createdAt: "2026-12-30",
+    updatedAt: "2026-12-30",
   },
 ];
