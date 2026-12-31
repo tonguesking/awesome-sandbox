@@ -4,6 +4,7 @@ import { ECOSYSTEM_SANDBOXES_C } from "./sandboxes-ecosystem-c";
 import { ECOSYSTEM_SANDBOXES_D } from "./sandboxes-ecosystem-d";
 import { ECOSYSTEM_SANDBOXES_E } from "./sandboxes-ecosystem-e";
 import { ECOSYSTEM_SANDBOXES_F } from "./sandboxes-ecosystem-f";
+import { ECOSYSTEM_SANDBOXES_G } from "./sandboxes-ecosystem-g";
 
 /**
  * Second-wave catalog: the 2025-2026 agent-sandbox ecosystem.
@@ -17180,6 +17181,7 @@ export const ECOSYSTEM_SANDBOXES: Sandbox[] = [
   ...ECOSYSTEM_SANDBOXES_D,
   ...ECOSYSTEM_SANDBOXES_E,
   ...ECOSYSTEM_SANDBOXES_F,
+  ...ECOSYSTEM_SANDBOXES_G,
   {
     id: "agent-box",
     slug: "agent-box",
