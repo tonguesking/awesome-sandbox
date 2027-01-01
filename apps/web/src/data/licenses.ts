@@ -454,6 +454,7 @@ export const REPO_LICENSES: Record<string, string> = {
   bloodboxer: "Apache-2.0",
   bloodhut: "MIT",
   bnuc: "MIT",
+  fire: "Apache-2.0",
 };
 
 const LICENSE_GROUP: { group: string; test: RegExp }[] = [
