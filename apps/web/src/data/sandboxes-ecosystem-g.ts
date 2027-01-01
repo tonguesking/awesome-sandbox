@@ -8,12 +8,12 @@ import type { Sandbox } from "../types/sandbox";
  * limit; spread into ECOSYSTEM_SANDBOXES from sandboxes-ecosystem.ts like the
  * other parts.
  *
- * Every populated field comes from a first-party source: the vendor's site or
- * documentation, or the project's own repository. Discovery posts on X and
+ * Sources include vendor sites, documentation, project repositories and
+ * direct confirmation from the Clusterbase team. Discovery posts on X and
  * Hacker News were used only to find candidates and are not evidence for any
  * field. Claims that the first-party pages do not make (Gaara's hypervisor and
- * regions, Clusterbase's microVM monitor, hsh's license, the isolation of
- * either hosted product's guests beyond what each page states) are left out.
+ * regions, hsh's license, and isolation details beyond what each hosted
+ * product documents) are left out.
  * The pull request for issue #142 records the evidence for each field and the
  * reason Spawnix is deferred.
  */
@@ -136,20 +136,20 @@ except GaaraError as error:
     slug: "clusterbase",
     name: "Clusterbase",
     description:
-      "Hosted sandboxes on the Clusterbase platform, launched from templates by a CLI, HTTP API or TypeScript SDK with a fixed lifetime, a pause that keeps the disk and suspends processes, a graphical desktop template and per-second billing at published hourly rates.",
+      "Firecracker microVMs for running code and agents. Launch from a template with the CLI, HTTP API or TypeScript SDK, then pause and resume the same machine or let it expire.",
     logo: "CB",
-    logoBg: "#0F172A",
-    logoTextColor: "#93C5FD",
+    logoBg: "#000000",
+    logoTextColor: "#F6F6F5",
     website: "https://clusterbase.ai",
-    documentation: "https://clusterbase.ai/docs/platform/sandboxes",
+    documentation: "https://docs.clusterbase.ai/docs/platform/sandboxes",
     productType: "commercial_saas",
     categories: ["AI Agent Sandbox", "MicroVM", "Code Execution"],
     runtime: {
-      firecracker: null,
+      firecracker: true,
       docker: null,
       gvisor: false,
       other: [
-        "The product page calls a Sandbox a microVM with its own kernel where untrusted code runs and stays inside it; the platform docs say only 'isolated VM' and name neither the hypervisor nor the microVM monitor",
+        "Each Sandbox has its own Linux kernel. Clusterbase manages recovery snapshots internally.",
         "Built-in templates are `development`, `coding-agents` (Cluster Build, Codex and Claude Code preinstalled) and `desktop` (a graphical Linux desktop with a browser); a custom template is a base plus packages, a setup step and declared ports",
         "The platform around it sells serverless functions, long-running Compute services, managed Postgres and managed agents, all behind one `ccp` CLI, HTTP API and console",
       ],
@@ -161,18 +161,18 @@ except GaaraError as error:
     },
     capabilities: {
       persistent: true,
-      snapshot: null,
-      fork: null,
-      gpu: null,
+      snapshot: false,
+      fork: false,
+      gpu: false,
       desktop: true,
       mobile: false,
       browser: true,
-      egressControl: null,
+      egressControl: false,
       autoSleep: true,
       api: true,
       sdk: true,
       cli: true,
-      mcp: null,
+      mcp: false,
       webhook: null,
     },
     lifecycle: {
@@ -181,7 +181,7 @@ except GaaraError as error:
       resumeTime:
         "Not published; a paused Sandbox wakes without running a command or on its next command, and resuming starts a new runtime session",
       sessionLimit:
-        "Each Sandbox has a lifetime fixed at creation, set with ttl_seconds from 60 to 86,400 or 0 for no expiry through the API and with --ttl (15 minutes by default) on the CLI; built-in templates pause after 15 minutes without activity, and pausing or idling never extends the lifetime",
+        "Built-in templates accept a TTL of 60 to 86,400 seconds or 0 for no expiry via the API. The CLI defaults to 15 minutes. Retain an active Sandbox before expiry to remove its deadline. Idle pause does not extend the deadline.",
     },
     sdkLanguages: ["TypeScript"],
     pricing: {
@@ -202,13 +202,13 @@ except GaaraError as error:
       bootTime:
         "Not published; a create answers 201 when the Sandbox is running or 202 when it was accepted and is still starting",
       networkIsolation:
-        "Declared HTTP and WebSocket services are always private: they are reachable only through a scoped bearer token that expires in 1 second to 1 hour and never outlasts the Sandbox, and undeclared ports are not reachable from outside. The development and desktop templates also publish a public preview service on port 8000 that anyone with the link can open, and ports a template declares itself stay private. Sandbox egress is not described with an allowlist in the platform docs.",
+        "Declared HTTP and WebSocket services are always private: they are reachable only through a scoped bearer token that expires in 1 second to 1 hour and never outlasts the Sandbox, and undeclared ports are not reachable from outside. The development and desktop templates also publish a public preview service on port 8000 that anyone with the link can open, and ports a template declares itself stay private.",
     },
     overview:
-      "Clusterbase is the platform brand of Clusterbase Inc., and its sandboxes are one product among serverless functions, long-running Compute services, managed Postgres, object storage and managed agents, so the sandbox should be read as the isolated-execution tier of a wider cloud rather than as a specialist agent-sandbox vendor. A Sandbox is created from a built-in template (`development`, `coding-agents` or `desktop`) or from a custom template that pins a base image, packages, a setup step and ports, through the `ccp` command line, the HTTP API at api.clusterbase.dev or the TypeScript SDK. Every Sandbox has an absolute lifetime set at creation and is deleted with its contents when that lifetime ends; the built-in templates pause after 15 minutes without activity, keep their files and suspend their processes, and resume on the next command or on an explicit wake, while the runtime bill stops during the pause and root-disk storage is charged instead. Access to a declared service is deliberately narrow: a short-lived scoped token rather than a public port, with the public preview on port 8000 as the documented exception for the `development` and `desktop` templates. The `desktop` template adds a graphical Linux desktop with a browser, viewable in the browser through a local link, and `coding-agents` ships Cluster Build, Codex and Claude Code preinstalled. The honest limits: the marketing page calls a Sandbox a microVM with its own kernel, but the platform documentation says only 'isolated VM' and never names the hypervisor, so the catalog records the claim without naming a runtime; no snapshot, fork or clone API appears in the sandbox docs; egress filtering is not documented; and the pricing page mixes the Cluster app's Free/Pro/Max subscriptions with the per-second platform rates, so the entry lists the compute and storage rates and does not treat the app plans as sandbox allowances.",
+      "Clusterbase runs each Sandbox in a Firecracker microVM. Start from a built-in or custom template, then run commands, expose a preview or open a graphical desktop. Built-in templates pause after 15 minutes of inactivity. A pause preserves files and suspends processes on the same Sandbox. During a pause, runtime charges stop and storage remains billable. Retain the Sandbox before it expires to keep it until deletion. Developers manage Sandboxes through the CLI, HTTP API or TypeScript SDK.",
     keyFeatures: [
       "On-demand Sandboxes from `development`, `coding-agents` and `desktop` templates, or a custom template with packages, setup and ports",
-      "Fixed lifetime per Sandbox with automatic deletion, plus an idle pause after 15 minutes on the built-in templates",
+      "Optional expiry and a retention endpoint to remove an existing deadline, independent of idle pause",
       "Pause keeps files and suspends processes, with the runtime bill replaced by root-disk storage",
       "Private scoped-token access to declared HTTP and WebSocket services; public preview on port 8000 for the development and desktop templates",
       "`ccp` CLI, HTTP API at api.clusterbase.dev, TypeScript SDK and a Herdr plugin",
