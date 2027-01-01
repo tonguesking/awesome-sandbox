@@ -453,6 +453,7 @@ export const REPO_LICENSES: Record<string, string> = {
   "firecracker-macos": "Apache-2.0",
   bloodboxer: "Apache-2.0",
   bloodhut: "MIT",
+  bnuc: "MIT",
 };
 
 const LICENSE_GROUP: { group: string; test: RegExp }[] = [
