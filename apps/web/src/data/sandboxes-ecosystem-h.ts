@@ -101,4 +101,92 @@ export const ECOSYSTEM_SANDBOXES_H: Sandbox[] = [
     createdAt: "2027-01-01",
     updatedAt: "2027-01-01",
   },
+  {
+    id: "bloodhut",
+    slug: "bloodhut",
+    name: "Bloodhut",
+    description:
+      "Local sandboxes for agents, written in Blood, that start as a simulated shell in memory and turn into a Debian virtual machine with the same files when a command needs real Linux.",
+    logo: "BH",
+    logoBg: "#450A0A",
+    logoTextColor: "#FECACA",
+    website: "https://ogentoai.github.io/bloodhut/",
+    documentation: "https://github.com/ogentoai/bloodhut#readme",
+    github: "https://github.com/ogentoai/bloodhut",
+    githubStars: 56,
+    productType: "open_source_tool",
+    categories: ["AI Agent Sandbox", "MicroVM", "Self-hosted", "Code Execution"],
+    runtime: {
+      firecracker: null,
+      docker: null,
+      gvisor: null,
+      other: [
+        "A simulated shell takes 12 KB and knows about sixty commands; it can touch only its own files in memory",
+        "Other commands are rolled back and rerun in a real Linux virtual machine with Debian 12, Python, Node, git, gcc and Docker",
+        "The front door is written in Blood; virtual machines are made by Mitosis, a microVM monitor, from a saved, already booted Linux system. The simulated shell is based on bloodkit",
+      ],
+    },
+    deployment: {
+      cloud: false,
+      selfHosted: true,
+      byoc: false,
+    },
+    capabilities: {
+      persistent: false,
+      snapshot: null,
+      fork: true,
+      gpu: null,
+      desktop: null,
+      mobile: null,
+      browser: null,
+      egressControl: true,
+      autoSleep: null,
+      api: true,
+      sdk: null,
+      cli: null,
+      mcp: null,
+      webhook: null,
+    },
+    lifecycle: {
+      pauseRetains: "memory",
+      resumeTime:
+        "104 ms median, 115 ms at the 95th percentile, for a sleeping hut waking with its memory on an M1 Max (project measurement)",
+      sessionLimit:
+        "All huts, including sleeping ones, are lost when Bloodhut stops; each command can set timeout_ms",
+    },
+    pricing: {
+      model: ["Open Source (MIT)"],
+      freeTier: true,
+      costSummary:
+        "Free and open source under MIT. It runs locally on a Mac with Apple silicon, built from source with Blood 0.0.28, LLVM 22, ld.lld, the Xcode command line tools and 3 GB of disk.",
+      billingUnit: "Free / self-hosted",
+      pricingUrl: "https://github.com/ogentoai/bloodhut/blob/main/LICENSE",
+      transparency: "official_verified",
+      verifiedAt: "2027-01-01",
+    },
+    techSpecs: {
+      maxVcpu: "1 processor per virtual machine",
+      bootTime:
+        "Project measurements on an M1 Max, from request to first answer: 0.10 ms median for a simulated hut; 2.4 ms for real Linux when a machine is waiting and 14 ms when it has to be made",
+      networkIsolation:
+        "A simulated hut cannot open host files, connections or processes. A new hut can be created with internet set to false. The README says nobody has reviewed the project's security and that a copy of a machine also contains the secrets that were in its memory.",
+      operatingSystems: ["Debian 12"],
+    },
+    overview:
+      "Bloodhut runs locally and exposes an HTTP API on localhost:7474, also opening a web page there. Agents create huts, run commands, read and write files, fork running huts and put them to sleep. A hut begins in a simulation that answers only the commands and options it has verified against Linux; anything else undoes the simulated work and runs the whole script in a virtual machine with the same files. Sleeping huts save their memory to disk, but stopping Bloodhut discards every hut. This is a first version for Macs with Apple silicon. Its Mitosis machine layer also runs on x86-64 Linux with KVM, but the project says Bloodhut was not tried there. Other stated limits are about 120 machines at once on macOS, no terminal programs such as vim, no streaming output and no exposed ports.",
+    keyFeatures: [
+      "Simulated 12 KB shell that falls back transparently to a Debian virtual machine",
+      "Local HTTP API to create, run, fork, sleep and delete huts and transfer files",
+      "Forks copy a hut together with its running background programs",
+      "Sleep saves memory and wakes with programs still running",
+      "First version for Apple silicon Macs; security not yet reviewed",
+    ],
+    openSource: true,
+    featured: false,
+    status: "beta",
+    alternatives: ["bloodbox", "bloodvm"],
+    relatedGuideIds: ["ai-agent-sandbox-guide"],
+    createdAt: "2027-01-01",
+    updatedAt: "2027-01-01",
+  },
 ];
